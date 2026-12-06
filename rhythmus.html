@@ -67,6 +67,16 @@ button.on{background:var(--brass);color:#1d1d1d;border-color:var(--brass)}
 .note-mark{cursor:grab;touch-action:none}
 .note-mark.sel{cursor:grabbing}
 .legend svg{vertical-align:middle}
+rect.hit,text.syl{cursor:pointer}
+.le-head{display:flex;gap:10px;align-items:center}
+#le-pic{background:#fff;border-radius:4px;flex:none}
+.le-name{font-weight:700;font-size:16px;color:var(--brass)}
+#le-text{margin:8px 0;padding-left:18px}
+#le-text li{margin-bottom:4px}
+#gl-tab{border-collapse:collapse;margin-top:8px;font-size:12px}
+#gl-tab td{padding:3px 6px;white-space:nowrap;border-top:1px solid var(--ink-3);vertical-align:middle}
+#gl-tab svg{background:#fff;border-radius:3px;display:block}
+summary{cursor:pointer;font-weight:600}
 </style>
 </head>
 <body>
@@ -85,6 +95,7 @@ button.on{background:var(--brass);color:#1d1d1d;border-color:var(--brass)}
         <option value="gruppiert">1 und 2</option>
       </select>
     </label>
+    <label title="Zählsilben 1 e + a unter jedem Anschlag"><input type="checkbox" id="c-syl"> Zählsilben</label>
     <button id="b-prompt" title="Für das Auslesen im Chat mit Claude">Prompt für den Chat kopieren</button>
     <button id="b-copy" title="Claudes Auslesung als JSON in die Zwischenablage – zum Weitergeben" disabled>Auslesung kopieren</button>
   </div>
@@ -114,6 +125,15 @@ button.on{background:var(--brass);color:#1d1d1d;border-color:var(--brass)}
         <svg width="18" height="18"><circle cx="9" cy="9" r="7" fill="#fff" stroke="#888" stroke-width="2"/></svg> Schlag fällt auf eine Pause
       </div>
     </section>
+    <section id="lehre" hidden>
+      <h2>Notenwert</h2>
+      <div class="le-head">
+        <svg id="le-pic" width="56" height="64" viewBox="0 0 56 64" aria-hidden="true"></svg>
+        <div><div id="le-name" class="le-name"></div><div id="le-beats"></div><div>gezählt: <b id="le-count"></b></div></div>
+      </div>
+      <ul id="le-text"></ul>
+      <div class="row"><button id="le-note">♪ Ton anspielen</button> <button id="le-bar">▶ Takt anspielen</button></div>
+    </section>
     <section id="editor" hidden>
       <h2 id="ed-title">Bearbeiten</h2>
       <div id="ed-empty" class="hint">Einen Anschlag (▾ unter dem Tab) oder einen Takt in der Liste antippen.</div>
@@ -135,6 +155,13 @@ button.on{background:var(--brass);color:#1d1d1d;border-color:var(--brass)}
         <div class="row"><button id="ed-add">Anschlag danach einfügen</button><button id="ed-del">Anschlag löschen</button></div>
         <div class="hint">Das ▾ lässt sich auch mit der Maus/dem Finger verschieben.</div>
       </div>
+    </section>
+    <section>
+      <details id="glossar"><summary>Notenwerte erklärt</summary>
+        <table id="gl-tab"></table>
+        <div class="hint">Gezählt in 4/4 ab Schlag 1. Im Tab zeigen Hälse und Balken unter den Ziffern den Rhythmus.
+          Tipp: eine Note im Blatt antippen – dann erscheint hier ihre Erklärung.</div>
+      </details>
     </section>
   </aside>
 </main>
@@ -263,14 +290,16 @@ function findStructure(gray, W, H){
     const mn = Math.min(...d), mx = Math.max(...d);
     return mn > 5 && mx - mn <= Math.max(3, mn * 0.15);
   };
-  const tabs = []; let i = 0;
+  const tabs = []; let i = 0, used = 0;          // used: Linien bis hier gehören schon zu einem Tab-System
   while (i + 6 <= lines.length){
     const six = lines.slice(i, i + 6);
     if (!evenly(six, 6)){ i++; continue; }
     const top = six[0].y0, bot = six[5].y1, step = (six[5].y - six[0].y) / 5;
-    // Notenzeile: 5 gleichmäßige Linien direkt darüber
+    // Notenzeile: 5 gleichmäßige Linien direkt darüber – nicht die Linien des vorigen Tab-Systems
     let staffTop = null;
-    for (let k = i - 5; k >= 0; k--){ if (evenly(lines.slice(k, k + 5), 5) && lines[k + 4].y < top){ staffTop = lines[k].y0; break; } }
+    for (let k = i - 5; k >= used; k--){
+      if (evenly(lines.slice(k, k + 5), 5) && lines[k + 4].y < top && top - lines[k + 4].y < step * 16){ staffTop = lines[k].y0; break; }
+    }
     // Linienanfang/-ende (oberste Tab-Linie)
     const ly = Math.round(six[0].y); let lx0 = 0, lx1 = W - 1;
     while (lx0 < W && gray[ly * W + lx0] >= LINIE) lx0++;
@@ -306,7 +335,7 @@ function findStructure(gray, W, H){
       else cols.push({...r});
     }
     tabs.push({top, bot, step, staffTop, bars, slots, cols:cols.map(c => c.x)});
-    i += 6;
+    i += 6; used = i;
   }
   return {W, H, tabs};
 }
@@ -494,6 +523,63 @@ function buildTimeline(piece, countMode, opt = {}){
   }
   return {events, beats, bars, total:t0, bad};
 }
+/* ---------- Lehrmodus (Phase 5, #14–#16) ---------- */
+const WERT_NAME = {1:'Ganze', 2:'Halbe', 4:'Viertel', 8:'Achtel', 16:'Sechzehntel', 32:'Zweiunddreißigstel', 64:'Vierundsechzigstel'};
+const WERT_BILD = {1:'hohler Notenkopf ohne Hals', 2:'hohler Notenkopf mit Hals', 4:'gefüllter Notenkopf mit Hals',
+  8:'gefüllter Kopf mit einem Fähnchen – oder ein Balken, der mehrere Achtel verbindet',
+  16:'zwei Fähnchen bzw. zwei Balken', 32:'drei Fähnchen bzw. drei Balken', 64:'vier Fähnchen bzw. vier Balken'};
+const BRUCH = [[1/8,'⅛'],[1/6,'⅙'],[1/4,'¼'],[1/3,'⅓'],[3/8,'⅜'],[1/2,'½'],[5/8,'⅝'],[2/3,'⅔'],[3/4,'¾'],[5/6,'⅚'],[7/8,'⅞']];
+/** Dauer in Schlägen als Text: 0.75 → "¾ Schlag", 1.5 → "1½ Schläge". */
+function beatsText(b){
+  const g = Math.floor(b + 1e-9), r = b - g, f = BRUCH.find(([v]) => Math.abs(v - r) < 1e-6);
+  const z = r < 1e-6 ? String(g) : f ? (g ? g : '') + f[1] : fmt(b);
+  return z + (b > 1 + 1e-9 ? ' Schläge' : ' Schlag');
+}
+/** Name, Dauer und Erklärung eines Notenwerts im Takt (Zählzeit = Schlag nach Taktart/Zählweise). */
+function durInfo(d, time, countMode, rest){
+  const parts = String(d).split('+').map(x => parseDur(x)).filter(Boolean);
+  const bt = beatTicks(time, countMode), ticks = ticksOf(d);
+  const nameOf = q => (q.dots === 2 ? 'doppelt punktierte ' : q.dots ? 'punktierte ' : '') + WERT_NAME[q.base] + (q.trip ? '-Triole' : '');
+  let name = parts.map(nameOf).join(' + ') + (parts.length > 1 ? ' (gebunden)' : '');
+  if (rest && parts.length === 1) name = parts[0].trip ? name + ' (Pause)' : parts[0].base <= 2 ? name + ' Pause' : name + 'pause';
+  const text = [];
+  const unit = time[1] === 4 ? 'Viertel' : time[1] === 8 ? (bt === TICKS_PER_QUARTER * 1.5 ? 'punktierte Viertel' : 'Achtel') : WERT_NAME[time[1]];
+  text.push(`Ein Schlag ist in ${time[0]}/${time[1]} eine ${unit}.`);
+  for (const q of parts){
+    text.push(`${WERT_NAME[q.base]}: ${WERT_BILD[q.base]}.`);
+    if (q.dots){
+      const h = WERT_NAME[q.base * 2], h2 = WERT_NAME[q.base * 4];
+      text.push(q.dots === 1 ? `Der Punkt verlängert um die Hälfte: ${nameOf(q)} = ${WERT_NAME[q.base]} + ${h}.`
+        : `Zwei Punkte verlängern um die Hälfte und ein Viertel: ${WERT_NAME[q.base]} + ${h} + ${h2}.`);
+    }
+    if (q.trip) text.push('Die kleine 3 über der Gruppe heißt Triole: drei gleich lange Noten im Platz von zwei. Gezählt „1 trip let“.');
+  }
+  if (parts.length > 1) text.push('Ein Haltebogen verbindet die Werte: ein Anschlag, der Ton klingt über beide Längen.');
+  if (rest) text.push('Pause: so lange nichts spielen – Saiten mit der Hand abdämpfen.');
+  return {name, ticks, beats:ticks / bt, beatsText:beatsText(ticks / bt), text, parts};
+}
+/** Zählsilbe an einer Stelle im Takt: Schlagnummer, sonst e + a bzw. trip let (Triolen), „·“ für feinere Werte. */
+function sylAt(tick, bt, compound){
+  const k = Math.floor(tick / bt + 1e-9), r = (tick - k * bt) / bt;
+  if (Math.abs(r) < 1e-9) return String(k + 1);
+  const map = compound ? [[1/3,'+'],[2/3,'a']] : [[1/4,'e'],[1/2,'+'],[3/4,'a'],[1/3,'trip'],[2/3,'let']];
+  const f = map.find(([v]) => Math.abs(v - r) < 1e-6);
+  return f ? f[1] : '·';
+}
+/** Je Note: Silbe am Anfang und die mitgezählten Silben über ihre Dauer („1 e +“ für die punktierte Achtel). */
+function countSyllables(bar, countMode){
+  const bt = beatTicks(bar.time, countMode), compound = bt === TICKS_PER_QUARTER * 1.5 && bar.time[1] === 8;
+  const grids = compound ? [bt / 3, bt / 6] : [bt / 2, bt / 3, bt / 4, bt / 6, bt / 8];
+  const a = analyzeBar(bar, countMode);
+  return a.events.map(e => {
+    const div = g => Math.abs(e.start / g - Math.round(e.start / g)) < 1e-6 && Math.abs(e.len / g - Math.round(e.len / g)) < 1e-6;
+    let g = grids.find(div) || grids[grids.length - 1];
+    if (e.len / g > 8) g = bt;
+    const syl = [];
+    for (let t = e.start; t < e.start + e.len - 1e-6 && syl.length < 16; t += g) syl.push(sylAt(t, bt, compound));
+    return {i:e.i, start:e.start, syl:sylAt(e.start, bt, compound), count:syl.join(' '), x:e.x, rest:e.rest, tie:e.tie};
+  });
+}
 /* LOGIK-ENDE */
 
 /* ============================================================
@@ -576,7 +662,7 @@ function render(){
     return {svg, w:im.w, h:im.h};
   });
   state.pages = pages;
-  const p = state.piece; updateButtons(); renderEditor();
+  const p = state.piece; updateButtons(); renderEditor(); renderLesson();
   if (!p) return;
   const cm = $('s-count').value;
   let bad = 0;
@@ -601,15 +687,15 @@ function render(){
     const g = el('g', {'data-bar':nr});
     if (!a.ok){
       g.append(el('rect', {x:X(bar.x0), y:Y(sys.y0), width:X(bar.x1) - X(bar.x0), height:yBot - Y(sys.y0),
-        fill:'#c0392b', 'fill-opacity':.12, stroke:'#c0392b', 'stroke-width':2}));
-      g.append(el('text', {x:X(bar.x0) + 4, y:yBot + fs * 2.4, 'font-size':fs, fill:'#c0392b', 'font-weight':700,
+        fill:'#c0392b', 'fill-opacity':.12, stroke:'#c0392b', 'stroke-width':2, 'pointer-events':'none'}));
+      g.append(el('text', {x:X(bar.x0) + 4, y:yBot + fs * (2.4 + ($('c-syl').checked ? 1.3 : 0)), 'font-size':fs, fill:'#c0392b', 'font-weight':700,
         'font-family':'Arial'}, `Takt ${nr}: ${a.msg}`));
     }
     for (const b of a.beats){
       const x = X(b.x);
       g.append(el('line', {x1:x, y1:yTop + r, x2:x, y2:yBot, stroke: b.kind === 'pause' ? '#888' : '#d4ac33',
-        'stroke-width':Math.max(1.5, pg.w * 0.0015), 'stroke-opacity':.55, 'stroke-dasharray': b.kind === 'anschlag' ? '' : '6 4'}));
-      const c = {cx:x, cy:yTop, r, 'class':'beat', 'data-kind':b.kind, 'data-n':b.n};
+        'stroke-width':Math.max(1.5, pg.w * 0.0015), 'stroke-opacity':.55, 'stroke-dasharray': b.kind === 'anschlag' ? '' : '6 4', 'pointer-events':'none'}));
+      const c = {cx:x, cy:yTop, r, 'class':'beat', 'data-kind':b.kind, 'data-n':b.n, 'pointer-events':'none'};
       if (b.kind === 'anschlag') Object.assign(c, {fill:'#d4ac33', stroke:'#7a5f12', 'stroke-width':1});
       else if (b.kind === 'gehalten') Object.assign(c, {fill:'#fff', stroke:'#d4ac33', 'stroke-width':2.5, 'stroke-dasharray':'4 3'});
       else Object.assign(c, {fill:'#fff', stroke:'#888', 'stroke-width':2.5});
@@ -617,6 +703,26 @@ function render(){
       g.append(el('text', {x, y:yTop + fs * 0.36, 'font-size':fs, 'text-anchor':'middle', 'font-weight':700,
         'font-family':'Arial', fill:'#222', 'pointer-events':'none'}, String(b.n)));
     }
+    // Lehrmodus: Note antippen (Trefffläche je Anschlag), Zählsilben darunter
+    const syls = countSyllables(bar, cm), sylOn = $('c-syl').checked;
+    const xsOk = syls.filter(z => Number.isFinite(z.x));
+    xsOk.forEach((z, k) => {
+      const isSel = state.sel && state.sel.b === bi && state.sel.i === z.i;
+      if (!state.edit){
+        const l = k ? (xsOk[k - 1].x + z.x) / 2 : Math.max(bar.x0, z.x - 15), r2 = k < xsOk.length - 1 ? (xsOk[k + 1].x + z.x) / 2 : Math.min(bar.x1, z.x + 15);
+        const hit = el('rect', {x:X(l), y:Y(sys.y0), width:Math.max(4, X(r2) - X(l)), height:yBot - Y(sys.y0), 'class':'hit' + (isSel ? ' sel' : ''),
+          fill:'#d4ac33', 'fill-opacity':isSel ? .22 : 0, 'data-b':bi, 'data-i':z.i});
+        hit.onclick = () => learn(bi, z.i);
+        g.prepend(hit);
+      }
+      if (sylOn){
+        const t = el('text', {x:X(z.x), y:yBot + fs * (state.edit ? 2.5 : 1.25), 'font-size':fs * 0.95, 'text-anchor':'middle', 'font-weight':700,
+          'font-family':'Arial', fill: isSel ? '#b8860b' : z.rest || z.tie ? '#888' : '#1f5f8b', 'class':'syl', 'data-b':bi, 'data-i':z.i},
+          z.rest ? `(${z.syl})` : z.syl);
+        t.onclick = () => learn(bi, z.i);
+        g.append(t);
+      }
+    });
     // Bearbeiten: ▾ unter jedem Anschlag (antippen = wählen, ziehen = verschieben)
     if (state.edit){
       const xs = a.events.map(e => Number.isFinite(e.x) ? e.x : null);
@@ -853,6 +959,78 @@ function bindDrag(mark, pg, b, i){
 }
 
 /* ============================================================
+   5b. LEHRMODUS: Note antippen → Notenwert erklärt, Zählsilben, anspielen (#14–#16)
+   ============================================================ */
+function learn(b, i){
+  const s = state.sel;
+  state.sel = s && s.b === b && s.i === i && !state.edit ? null : {b, i};   // zweites Antippen hebt die Wahl auf
+  render();
+}
+/** Kleines Notenbild in ein SVG (56×64): Kopf, Hals, Fähnchen, Punkte, Triolen-3 bzw. Pausenzeichen. */
+function notePic(svg, d, rest){
+  svg.replaceChildren();
+  const q = parseDur(String(d).split('+')[0]); if (!q) return;
+  const ink = '#1d1d1d', add = (t, a) => svg.append(el(t, Object.assign({fill:ink}, a)));
+  add('line', {x1:4, y1:44, x2:52, y2:44, stroke:'#bbb', 'stroke-width':1});
+  if (rest){
+    if (q.base === 1) add('rect', {x:16, y:28, width:16, height:7});
+    else if (q.base === 2) add('rect', {x:16, y:37, width:16, height:7});
+    else if (q.base === 4) add('path', {d:'M22 18 L30 28 L23 36 L31 46 Q22 42 25 52 Q14 44 26 42 L19 34 L26 26 Z'});
+    else {
+      const k = Math.max(1, Math.log2(q.base) - 2);
+      add('line', {x1:31, y1:22, x2:22, y2:52, stroke:ink, 'stroke-width':2.2});
+      for (let j = 0; j < k; j++){ add('circle', {cx:22 + j * 3, cy:24 + j * 9, r:3.2}); add('line', {x1:22 + j * 3, y1:26 + j * 9, x2:31 - j * 1.5, y2:23 + j * 9, stroke:ink, 'stroke-width':2}); }
+    }
+  } else {
+    const hollow = q.base <= 2;
+    add('ellipse', {cx:22, cy:44, rx:6.5, ry:4.6, transform:'rotate(-20 22 44)', fill:hollow ? '#fff' : ink, stroke:ink, 'stroke-width':hollow ? 2 : 1});
+    if (q.base >= 2) add('line', {x1:28, y1:43, x2:28, y2:10, stroke:ink, 'stroke-width':1.8});
+    const flags = q.base >= 8 ? Math.log2(q.base) - 2 : 0;
+    for (let j = 0; j < flags; j++) add('path', {d:`M28 ${10 + j * 7} q 2 7 10 11 q -3 -3 -10 -6 z`, stroke:ink, 'stroke-width':1.6});
+  }
+  for (let j = 0; j < q.dots; j++) add('circle', {cx:34 + (rest ? 4 : 0) + j * 6, cy:rest ? 40 : 42, r:2.3});
+  if (q.trip) add('text', {x:10, y:16, 'font-size':13, 'font-style':'italic', 'font-weight':700, 'font-family':'Georgia'}, '3');
+}
+function renderLesson(){
+  const n = selNote(), s = state.sel;
+  $('lehre').hidden = !n; if (!n) return;
+  const bar = state.piece.bars[s.b], cm = $('s-count').value;
+  const info = durInfo(n.d, bar.time, cm, n.rest), z = countSyllables(bar, cm).find(x => x.i === s.i);
+  $('le-name').textContent = info.name || n.d;
+  $('le-beats').textContent = info.beats > 0 ? info.beatsText : '';
+  $('le-count').textContent = z ? (n.rest ? `(${z.count})` : z.count) : '–';
+  const lines = [...info.text];
+  if (n.tie) lines.push('Haltebogen von der vorigen Note: nicht neu anschlagen, der Ton klingt einfach weiter.');
+  if (z && !n.rest) lines.push(`Anschlag auf „${z.syl}“ in Takt ${s.b + 1}${z.count.includes(' ') ? `, weiterzählen bis zum nächsten Anschlag: ${z.count}` : ''}.`);
+  $('le-text').replaceChildren(...lines.map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
+  notePic($('le-pic'), n.d, n.rest);
+  $('le-note').disabled = n.rest || n.tie || !n.strings.length;
+}
+/** Einzelton der gewählten Note anspielen. */
+function playNote(b, i){
+  const n = state.piece.bars[b].notes[i]; if (!n || n.rest) return;
+  if (player.playing) stop();
+  if (!ensureAudio()) return;
+  state.log = []; player.strings = {};
+  const now = player.ac.currentTime + 0.03; player.start = now;
+  scheduleEvent({kind:'ton', strings:n.strings}, now, b + 1);
+}
+$('le-note').onclick = () => { const s = state.sel; if (s) playNote(s.b, s.i); };
+$('le-bar').onclick = () => { const s = state.sel; if (!s) return; if (player.playing) stop(); play(s.b, s.b); };
+$('c-syl').onchange = render;
+(function glossar(){
+  const rows = [['1'], ['2'], ['4'], ['8'], ['16'], ['4.'], ['8.'], ['8t'], ['4', true], ['8', true], ['16', true]];
+  for (const [d, rest] of rows){
+    const info = durInfo(d, [4, 4], 'einzeln', rest);
+    const z = countSyllables({x0:0, x1:1000, time:[4, 4], notes:[{d, rest:!!rest}]}, 'einzeln')[0];
+    const tr = document.createElement('tr'), pic = el('svg', {width:34, height:39, viewBox:'0 0 56 64'});
+    notePic(pic, d, rest);
+    const c = [pic, info.name, info.beatsText, rest ? `(${z.count})` : z.count].map(v => { const td = document.createElement('td'); typeof v === 'string' ? td.textContent = v : td.append(v); return td; });
+    tr.append(...c); $('gl-tab').append(tr);
+  }
+})();
+
+/* ============================================================
    6. AUSLESEN PER CLAUDE (nur als claude.ai-Artefakt) – je Bild ein Aufruf
    ============================================================ */
 let sample = null, canImages = false, ctl = null;
@@ -969,7 +1147,7 @@ function scheduler(){
     const e = tl.events[player.iE], b = tl.beats[player.iB];
     const te = e ? tick2sec(e.tick) : Infinity, tb = b ? tick2sec(b.tick) : Infinity;
     if (te === Infinity && tb === Infinity){              // Zeitplan zu Ende: Schleife oder Schluss
-      if ($('c-loop').checked){ player.loopOff += tl.total; player.iE = player.iB = 0; continue; }
+      if (player.loop){ player.loopOff += tl.total; player.iE = player.iB = 0; continue; }
       if (player.ac.currentTime > tick2sec(tl.total) + 0.3) stop();
       break;
     }
@@ -985,7 +1163,7 @@ function drawPlayhead(){
   if (!player.playing) return;
   const tl = player.tl, p = state.piece;
   let t = (player.ac.currentTime - player.start) / player.spt;
-  if (t >= 0 && $('c-loop').checked) t = t % tl.total;
+  if (t >= 0 && player.loop) t = t % tl.total;
   for (const pg of state.pages || []) pg.ph.setAttribute('visibility', 'hidden');
   document.querySelectorAll('circle.beat.now').forEach(c => c.classList.remove('now'));
   const seg = t < 0 ? null : tl.bars.find(s => t >= s.start && t < s.start + s.len);
@@ -1005,23 +1183,31 @@ function drawPlayhead(){
   player.raf = requestAnimationFrame(drawPlayhead);
 }
 
-function play(fromBar){
+/** Audio bereitstellen (erst nach einem Klick erlaubt); frischer Ausgang, wenn gerade nichts spielt. */
+function ensureAudio(){
+  if (!player.ac){ const AC = window.AudioContext || window.webkitAudioContext; if (!AC){ status('Dieser Browser kann keinen Ton ausgeben.', true); return false; } player.ac = new AC(); }
+  player.ac.resume();
+  if (!player.playing){ player.master = player.ac.createGain(); player.master.gain.value = 0.9; player.master.connect(player.ac.destination); }
+  return true;
+}
+/** Wiedergabe ab Takt fromBar; mit onlyBar nur genau diesen Takt einmal (Lehrmodus). */
+function play(fromBar, onlyBar){
   const p = state.piece; if (!p) return;
   const n = p.bars.length;
   let from = 0, to = n - 1;
-  if ($('c-loop').checked){
+  player.only = onlyBar != null; player.loop = !player.only && $('c-loop').checked;
+  if (player.only){ from = to = onlyBar; }
+  else if (player.loop){
     from = Math.min(n, Math.max(1, Number($('n-from').value) || 1)) - 1;
     to = Math.min(n, Math.max(from + 1, Number($('n-to').value) || from + 1)) - 1;
   }
-  if (fromBar != null && fromBar >= from && fromBar <= to) from = fromBar;
+  if (!player.only && fromBar != null && fromBar >= from && fromBar <= to) from = fromBar;
   const tl = buildTimeline(p, $('s-count').value, {from, to, swing:$('c-swing').checked});
   if (tl.bad.length){
     status(`Takt ${tl.bad.map(b => b + 1).join(', ')} geht nicht auf – erst korrigieren (Bearbeiten) oder per Schleife auslassen.`, true);
     return;
   }
-  if (!player.ac){ const AC = window.AudioContext || window.webkitAudioContext; if (!AC){ status('Dieser Browser kann keinen Ton ausgeben.', true); return; } player.ac = new AC(); }
-  player.ac.resume();
-  player.master = player.ac.createGain(); player.master.gain.value = 0.9; player.master.connect(player.ac.destination);
+  if (!ensureAudio()) return;
   Object.assign(player, {tl, spt:60 / bpm() / TICKS_PER_QUARTER, start:player.ac.currentTime + 0.15, iE:0, iB:0, loopOff:0, strings:{}, playing:true, from});
   state.log = [];
   scheduler(); clearInterval(player.timer); player.timer = setInterval(scheduler, 25);
@@ -1039,10 +1225,10 @@ function stop(){
 /** Takt, der gerade klingt (für Neustart nach Tempowechsel). */
 function currentBar(){
   if (!player.playing) return null;
-  let t = (player.ac.currentTime - player.start) / player.spt; if ($('c-loop').checked) t = t % player.tl.total;
+  let t = (player.ac.currentTime - player.start) / player.spt; if (player.loop) t = t % player.tl.total;
   const seg = player.tl.bars.find(s => t >= s.start && t < s.start + s.len); return seg ? seg.bar : null;
 }
-function restartIfPlaying(){ if (player.playing){ const b = currentBar(); stop(); play(b); } }
+function restartIfPlaying(){ if (player.playing){ const b = currentBar(), only = player.only; stop(); only ? play(b, b) : play(b); } }
 
 $('b-play').onclick = () => player.playing ? stop() : play();
 $('r-tempo').oninput = () => { $('t-tempo').textContent = $('r-tempo').value + ' %'; };

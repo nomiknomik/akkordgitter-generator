@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const src = readFileSync(new URL('../rhythmus.html', import.meta.url), 'utf8');
 const code = src.slice(src.indexOf('/* LOGIK-ANFANG */'), src.indexOf('/* LOGIK-ENDE */'));
-const L = new Function(code + 'return {ticksOf, barTicks, beatTicks, analyzeBar, normalizePiece, fmt, matchColumns, mergeReadouts, reorderPiece, removeImageFromPiece, editDur, midiOf, swingTick, buildTimeline};')();
+const L = new Function(code + 'return {ticksOf, barTicks, beatTicks, analyzeBar, normalizePiece, fmt, matchColumns, mergeReadouts, reorderPiece, removeImageFromPiece, editDur, midiOf, swingTick, buildTimeline, durInfo, countSyllables, beatsText};')();
 let n = 0; const ok = (name, fn) => { fn(); n++; console.log('✓', name); };
 
 ok('Notenwerte in Ticks', () => {
@@ -101,5 +101,32 @@ ok('Zeitplan: Ticks, Bögen, Triolen, Swing, fehlerhafte Takte', () => {
   assert.deepEqual(sw.events.map(e => e.tick).slice(0, 2), [0, 32]);
   assert.deepEqual(sw.events.map(e => e.tick).slice(4, 7), [288, 304, 320]);   // Triolen unverändert gleichmäßig
   assert.deepEqual(L.buildTimeline(p, 'einzeln').bad, [2]);
+});
+ok('Lehrmodus: Name und Dauer eines Notenwerts (K5)', () => {
+  const i = L.durInfo('8.', [4, 4], 'einzeln');
+  assert.equal(i.name, 'punktierte Achtel'); assert.equal(i.beatsText, '¾ Schlag');
+  assert.match(i.text.join(' '), /Achtel \+ Sechzehntel/);
+  assert.equal(L.durInfo('2', [4, 4], 'einzeln').beatsText, '2 Schläge');
+  assert.equal(L.durInfo('4.', [4, 4], 'einzeln').beatsText, '1½ Schläge');
+  assert.equal(L.durInfo('8t', [4, 4], 'einzeln').beatsText, '⅓ Schlag');
+  assert.equal(L.durInfo('8t', [4, 4], 'einzeln').name, 'Achtel-Triole');
+  assert.equal(L.durInfo('4', [6, 8], 'einzeln').beatsText, '2 Schläge');        // in 6/8 zählt die Achtel
+  assert.equal(L.durInfo('4.', [6, 8], 'gruppiert').beatsText, '1 Schlag');
+  assert.equal(L.durInfo('4', [4, 4], 'einzeln', true).name, 'Viertelpause');
+  assert.equal(L.durInfo('8+16', [4, 4], 'einzeln').name, 'Achtel + Sechzehntel (gebunden)');
+  assert.equal(L.beatsText(0.1875), '0,19 Schlag');
+});
+ok('Lehrmodus: Zählsilben 1 e + a (K5)', () => {
+  const s = L.countSyllables(bar(['8.', '16', '4', '8', '8', '4']), 'einzeln');
+  assert.deepEqual(s.map(x => x.syl), ['1', 'a', '2', '3', '+', '4']);
+  assert.deepEqual(s.map(x => x.count), ['1 e +', 'a', '2 +', '3', '+', '4 +']);
+  const t = L.countSyllables(bar(['2', '8t', '8t', '8t', '4']), 'einzeln');
+  assert.deepEqual(t.map(x => x.syl), ['1', '3', 'trip', 'let', '4']);
+  assert.equal(t[0].count, '1 + 2 +');
+  const g = L.countSyllables({x0:0, x1:1000, time:[6, 8], notes:['8', '8', '8', '4.'].map(d => ({d}))}, 'gruppiert');
+  assert.deepEqual(g.map(x => x.syl), ['1', '+', 'a', '2']);
+  const e = L.countSyllables({x0:0, x1:1000, time:[6, 8], notes:['8', '8', '8', '4.'].map(d => ({d}))}, 'einzeln');
+  assert.deepEqual(e.map(x => x.syl), ['1', '2', '3', '4']);
+  assert.equal(e[3].count, '4 + 5 + 6 +');
 });
 console.log(`${n} Prüfungen grün`);

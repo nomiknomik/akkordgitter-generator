@@ -26,6 +26,11 @@ Als claude.ai-Artefakt (mit Auslesen): https://claude.ai/artifact/4uzUM3hnkV5Cr9
    ♩-Zahl kommt aus der Auslesung (sonst 80), **Tempo** 50–120 % davon. **Metronom** klickt die Zählzeiten
    (Eins betont), **Swing** spielt die zweite Achtel auf ⅔ des Schlags, **Schleife** wiederholt Takt von…bis.
    Ein roter (nicht aufgehender) Takt wird nicht gespielt – erst korrigieren.
+8. **Lernen** (#14–#16): eine Note im Blatt antippen → rechts unter „Notenwert“ Name, Dauer in Schlägen
+   („punktierte Achtel · ¾ Schlag · gezählt 1 e +“), kleines Notenbild und Erklärung; **Ton anspielen** /
+   **Takt anspielen** (einmal, mit Metronom). Nochmals antippen hebt die Wahl auf. **Zählsilben** schreibt
+   1 e + a (Triolen: trip let, 6/8 gruppiert: 1 + a) unter jeden Anschlag; Pausen in Klammern.
+   „Notenwerte erklärt“ zeigt alle Werte mit Bild, Dauer und Zählweise.
 
 Marken: ● gefüllt = Schlag fällt auf einen Anschlag · ◌ gestrichelt = Schlag liegt in einem gehaltenen Ton ·
 ○ grau = Schlag fällt auf eine Pause.

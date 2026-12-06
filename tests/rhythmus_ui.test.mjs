@@ -24,6 +24,9 @@ await pg.waitForSelector('circle.beat');
 const beats = await pg.$$eval('g[data-bar]', gs => gs.map(g => [...g.querySelectorAll('circle.beat')].map(c => c.dataset.kind[0]).join('')));
 assert.deepEqual(beats, ['aaaa', 'agaa', 'aaa', 'aaaagg', 'aaaa', 'agaa']);
 assert.equal(await pg.$$eval('#bars li.ok', l => l.length), 6);
+// Blatt ohne Notenzeile: Marken von System 2 stehen über System 2, nicht im System 1
+const cy = n => pg.$eval(`g[data-bar="${n}"] circle.beat`, c => +c.getAttribute('cy'));
+assert.ok(await cy(5) > await cy(1) + 150, 'System 2 unter System 1');
 if (shot) await pg.screenshot({path:shot, fullPage:true});
 
 // 6/8 gruppiert → 2 Marken
@@ -37,7 +40,7 @@ const tmp = path.join(mkdtempSync(path.join(tmpdir(), 'rh-')), 'falsch.json');
 writeFileSync(tmp, JSON.stringify(data));
 await pg.setInputFiles('#f-json', tmp);
 assert.match(await pg.textContent('#bars li.bad'), /Takt 1 · 4\/4 · 3,75 von 4 Schlägen/);
-assert.equal(await pg.$$eval('g[data-bar="1"] rect', r => r.length), 1);
+assert.equal(await pg.$$eval('g[data-bar="1"] rect:not(.hit)', r => r.length), 1);
 assert.match(await pg.textContent('#status'), /1 Takt\(e\) gehen nicht auf/);
 
 // Ausrichtung am Bild: verschobene Schätzwerte landen wieder auf den Tab-Ziffern
@@ -170,6 +173,53 @@ await pg.evaluate(() => { state.piece.bars[0].notes[0].d = '8'; render(); });
 await pg.click('#b-play');
 assert.match(await pg.textContent('#status'), /Takt 1 geht nicht auf/);
 assert.equal(await pg.textContent('#b-play'), '▶ Abspielen');
+await pg.evaluate(() => { state.piece.bars[0].notes[0].d = '8.'; render(); });
+
+// ---------- Phase 5: Lehrmodus (K5) ----------
+assert.equal(await pg.$$eval('text.syl', t => t.length), 0);
+await pg.check('#c-syl');
+assert.equal(await pg.$$eval('text.syl', t => t.length), 29);
+assert.deepEqual(await pg.$$eval('g[data-bar="1"] text.syl', t => t.map(x => x.textContent)), ['1', 'a', '2', '3', '+', '4']);
+assert.deepEqual(await pg.$$eval('g[data-bar="2"] text.syl', t => t.map(x => x.textContent)), ['1', '3', 'trip', 'let', '4']);
+assert.ok(await pg.isHidden('#lehre'));
+await pg.click('rect.hit[data-b="0"][data-i="0"]');                       // Note antippen
+assert.ok(await pg.isVisible('#lehre'));
+assert.equal(await pg.textContent('#le-name'), 'punktierte Achtel');
+assert.equal(await pg.textContent('#le-beats'), '¾ Schlag');
+assert.equal(await pg.textContent('#le-count'), '1 e +');
+assert.match(await pg.textContent('#le-text'), /Achtel \+ Sechzehntel/);
+assert.ok(await pg.$$eval('#le-pic *', e => e.length) >= 3, 'Notenbild gezeichnet');
+assert.equal(await pg.$$eval('rect.hit.sel', r => r.length), 1);
+await pg.click('g[data-bar="2"] text.syl >> nth=2');                     // Silbe antippen = Note wählen
+assert.equal(await pg.textContent('#le-name'), 'Achtel-Triole');
+assert.equal(await pg.textContent('#le-count'), 'trip');
+await pg.click('#le-note');                                               // Einzelton
+log = await pg.evaluate(() => state.log);
+assert.equal(log.length, 1); assert.equal(log[0].bar, 2); assert.equal(log[0].kind, 'ton');
+await pg.click('rect.hit[data-b="0"][data-i="1"]');
+await pg.click('#le-bar'); await warte(1700);                             // Takt 1 einmal, ♩=240 → 1 s
+assert.equal(await pg.textContent('#b-play'), '▶ Abspielen');
+log = await pg.evaluate(() => state.log);
+assert.deepEqual(log.filter(e => e.kind === 'ton').map(e => +(e.t / vierer).toFixed(3)), [0, 0.75, 1, 2, 2.5, 3]);
+assert.ok(log.every(e => e.bar === 1));
+// Pause und 6/8
+await pg.evaluate(() => { state.piece.bars[2].notes[1].rest = true; render(); });
+await pg.click('rect.hit[data-b="2"][data-i="1"]');
+assert.equal(await pg.textContent('#le-name'), 'Viertelpause');
+assert.match(await pg.textContent('#le-text'), /abdämpfen/);
+await pg.click('rect.hit[data-b="3"][data-i="3"]');
+assert.equal(await pg.textContent('#le-beats'), '3 Schläge');
+assert.equal(await pg.textContent('#le-count'), '4 + 5 + 6 +');
+// Übersicht aller Notenwerte
+await pg.click('#glossar summary');
+assert.ok((await pg.$$eval('#gl-tab tr', r => r.length)) >= 8);
+assert.match(await pg.textContent('#gl-tab'), /Sechzehntel.*¼ Schlag/s);
+// im Bearbeiten-Modus: ▾ wählt, Erklärung bleibt sichtbar
+await pg.click('#b-edit');
+await pg.click('path.note-mark[data-b="0"][data-i="0"]');
+assert.equal(await pg.textContent('#le-name'), 'punktierte Achtel');
+await pg.click('#b-edit');
+assert.ok(await pg.isHidden('#lehre'));
 
 assert.deepEqual(errors, []);
 await browser.close();

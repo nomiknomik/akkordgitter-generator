@@ -49,14 +49,14 @@
 - [x] 5. Triolen gleichmäßig abspielen, Swing-Achtel umschaltbar (#13)
 **Fertig, wenn:** K6, K7, K10 erfüllt (Klang selbst nur am echten Gerät prüfbar); Tests grün
 
-## Phase 5: Lehrmodus · Meilenstein 5
+## Phase 5: Lehrmodus · Meilenstein 5 · ✅ erledigt v1.17, 2026-12-06
 **Ziel:** Notenwerte verstehen lernen.
 **Betrifft:** `rhythmus.html`
 **Tests (zuerst rot):** Playwright: Tipp auf punktierte Achtel → „¾ Schlag“, Zählsilben „1 e +“ (K5)
 **Aufgaben:**
-- [ ] 1. Erklärung je Notenwert/Pause/Bindebogen/Punktierung (Text + kleines Bild) (#14)
-- [ ] 2. Zählsilben 1 e + a unter jedem Takt, umschaltbar (#15)
-- [ ] 3. Note antippen → Erklärung und Einzelton/Rhythmus des Takts anspielen (#16)
+- [x] 1. Erklärung je Notenwert/Pause/Bindebogen/Punktierung (Text + kleines Bild) (#14)
+- [x] 2. Zählsilben 1 e + a unter jedem Takt, umschaltbar (#15)
+- [x] 3. Note antippen → Erklärung und Einzelton/Rhythmus des Takts anspielen (#16)
 **Fertig, wenn:** K5 erfüllt; Tests grün
 
 ## Abdeckung
@@ -69,6 +69,7 @@
 | K5 | 5 |
 
 ## Änderungen
+- 2026-12-06 v1.17 Phase 5: Note wird über eine unsichtbare Trefffläche je Anschlag angetippt (auch ohne Bearbeiten-Modus). Zählsilben in 16tel-Raster nur so fein wie nötig (Viertel = „2 +“, punktierte Achtel = „1 e +“). Nebenbei Fehler der Systemerkennung bei Blättern ohne Notenzeile behoben.
 - 2026-12-06 v1.16 Phase 4: ♩-Zahl aus der Auslesung, Tempo-Regler relativ dazu. Nicht aufgehende Takte werden bei der Wiedergabe abgelehnt statt falsch gespielt.
 - 2026-12-06 v1.15 Phase 3: Layout A (Seitenleiste) gewählt. Speichern im Artefakt braucht die Fähigkeit `downloads` (Downloads sind dort sonst gesperrt, Recherche §5 bestätigt). Gespeicherte Stücke enthalten die Bilder als data-URL und das Kennzeichen `aligned`, damit Handkorrekturen nicht überschrieben werden.
 - 2026-12-06 v1.14: Rückmeldung Alex (6 Marken in Takt 5). Taktraster und Systemzuordnung kommen jetzt aus dem Bild; Hinweis bei ungleicher Anschlagszahl (Teil von #18). Vor Veröffentlichung Prüfung an allen 9 Takten mit 30 verfälschten Auslesungen.

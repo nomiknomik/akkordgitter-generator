@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.17 — 2026-12-06
+- **Rhythmus-Trainer Phase 5: Lehrmodus** (#14–#16, K5).
+  - Note antippen → Name, Dauer in Schlägen, Zählsilben, Notenbild, Erklärung (Punkt, Triole, Pause, Haltebogen);
+    Einzelton und Takt anspielen.
+  - Schalter **Zählsilben** (1 e + a, trip let) unter jedem Anschlag; Übersicht „Notenwerte erklärt“.
+- **Fehler behoben:** Bei Blättern ohne Notenzeile hielt die Bildanalyse die Linien des vorigen Tab-Systems für die
+  Notenzeile – die Schlagmarken ab System 2 standen dann im System darüber. Die Suche bleibt jetzt beim eigenen System.
+
 ## v1.16 — 2026-12-06
 - **Rhythmus-Trainer Phase 4: Wiedergabe** (#9–#13).
   - Gezupfter Gitarrenklang (Karplus-Strong, vorab in AudioBuffer gerechnet), Tonhöhe aus Saite/Bund + Capo,
