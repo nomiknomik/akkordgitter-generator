@@ -114,6 +114,9 @@ Das `<script>` ist in nummerierte Abschnitte gegliedert — beim Bearbeiten
 - `state.variants` ist nach `canon` verschlüsselt, nicht nach Schreibweise.
 - Voicings **vor dem Einchecken gegenrechnen** (`tools/voicing_pruefen.py`) **und**
   mit dem Bild vergleichen. Beides, siehe unten.
+- **Kontext sparen:** Wird der Kontext knapp, abgeschlossene Teilaufgaben an Subagenten/Subsessions
+  delegieren (große Ausgaben wie Diffs über die eingebettete HeroUI-Zeile, lange Testläufe, Recherchen) –
+  zurück kommt nur das Ergebnis.
 - Versionsnummer bei jeder inhaltlichen Änderung in `archiv/CHANGELOG.md`
   fortschreiben, Vorversion nach `archiv/vX.Y/` einfrieren.
 
