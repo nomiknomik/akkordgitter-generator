@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.27 — 2026-12-06
+- **Rhythmus-Trainer: Übungen aus dem Repo** – Menü „Übung aus dem Repo …“ neben „Stück laden“, gespeist aus
+  `stuecke/index.json` (wie `charts/index.json` im Akkordgitter). Lädt Stück und ggf. Bild per `fetch`; nur über
+  http(s) sichtbar, nicht bei `file://` und nicht im claude.ai-Artefakt.
+
 ## v1.26 — 2026-12-06
 - **Akkordgitter: Bedienleiste in HeroUI-Optik** – gleiches eingebettetes CSS wie der Rhythmus-Trainer
   (`tools/heroui_subset.py` schreibt jetzt in beide Seiten). Karten statt Rahmen, Schalter statt Häkchen,

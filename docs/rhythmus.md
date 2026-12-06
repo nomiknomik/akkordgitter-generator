@@ -20,6 +20,8 @@ Als claude.ai-Artefakt (mit Auslesen): https://claude.ai/artifact/4uzUM3hnkV5Cr9
    mit Umschalt: verschieben.
 5. **Stück speichern** legt eine Datei `*.rhythmus.json` an – Auslesung, Korrekturen und Bilder zusammen.
    **Stück laden** stellt alles wieder her (auch auf GitHub Pages ohne Claude).
+   **Übung aus dem Repo …** (nur auf GitHub Pages bzw. über http) öffnet eine Übung aus `stuecke/` ohne Datei –
+   wie „Chart aus dem Repo laden“ im Akkordgitter.
 6. Bei 6/8 (9/8, 12/8) wählt **Zählweise** zwischen 1-2-3-4-5-6 und „1 und 2“.
 7. **Abspielen** (oder Leertaste) spielt das Stück mit Gitarrenklang; ein roter Strich und die rote Marke laufen
    im Bild mit. Ton = Saite/Bund + Capo (klingende Tonhöhe), „X“ = gedämpfter Klick, `<12>` = Flageolett.
@@ -93,6 +95,9 @@ python3 tools/heroui_subset.py         # HeroUI-CSS neu kürzen und einbetten (n
 python3 tools/rhythmus_testblatt.py    # erzeugt stuecke/uebung-1.svg/.json neu
 ```
 `stuecke/` enthält nur **selbst gesetzte** Übungen. Fremde Notenblätter gehören nicht ins öffentliche Repo.
+Neue Übung ins Menü: Datei nach `stuecke/` legen und in `stuecke/index.json` eintragen –
+`{"datei": "x.json", "titel": "…", "bild": "x.svg"}`. `bild` nur, wenn die JSON-Datei keine Bilder eingebettet hat
+(mit „Stück speichern“ erzeugte Dateien haben sie schon).
 
 ## Grenzen
 - Klang ist synthetisch (Karplus-Strong) und nur am echten Gerät zu beurteilen; Bindebögen klingen als gehaltener Ton, Hammer-on/Slide nicht eigens.

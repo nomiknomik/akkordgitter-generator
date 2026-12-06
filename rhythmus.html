@@ -144,7 +144,7 @@ summary{cursor:pointer;font-weight:600}
 <header class="app-head">
   <div class="head-row">
     <h1>Rhythmus-<span>Trainer</span></h1>
-    <span class="chip chip--soft chip--accent chip--sm"><span class="chip__label" id="ver">v1.26</span></span>
+    <span class="chip chip--soft chip--accent chip--sm"><span class="chip__label" id="ver">v1.27</span></span>
     <a id="l-akk" class="button button--ghost button--sm" href="index.html" title="Zum Akkordgitter" style="margin-left:auto;text-decoration:none">← Akkordgitter</a>
   </div>
   <div class="tb" role="toolbar" aria-label="Notenblatt">
@@ -152,6 +152,7 @@ summary{cursor:pointer;font-weight:600}
     <button id="b-read" class="button button--primary button--sm" hidden>Mit Claude auslesen</button>
     <button id="b-stop" class="button button--danger-soft button--sm" hidden>Stopp</button>
     <label class="button button--secondary button--sm">Stück laden<input type="file" id="f-json" accept=".json,application/json"></label>
+    <select id="f-stueck" class="input input--secondary" title="Selbst gesetzte Übungen aus dem Repo (Ordner stuecke/)" hidden><option value="">Übung aus dem Repo …</option></select>
     <button id="b-save" class="button button--secondary button--sm" disabled>Stück speichern</button>
     <span class="sep" aria-hidden="true"></span>
     <button id="b-edit" class="button button--secondary button--sm" disabled title="Anschläge antippen und Notenwert/Lage korrigieren">Bearbeiten</button>
@@ -1140,6 +1141,33 @@ $('b-save').onclick = async () => {
   } catch (e){ status('Speichern abgelehnt oder nicht möglich' + (e && e.message ? ': ' + e.message : '.'), true); }
 };
 
+/* Übungen aus stuecke/index.json anbieten – nur über http(s) (GitHub Pages), nicht bei file:// und nicht im
+   Artefakt (dort gibt es den Ordner nicht). Eintrag: {datei, titel, bild?}; „bild“ für Stücke ohne eingebettete Bilder. */
+async function stueckAusRepo(e){
+  const raw = await (await fetch('stuecke/' + e.datei)).json();
+  if (e.bild && !(Array.isArray(raw.images) && raw.images.length)){
+    const blob = await (await fetch('stuecke/' + e.bild)).blob();
+    const im = await loadImage(blob, e.bild);
+    state.images.forEach(x => URL.revokeObjectURL(x.url));
+    state.images = [im];
+  }
+  await openFile(raw);
+}
+if (!window.claude && location.protocol.startsWith('http')){
+  fetch('stuecke/index.json').then(r => r.ok ? r.json() : null).then(ix => {
+    if (!ix || !Array.isArray(ix.stuecke) || !ix.stuecke.length) return;
+    const sel = $('f-stueck');
+    ix.stuecke.forEach((e, i) => { const o = document.createElement('option'); o.value = i; o.textContent = e.titel || e.datei; sel.append(o); });
+    sel.hidden = false;
+    sel.onchange = async () => {
+      if (sel.value === '') return;
+      const e = ix.stuecke[+sel.value];
+      try { await stueckAusRepo(e); status('Geladen: ' + (e.titel || e.datei)); }
+      catch (err){ status('Übung nicht ladbar: ' + err.message, true); }
+      sel.value = '';
+    };
+  }).catch(() => {});
+}
 $('f-img').onchange = e => { const fs = [...e.target.files]; e.target.value = ''; addImages(fs).catch(err => status(err.message, true)); };
 $('f-json').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;

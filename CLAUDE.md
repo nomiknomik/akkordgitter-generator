@@ -2,7 +2,7 @@
 
 > **Einstiegspunkt für jeden neuen Chat.** Repo: `nomiknomik/akkordgitter-generator`
 > (öffentlich). Dateien per GitHub-API lesen (`github-push`-Skill) oder Repo klonen,
-> dann hier weiterlesen. Aktuelle Version: **v1.26**.
+> dann hier weiterlesen. Aktuelle Version: **v1.27**.
 >
 > Was als Nächstes geplant ist, steht in [`docs/roadmap.md`](docs/roadmap.md).
 
@@ -42,7 +42,7 @@ kommuniziert deutsch, mag knappe Antworten und achtet auf Token-Effizienz.
 | `docs/prd/` | **PRDs, Phasenpläne, Recherchen** (z. B. Rhythmus-Trainer) |
 | `docs/entwicklungslog.md` | Entscheidungen, Fehler, Prüfvorgehen |
 | `tools/rhythmus_testblatt.py` | erzeugt das selbst gesetzte Testblatt `stuecke/uebung-1.svg/.json` für den Rhythmus-Trainer |
-| `stuecke/` | Rhythmus-Trainer: nur selbst gesetzte Übungen (keine fremden Noten – Urheberrecht) |
+| `stuecke/` | Rhythmus-Trainer: nur selbst gesetzte Übungen (keine fremden Noten – Urheberrecht); `stuecke/index.json` speist das Menü „Übung aus dem Repo“ |
 | `tools/chart_einbetten.py` | schreibt einen Chart aus `charts/` als Vorgabe in `index.html` (nicht von Hand pflegen) |
 | `tools/griffbild_vektor.py` | **liest Griffbilder aus der PDF-Vektorebene → Bundliste (exakt, zuerst versuchen)** |
 | `tools/griffbild_lesen.py` | liest Griffbilder aus Bildern → Bundliste (Rückfall, wenn die Seite ein Bild ist) |

@@ -281,6 +281,32 @@ await ok('b Fortschritt: zwei Durchläufe im Stück, Balken, Bestwert, Speichern
   await pg.close(); await pg2.close();
 });
 
+// ---------- v1.27: Übungen aus dem Repo ----------
+await ok('Übung aus dem Repo: Liste nur über http, lädt Stück samt Bild; file:// und Artefakt ohne Liste', async () => {
+  const http = await import('node:http'), fs = await import('node:fs');
+  const typ = {'.html':'text/html', '.json':'application/json', '.svg':'image/svg+xml'};
+  const srv = http.createServer((q, r) => {
+    const f = path.join(root, decodeURIComponent(q.url.split('?')[0]));
+    if (!f.startsWith(root) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
+    r.writeHead(200, {'content-type':typ[path.extname(f)] || 'application/octet-stream'}); fs.createReadStream(f).pipe(r);
+  });
+  await new Promise(r => srv.listen(0, '127.0.0.1', r));
+  const url = `http://127.0.0.1:${srv.address().port}/rhythmus.html`;
+  const pg = await browser.newPage(); pg.on('pageerror', e => errors.push(e.message));
+  await pg.goto(url); await pg.waitForSelector('#f-stueck:not([hidden])');
+  assert.deepEqual(await pg.$$eval('#f-stueck option', o => o.map(x => x.textContent)), ['Übung aus dem Repo …', 'Übung 1 (selbst gesetzt)']);
+  await pg.selectOption('#f-stueck', '0'); await pg.waitForSelector('circle.beat');
+  assert.equal(await pg.evaluate(() => state.piece.title), 'Übung 1');
+  assert.equal(await pg.evaluate(() => state.images.length), 1);
+  assert.equal(await pg.inputValue('#f-stueck'), '');
+  const art = await browser.newPage(); await art.addInitScript(() => { window.claude = {}; });
+  await art.goto(url); await warte(300);
+  assert.equal(await art.$eval('#f-stueck', e => e.hidden), true);
+  const datei = await browser.newPage(); await datei.goto('file://' + path.join(root, 'rhythmus.html')); await warte(200);
+  assert.equal(await datei.$eval('#f-stueck', e => e.hidden), true);
+  await pg.close(); await art.close(); await datei.close(); srv.close();
+});
+
 assert.deepEqual(errors, []);
 await browser.close();
 console.log(`${n} Prüfungen grün (UI 2)`);

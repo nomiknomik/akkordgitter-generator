@@ -8,7 +8,8 @@ Akkordfolge in ein Akkordgitter im Stil der *Gypsy Jazz Chord eBooks*
 - Claude liest Notenwerte und Tab aus (im claude.ai-Artefakt direkt, sonst über den Chat)
 - Zählzeiten 1-2-3-4 (jede Taktart, 6/8 umschaltbar) stehen über den richtigen Noten; Takte, die nicht
   aufgehen, sind rot, Abweichungen zwischen Bild und Auslesung orange
-- mehrere Screenshots zu einem Stück, Notenwerte/Positionen korrigieren, als Datei speichern/laden
+- mehrere Screenshots zu einem Stück, Notenwerte/Positionen korrigieren, als Datei speichern/laden;
+  Übungen aus dem Repo per Menü öffnen
 - Wiedergabe mit Gitarrenklang, mitlaufender Marke, Metronom, Tempo 50–120 %, Schleife, Swing, Transponieren
 - Lehrmodus: Note antippen → Notenwert, Dauer in Schlägen, Zählsilben (1 e + a), Erklärung, anspielen
 - Üben: Vorzähler, Übe-Tempo (+5 % je Schleifendurchlauf)
