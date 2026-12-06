@@ -1,5 +1,5 @@
 # PRD: Rhythmus-Trainer – Schläge und Notenwerte im eigenen Notenblatt
-Datum: 2026-12-06 · Status: Entwurf · Ticket/Meilenstein: – · Bezug: `index.html` (Akkordgitter), `docs/pdf-extraktion.md`
+Datum: 2026-12-06 · Status: Abgestimmt · Ticket/Meilenstein: – · Bezug: `index.html` (Akkordgitter), `docs/pdf-extraktion.md`
 
 ## Ziel
 Alex kann Notenwerte und Rhythmus kaum lesen. Der Rhythmus-Trainer zeigt ihm in einem selbst
@@ -61,10 +61,14 @@ Fehlt die Punktierung (0,5 statt 0,75) → Summe 3,75 → Takt rot.
 - [ ] K6 „Abspielen“ → Gitarrenklang in richtiger Tonhöhe (Kapodaster berücksichtigt), Marke läuft taktgenau mit, Metronom auf jedem Schlag abschaltbar.
 - [ ] K7 Tempo 50–120 % und Schleife über gewählte Takte funktionieren.
 - [ ] K8 Stück als Datei speichern und wieder laden → identischer Zustand.
+- [ ] K10 Takt mit Achteltriole → Prüfung rechnet 3 × ⅓ = 1 Schlag; Wiedergabe spielt sie gleichmäßig; Swing-Achtel umschaltbar (gerade ↔ 2:1).
 - [ ] K9 Als claude.ai-Artefakt: Screenshot → Auslesung in der App → gleiche Datenform wie Weg Chat.
 
+## Entscheidungen (2026-12-06, Alex)
+- 6/8 und zusammengesetzte Taktarten: Zählweise **umschaltbar** (1-2-3-4-5-6 ↔ 1 und 2).
+- Kapodaster: Wiedergabe in **klingender Höhe**.
+- Gedämpfte Anschläge „X“: als **perkussiver Klick** hörbar.
+- **Triolen und Swing** gehören in diese Iteration (K10).
+
 ## Offene Fragen
-- ❓ 6/8 und andere zusammengesetzte Taktarten: 1-2-3-4-5-6 oder 1 und 2 (punktierte Viertel) zählen? Umschaltbar?
-- ❓ Kapodaster: klingende Höhe abspielen (Capo 1 = einen Halbton höher) – ja?
-- ❓ Gedämpfte Anschläge „X“: als perkussiver Klick hörbar – ja?
-- ❓ Triolen/Swing: in dieser Iteration nötig?
+- keine
