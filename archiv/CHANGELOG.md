@@ -1,5 +1,22 @@
 # Changelog
 
+## v1.15 — 2026-12-06
+- **Rhythmus-Trainer Phase 3: mehrere Screenshots, Korrigieren, Speichern** (#5–#8,
+  Layout A „Seitenleiste“ nach Wahl von Alex).
+  - **Bilder hinzufügen** (mehrere auf einmal oder Strg+V), Liste mit ↑ ↓ ✕; Takte folgen ihren
+    Bildern und sind über alle Bilder fortlaufend nummeriert. Auslesen per Claude je Bild ein
+    Aufruf, Ergebnisse werden zusammengeführt (`mergeReadouts`), das Taktraster gilt über alle Bilder.
+  - **Bearbeiten**: ▾ unter jedem Anschlag antippen oder Takt in der Liste wählen; Notenwert per
+    Knöpfen (1 ½ ¼ ⅛ 16 32, Punkt, Triole) oder Text („8+16“), Pause, Haltebogen, ← → bzw. Ziehen
+    zum Verschieben, Anschlag einfügen/löschen; Pfeiltasten springen zum vorigen/nächsten Anschlag.
+    Nach einer Handkorrektur wird nicht mehr automatisch ausgerichtet.
+  - **Stück speichern**: eine Datei `*.rhythmus.json` mit Auslesung, Korrekturen und Bildern; im
+    Artefakt über die Fähigkeit `downloads`, sonst als Browser-Download. „Stück laden“ stellt alles
+    wieder her.
+- Geprüft: Logik- und Oberflächentests (K1, K3, K8, Ziehen, Einfügen/Löschen); Beispielblatt in
+  zwei Teil-Screenshots, falsch herum geladen und umsortiert → 9/9 Takte richtig; Handy 390 px
+  ohne Überlauf.
+
 ## v1.14 — 2026-12-06
 - **Rhythmus-Trainer: Taktraster aus dem Bild.** Alex sah in Takt 5 sechs Marken statt
   vier: ein zweiter, notengleicher Takt (vermutlich Takt 9 aus dem dritten System) wurde auf

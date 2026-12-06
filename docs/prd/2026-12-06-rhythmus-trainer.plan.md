@@ -26,15 +26,15 @@
 - [ ] 3. Ergebnis durch Taktprüfung und Bildabgleich, Unsicheres markieren (#18)
 **Fertig, wenn:** K11 erfüllt; Tests grün
 
-## Phase 3: Mehrere Screenshots + Korrigieren · Meilenstein 3
+## Phase 3: Mehrere Screenshots + Korrigieren · Meilenstein 3 · ✅ erledigt v1.15, 2026-12-06
 **Ziel:** ganzes Stück aus mehreren Bildern, verbleibende Fehler selbst beheben.
 **Betrifft:** `rhythmus.html` · Recherche §5
 **Tests (zuerst rot):** Playwright: 3 Bilder laden, Reihenfolge tauschen → Taktnummern fortlaufend (K1); Notenwert ändern → Takt grün (K3); Speichern/Laden identisch (K8)
 **Aufgaben:**
-- [ ] 1. Layout-Vorschlag (PC + Handy) vorlegen (#5)
-- [ ] 2. Mehrere Bilder laden, sortieren, Takte fortlaufend nummerieren (#6)
-- [ ] 3. Notenwert und x-Position einer Note korrigieren (Auswahl + Ziehen) (#7)
-- [ ] 4. Stück als Datei speichern/laden (#8)
+- [x] 1. Layout-Vorschlag (PC + Handy) vorlegen (#5)
+- [x] 2. Mehrere Bilder laden, sortieren, Takte fortlaufend nummerieren (#6)
+- [x] 3. Notenwert und x-Position einer Note korrigieren (Auswahl + Ziehen) (#7)
+- [x] 4. Stück als Datei speichern/laden (#8)
 **Fertig, wenn:** K1, K8 erfüllt; Tests grün
 
 ## Phase 4: Wiedergabe · Meilenstein 4
@@ -69,6 +69,7 @@
 | K5 | 5 |
 
 ## Änderungen
+- 2026-12-06 v1.15 Phase 3: Layout A (Seitenleiste) gewählt. Speichern im Artefakt braucht die Fähigkeit `downloads` (Downloads sind dort sonst gesperrt, Recherche §5 bestätigt). Gespeicherte Stücke enthalten die Bilder als data-URL und das Kennzeichen `aligned`, damit Handkorrekturen nicht überschrieben werden.
 - 2026-12-06 v1.14: Rückmeldung Alex (6 Marken in Takt 5). Taktraster und Systemzuordnung kommen jetzt aus dem Bild; Hinweis bei ungleicher Anschlagszahl (Teil von #18). Vor Veröffentlichung Prüfung an allen 9 Takten mit 30 verfälschten Auslesungen.
 - 2026-12-06 v1.13: #19/#20 vorgezogen, weil die Marken im Artefakt sichtbar versetzt lagen (Rückmeldung Alex). Ausrichtung an den Spalten statt nur Prüfung; #18 (Abgleich + Markierung) bleibt offen.
 - 2026-12-06 Phase 1: Ganztaktpausen verteilen die Schläge gleichmäßig (sonst drängen sie sich um die mittig stehende Pause). Prototyp der Bildanalyse (Phase 2) findet Taktstriche und Ziffernspalten im Beispielblatt; Bindebögen/Rutschzeichen erzeugen Zusatzspalten → in #20 zusammenführen.

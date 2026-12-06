@@ -45,6 +45,21 @@ aside h2{margin:0 0 8px;font-size:15px}
 #bars li.bad::before{content:"✗ ";color:#ff8a7a;font-weight:700}
 #bars li small{display:block;color:var(--muted)}
 .legend{margin-top:12px;color:var(--muted);font-size:12px}
+aside section+section{margin-top:16px;padding-top:12px;border-top:1px solid var(--ink-3)}
+#imgs{list-style:none;margin:0;padding:0}
+#imgs li{display:flex;align-items:center;gap:6px;margin-bottom:6px;background:var(--field);border-radius:4px;padding:4px}
+#imgs img{width:64px;height:40px;object-fit:cover;object-position:top;background:#fff;border-radius:2px}
+#imgs span{flex:1;font-size:12px;color:var(--muted)}
+#imgs button{min-height:32px;min-width:32px;padding:2px 6px}
+#bars li{cursor:pointer}
+#bars li.sel{box-shadow:0 0 0 2px var(--brass)}
+button.on{background:var(--brass);color:#1d1d1d;border-color:var(--brass)}
+#editor .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+#editor .row button{min-width:40px}
+#editor input[type=text]{font:inherit;width:90px;color:var(--text);background:var(--field);border:1px solid var(--ink-3);border-radius:6px;padding:6px 8px}
+#editor .hint{color:var(--muted);font-size:12px}
+.note-mark{cursor:grab;touch-action:none}
+.note-mark.sel{cursor:grabbing}
 .legend svg{vertical-align:middle}
 </style>
 </head>
@@ -52,31 +67,61 @@ aside h2{margin:0 0 8px;font-size:15px}
 <header>
   <h1>Rhythmus-Trainer</h1>
   <div class="bar">
-    <label class="btn">Bild laden<input type="file" id="f-img" accept="image/*"></label>
+    <label class="btn">Bilder hinzufügen<input type="file" id="f-img" accept="image/*" multiple></label>
     <button id="b-read" class="primary" hidden>Mit Claude auslesen</button>
     <button id="b-stop" hidden>Stopp</button>
-    <label class="btn">Stück laden (.json)<input type="file" id="f-json" accept=".json,application/json"></label>
-    <button id="b-prompt" title="Für das Auslesen im Chat mit Claude">Prompt für den Chat kopieren</button>
-    <button id="b-copy" title="Claudes Auslesung als JSON in die Zwischenablage – zum Speichern oder zum Weitergeben" disabled>Auslesung kopieren</button>
+    <label class="btn">Stück laden<input type="file" id="f-json" accept=".json,application/json"></label>
+    <button id="b-save" disabled>Stück speichern</button>
+    <button id="b-edit" disabled title="Anschläge antippen und Notenwert/Lage korrigieren">Bearbeiten</button>
     <label>Zählweise 6/8:
       <select id="s-count">
         <option value="einzeln">1 2 3 4 5 6</option>
         <option value="gruppiert">1 und 2</option>
       </select>
     </label>
+    <button id="b-prompt" title="Für das Auslesen im Chat mit Claude">Prompt für den Chat kopieren</button>
+    <button id="b-copy" title="Claudes Auslesung als JSON in die Zwischenablage – zum Weitergeben" disabled>Auslesung kopieren</button>
   </div>
-  <div id="status">Bild laden (oder mit Strg+V einfügen), dann auslesen lassen bzw. ein ausgelesenes Stück (.json) laden.</div>
+  <div id="status">Screenshots hinzufügen (auch mehrere, oder mit Strg+V einfügen), dann auslesen lassen – oder ein gespeichertes Stück laden.</div>
 </header>
 <main>
   <div id="sheet"><div class="empty">Noch kein Notenblatt geladen.</div></div>
   <aside>
-    <h2>Takte</h2>
-    <ul id="bars"></ul>
-    <div class="legend">
-      <svg width="18" height="18"><circle cx="9" cy="9" r="7" fill="#d4ac33"/></svg> Schlag fällt auf einen Anschlag<br>
-      <svg width="18" height="18"><circle cx="9" cy="9" r="7" fill="#fff" stroke="#d4ac33" stroke-width="2" stroke-dasharray="3 2"/></svg> Schlag liegt in einem gehaltenen Ton<br>
-      <svg width="18" height="18"><circle cx="9" cy="9" r="7" fill="#fff" stroke="#888" stroke-width="2"/></svg> Schlag fällt auf eine Pause
-    </div>
+    <section>
+      <h2>Bilder</h2>
+      <ul id="imgs"></ul>
+    </section>
+    <section>
+      <h2>Takte</h2>
+      <ul id="bars"></ul>
+      <div class="legend">
+        <svg width="18" height="18"><circle cx="9" cy="9" r="7" fill="#d4ac33"/></svg> Schlag fällt auf einen Anschlag<br>
+        <svg width="18" height="18"><circle cx="9" cy="9" r="7" fill="#fff" stroke="#d4ac33" stroke-width="2" stroke-dasharray="3 2"/></svg> Schlag liegt in einem gehaltenen Ton<br>
+        <svg width="18" height="18"><circle cx="9" cy="9" r="7" fill="#fff" stroke="#888" stroke-width="2"/></svg> Schlag fällt auf eine Pause
+      </div>
+    </section>
+    <section id="editor" hidden>
+      <h2 id="ed-title">Bearbeiten</h2>
+      <div id="ed-empty" class="hint">Einen Anschlag (▾ unter dem Tab) oder einen Takt in der Liste antippen.</div>
+      <div id="ed-body" hidden>
+        <div class="hint" id="ed-strings"></div>
+        <div class="row">Notenwert <input type="text" id="ed-d" aria-label="Notenwert"></div>
+        <div class="row" id="ed-durs">
+          <button data-a="1">1</button><button data-a="2">½</button><button data-a="4">¼</button><button data-a="8">⅛</button><button data-a="16">16</button><button data-a="32">32</button>
+          <button data-a="dot" title="Punkt (weiterschalten)">·</button><button data-a="trip" title="Triole">3</button>
+        </div>
+        <div class="row">
+          <label><input type="checkbox" id="ed-rest"> Pause</label>
+          <label><input type="checkbox" id="ed-tie"> Haltebogen</label>
+        </div>
+        <div class="row">
+          <button id="ed-left" title="nach links schieben">←</button><button id="ed-right" title="nach rechts schieben">→</button>
+          <button id="ed-prev" title="voriger Anschlag">‹ voriger</button><button id="ed-next" title="nächster Anschlag">nächster ›</button>
+        </div>
+        <div class="row"><button id="ed-add">Anschlag danach einfügen</button><button id="ed-del">Anschlag löschen</button></div>
+        <div class="hint">Das ▾ lässt sich auch mit der Maus/dem Finger verschieben.</div>
+      </div>
+    </section>
   </aside>
 </main>
 <script>
@@ -344,6 +389,57 @@ function alignPiece(piece, sts){
   }
   return result;
 }
+/* ---------- Mehrere Bilder (Phase 3, #6) ---------- */
+/** Fügt Einzel-Auslesungen (je Bild eine, Reihenfolge = Bildreihenfolge) zu einem Stück zusammen. */
+function mergeReadouts(list){
+  const out = {format:'rhythmus/1', title:'', tempo:0, capo:0, countMode:'einzeln', systems:[], bars:[]};
+  list.forEach((raw, img) => {
+    if (!raw) return;
+    for (const k of ['title', 'tempo', 'capo']) if (!out[k] && raw[k]) out[k] = raw[k];
+    if (raw.countMode) out.countMode = raw.countMode;
+    const base = out.systems.length;
+    const sys = Array.isArray(raw.systems) && raw.systems.length ? raw.systems : [{y0:0, y1:1000}];
+    for (const s of sys) out.systems.push({...s, img});
+    for (const b of (raw.bars || [])) out.bars.push({...b, sys:base + Math.min(Number(b.sys) || 0, sys.length - 1)});
+  });
+  return out;
+}
+/** Bilder umsortieren: order[neu] = alter Index. Takte folgen ihren Bildern (stabil). */
+function reorderPiece(piece, order){
+  if (!piece) return;
+  const neu = new Map(order.map((alt, i) => [alt, i]));
+  for (const s of piece.systems) s.img = neu.get(s.img);
+  const sysOrder = piece.systems.map((s, i) => i).sort((a, b) => piece.systems[a].img - piece.systems[b].img || a - b);
+  const sysNeu = new Map(sysOrder.map((alt, i) => [alt, i]));
+  piece.systems = sysOrder.map(i => piece.systems[i]);
+  piece.bars = piece.bars.map((b, i) => ({b, i})).map(o => (o.b.sys = sysNeu.get(o.b.sys), o))
+    .sort((x, y) => x.b.sys - y.b.sys || x.i - y.i).map(o => o.b);
+}
+/** Bild entfernen: seine Systeme und Takte fallen weg, Indizes rücken nach. */
+function removeImageFromPiece(piece, idx){
+  if (!piece) return;
+  const keep = piece.systems.map((s, i) => s.img !== idx ? i : -1).filter(i => i >= 0);
+  const map = new Map(keep.map((alt, i) => [alt, i]));
+  piece.bars = piece.bars.filter(b => map.has(b.sys)).map(b => (b.sys = map.get(b.sys), b));
+  piece.systems = keep.map(i => piece.systems[i]);
+  for (const s of piece.systems) if (s.img > idx) s.img--;
+}
+
+/* ---------- Notenwert bearbeiten (Phase 3, #7) ---------- */
+/** "8." → {base:8, dots:1, trip:false}; Summen ("8+16") → null. */
+function parseDur(d){
+  const m = /^(1|2|4|8|16|32|64)(\.{0,2})(t?)$/.exec(String(d).trim());
+  return m ? {base:Number(m[1]), dots:m[2].length, trip:!!m[3]} : null;
+}
+function formatDur(p){ return String(p.base) + '.'.repeat(p.dots) + (p.trip ? 't' : ''); }
+/** Ein Knopf im Bearbeiten-Feld: Grundwert setzen, Punkt weiterschalten, Triole umschalten. */
+function editDur(d, action){
+  const p = parseDur(d) || {base:4, dots:0, trip:false};
+  if (action === 'dot') p.dots = (p.dots + 1) % 3;
+  else if (action === 'trip') p.trip = !p.trip;
+  else { p.base = Number(action); }
+  return formatDur(p);
+}
 /* LOGIK-ENDE */
 
 /* ============================================================
@@ -372,7 +468,8 @@ Regeln:
 /* ============================================================
    3. ZUSTAND + DARSTELLUNG
    ============================================================ */
-const state = {images:[], piece:null, align:null};   // images: [{url, blob, w, h}]
+// images: [{url, blob, el, w, h, name, structure}] · piece: Stück (rhythmus/1) · sel: {b, i} gewählter Anschlag
+const state = {images:[], piece:null, raw:null, align:null, edit:false, sel:null};
 const $ = id => document.getElementById(id);
 const SVGNS = 'http://www.w3.org/2000/svg';
 
@@ -385,13 +482,37 @@ function el(tag, attrs, text){
   return e;
 }
 
+function updateButtons(){
+  $('b-save').disabled = !state.piece;
+  $('b-edit').disabled = !state.piece;
+  $('b-copy').disabled = !state.raw;
+  $('b-edit').classList.toggle('on', state.edit);
+  $('editor').hidden = !(state.edit && state.piece);
+  updateReadButton();
+}
+
+function renderImages(){
+  const ul = $('imgs'); ul.replaceChildren();
+  state.images.forEach((im, i) => {
+    const li = document.createElement('li');
+    const img = document.createElement('img'); img.src = im.url; img.alt = '';
+    const sp = document.createElement('span'); sp.textContent = `Bild ${i + 1}` + (im.name ? ` · ${im.name}` : '');
+    const mk = (t, title, fn, dis) => { const b = document.createElement('button'); b.textContent = t; b.title = title; b.disabled = !!dis; b.onclick = fn; return b; };
+    li.append(img, sp,
+      mk('↑', 'nach oben', () => moveImage(i, -1), i === 0),
+      mk('↓', 'nach unten', () => moveImage(i, 1), i === state.images.length - 1),
+      mk('✕', 'entfernen', () => removeImage(i)));
+    ul.append(li);
+  });
+  if (!state.images.length){ const li = document.createElement('li'); li.textContent = 'noch keine'; ul.append(li); }
+}
+
 function render(){
+  renderImages();
   const sheet = $('sheet'), list = $('bars');
   sheet.replaceChildren(); list.replaceChildren();
-  if (!state.images.length){
-    sheet.innerHTML = '<div class="empty">Noch kein Notenblatt geladen.</div>';
-  }
-  const pieces = state.images.map((im, idx) => {
+  if (!state.images.length) sheet.innerHTML = '<div class="empty">Noch kein Notenblatt geladen.</div>';
+  const pages = state.images.map((im, idx) => {
     const page = document.createElement('div'); page.className = 'page';
     page.style.maxWidth = im.w + 'px';
     const img = document.createElement('img'); img.src = im.url; img.alt = 'Notenblatt ' + (idx + 1);
@@ -399,29 +520,34 @@ function render(){
     page.append(img, svg); sheet.append(page);
     return {svg, w:im.w, h:im.h};
   });
-  const p = state.piece; if (!p) return;
+  const p = state.piece; updateButtons(); renderEditor();
+  if (!p) return;
   const cm = $('s-count').value;
-  for (const bar of p.bars){
-    const a = analyzeBar(bar, cm);
+  let bad = 0;
+  p.bars.forEach((bar, bi) => {
+    const nr = bi + 1;                                   // fortlaufend über alle Bilder
+    const a = analyzeBar(bar, cm); if (!a.ok) bad++;
     const li = document.createElement('li'); li.className = a.ok ? 'ok' : 'bad';
-    li.textContent = `Takt ${bar.n} · ${bar.time[0]}/${bar.time[1]} · ${a.msg}`;
-    const unsure = bar.notes.map((n, i) => n.unsure ? `Note ${i + 1}: ${n.unsure}` : '').filter(Boolean);
+    if (state.sel && state.sel.b === bi) li.classList.add('sel');
+    li.textContent = `Takt ${nr} · ${bar.time[0]}/${bar.time[1]} · ${a.msg}`;
+    const unsure = bar.notes.map((n, i) => n.unsure ? `Anschlag ${i + 1}: ${n.unsure}` : '').filter(Boolean);
     if (bar.check && bar.check.image !== bar.check.read)
       unsure.unshift(`im Bild ${bar.check.image} Anschläge, ausgelesen ${bar.check.read}`);
-    if (unsure.length){ const s = document.createElement('small'); s.textContent = 'unsicher – ' + unsure.join(' · '); li.append(s); }
+    if (unsure.length){ const sm = document.createElement('small'); sm.textContent = 'unsicher – ' + unsure.join(' · '); li.append(sm); }
+    li.onclick = () => { if (!state.edit){ state.edit = true; } select(bi, state.sel && state.sel.b === bi ? state.sel.i : 0); };
     list.append(li);
 
-    const sys = p.systems[bar.sys], pg = pieces[sys.img];
-    if (!pg) continue;
+    const sys = p.systems[bar.sys], pg = sys && pages[sys.img];
+    if (!pg) return;
     const X = v => v / 1000 * pg.w, Y = v => v / 1000 * pg.h;
     const fs = Math.max(11, pg.w * 0.013), r = fs * 0.85;
     const yTop = Math.max(r + 2, Y(sys.y0) - r - 4), yBot = Y(sys.y1);
-    const g = el('g', {'data-bar':bar.n});
+    const g = el('g', {'data-bar':nr});
     if (!a.ok){
       g.append(el('rect', {x:X(bar.x0), y:Y(sys.y0), width:X(bar.x1) - X(bar.x0), height:yBot - Y(sys.y0),
         fill:'#c0392b', 'fill-opacity':.12, stroke:'#c0392b', 'stroke-width':2}));
-      g.append(el('text', {x:X(bar.x0) + 4, y:yBot + fs * 1.1, 'font-size':fs, fill:'#c0392b', 'font-weight':700,
-        'font-family':'Arial'}, `Takt ${bar.n}: ${a.msg}`));
+      g.append(el('text', {x:X(bar.x0) + 4, y:yBot + fs * 2.4, 'font-size':fs, fill:'#c0392b', 'font-weight':700,
+        'font-family':'Arial'}, `Takt ${nr}: ${a.msg}`));
     }
     for (const b of a.beats){
       const x = X(b.x);
@@ -433,31 +559,63 @@ function render(){
       else Object.assign(c, {fill:'#fff', stroke:'#888', 'stroke-width':2.5});
       g.append(el('circle', c));
       g.append(el('text', {x, y:yTop + fs * 0.36, 'font-size':fs, 'text-anchor':'middle', 'font-weight':700,
-        'font-family':'Arial', fill:'#222'}, String(b.n)));
+        'font-family':'Arial', fill:'#222', 'pointer-events':'none'}, String(b.n)));
+    }
+    // Bearbeiten: ▾ unter jedem Anschlag (antippen = wählen, ziehen = verschieben)
+    if (state.edit){
+      const xs = a.events.map(e => Number.isFinite(e.x) ? e.x : null);
+      a.events.forEach((e, k) => {
+        if (xs[k] == null) return;
+        const x = X(xs[k]), y = yBot + fs * 0.4, s2 = fs * 0.75;
+        const isSel = state.sel && state.sel.b === bi && state.sel.i === e.i;
+        const m = el('path', {d:`M${x - s2} ${y} L${x + s2} ${y} L${x} ${y + s2 * 1.4} Z`, 'class':'note-mark' + (isSel ? ' sel' : ''),
+          fill: isSel ? '#d4ac33' : e.rest ? '#888' : '#1f5f8b', stroke:'#fff', 'stroke-width':1, 'data-b':bi, 'data-i':e.i});
+        bindDrag(m, pg, bi, e.i);
+        g.append(m);
+      });
     }
     pg.svg.append(g);
-  }
-  const bad = p.bars.filter(b => !analyzeBar(b, cm).ok).length;
+  });
   const A = state.align;
   const al = !A ? '' : A.raster ? ` · Taktraster aus dem Bild, ${A.moved} Positionen korrigiert`
     : ` · ACHTUNG: im Bild ${A.slotsImage} Takte, ausgelesen ${A.slotsRead} – Zuordnung unsicher`;
-  status(`${p.title ? p.title + ' · ' : ''}${p.bars.length} Takte${al} · ` +
+  const neu = state.images.some(im => im.unread) ? ' · neue Bilder noch nicht ausgelesen' : '';
+  status(`${p.title ? p.title + ' · ' : ''}${p.bars.length} Takte${al}${neu} · ` +
     (bad ? `${bad} Takt(e) gehen nicht auf – bitte dort genau hinsehen.` : 'alle Takte gehen auf.'), bad > 0 || (A && !A.raster));
 }
 
 /* ============================================================
-   4. LADEN: Bild, Stück (.json), Einfügen
+   4. BILDER, STÜCK LADEN/SPEICHERN
    ============================================================ */
-function addImage(blob){
+function loadImage(blob, name){
   return new Promise((res, rej) => {
     const url = URL.createObjectURL(blob), img = new Image();
-    img.onload = () => {
-      state.images = [{url, blob, el:img, w:img.naturalWidth, h:img.naturalHeight}];   // Phase 1: ein Bild
-      state.piece = null; render(); updateReadButton(); res();
-    };
-    img.onerror = () => rej(new Error('Bild nicht lesbar.'));
+    img.onload = () => res({url, blob, el:img, w:img.naturalWidth, h:img.naturalHeight, name:name || ''});
+    img.onerror = () => rej(new Error('Bild nicht lesbar: ' + (name || '')));
     img.src = url;
   });
+}
+async function addImages(files){
+  for (const f of files){
+    const im = await loadImage(f, f.name);
+    im.unread = !!state.piece;
+    state.images.push(im);
+  }
+  render();
+}
+function moveImage(i, dir){
+  const j = i + dir; if (j < 0 || j >= state.images.length) return;
+  const order = state.images.map((_, k) => k); [order[i], order[j]] = [order[j], order[i]];
+  state.images = order.map(k => state.images[k]);
+  reorderPiece(state.piece, order);
+  state.sel = null; realign(); render();
+}
+function removeImage(i){
+  URL.revokeObjectURL(state.images[i].url);
+  state.images.splice(i, 1);
+  removeImageFromPiece(state.piece, i);
+  if (state.piece && !state.piece.bars.length) state.piece = null;
+  state.sel = null; realign(); render();
 }
 
 /** Bild → Helligkeitswerte (bei sehr großen Bildern verkleinert) → Struktur. */
@@ -472,32 +630,83 @@ function imageStructure(im){
   for (let k = 0; k < W * H; k++) gray[k] = px[4 * k] * 0.3 + px[4 * k + 1] * 0.59 + px[4 * k + 2] * 0.11;
   return (im.structure = findStructure(gray, W, H));
 }
-
-function loadPiece(raw){
-  state.raw = raw; $('b-copy').disabled = false;
-  state.piece = normalizePiece(raw);
-  $('s-count').value = state.piece.countMode;
+/** Am Bild ausrichten – nur für frisch ausgelesene Stücke; Handkorrekturen bleiben stehen. */
+function realign(){
+  if (!state.piece || state.piece.aligned) return;
   state.align = null;
   try {
     const sts = state.images.map(im => imageStructure(im));
     if (sts.some(st => st.tabs.length)) state.align = alignPiece(state.piece, sts);
   } catch (e){ console.warn('Bildanalyse', e); }
+}
+function loadPiece(raw){
+  state.raw = raw;
+  state.piece = normalizePiece(raw);
+  $('s-count').value = state.piece.countMode;
+  state.sel = null;
+  realign();
+  state.images.forEach(im => { im.unread = false; });
   render();
 }
 
-$('f-img').onchange = e => { const f = e.target.files[0]; if (f) addImage(f).catch(err => status(err.message, true)); e.target.value = ''; };
+/** Gespeichertes Stück: Auslesung + Korrekturen + Bilder in einer Datei. */
+function blobToDataUrl(blob){
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); });
+}
+async function pieceFile(){
+  const p = state.piece;
+  return {...p, format:'rhythmus/1', aligned:true, countMode:$('s-count').value,
+    bars:p.bars.map(b => ({...b, check:undefined})),
+    images:await Promise.all(state.images.map(async im => ({name:im.name, data:await blobToDataUrl(im.blob)})))};
+}
+async function openFile(raw){
+  if (Array.isArray(raw.images) && raw.images.length){
+    const ims = [];
+    for (const it of raw.images){
+      if (!/^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,/.test(String(it.data))) throw new Error('Bild in der Datei unbrauchbar.');
+      const blob = await (await fetch(it.data)).blob();
+      ims.push(await loadImage(blob, it.name));
+    }
+    state.images.forEach(im => URL.revokeObjectURL(im.url));
+    state.images = ims;
+  }
+  state.raw = raw;
+  state.piece = normalizePiece(raw);
+  state.piece.aligned = !!raw.aligned;
+  $('s-count').value = state.piece.countMode;
+  state.sel = null; state.align = null;
+  realign(); render();
+}
+
+let downloads = null;
+$('b-save').onclick = async () => {
+  if (!state.piece) return;
+  const name = ((state.piece.title || 'stueck').replace(/[^\wäöüÄÖÜß -]+/g, '').trim().replace(/\s+/g, '-') || 'stueck') + '.rhythmus.json';
+  const data = JSON.stringify(await pieceFile());
+  try {
+    if (downloads) await downloads.save({filename:name, data});
+    else {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], {type:'application/json'}));
+      a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    }
+    status(`Gespeichert als ${name}.`);
+  } catch (e){ status('Speichern abgelehnt oder nicht möglich' + (e && e.message ? ': ' + e.message : '.'), true); }
+};
+
+$('f-img').onchange = e => { const fs = [...e.target.files]; e.target.value = ''; addImages(fs).catch(err => status(err.message, true)); };
 $('f-json').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  try { loadPiece(JSON.parse(await f.text())); }
+  try { await openFile(JSON.parse(await f.text())); }
   catch (err){ status('Stück nicht lesbar: ' + err.message, true); }
 };
 document.addEventListener('paste', e => {
-  const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
-  if (item) addImage(item.getAsFile()).catch(err => status(err.message, true));
+  if (e.target && e.target.matches && e.target.matches('input[type=text]')) return;
+  const files = [...(e.clipboardData?.items || [])].filter(i => i.type.startsWith('image/')).map(i => i.getAsFile());
+  if (files.length) addImages(files).catch(err => status(err.message, true));
 });
 $('s-count').onchange = () => { if (state.piece) state.piece.countMode = $('s-count').value; render(); };
 $('b-copy').onclick = async () => {
-  try { await navigator.clipboard.writeText(JSON.stringify(state.raw, null, 1)); status('Auslesung kopiert (Rohfassung von Claude) – in eine .json-Datei einfügen oder im Chat weitergeben.'); }
+  try { await navigator.clipboard.writeText(JSON.stringify(state.raw, null, 1)); status('Auslesung kopiert (Rohfassung von Claude) – im Chat weitergeben oder als .json speichern.'); }
   catch { status('Kopieren nicht erlaubt.', true); }
 };
 $('b-prompt').onclick = async () => {
@@ -506,7 +715,86 @@ $('b-prompt').onclick = async () => {
 };
 
 /* ============================================================
-   5. AUSLESEN PER CLAUDE (nur als claude.ai-Artefakt)
+   5. BEARBEITEN (Notenwert, Pause, Bogen, Lage)
+   ============================================================ */
+$('b-edit').onclick = () => { state.edit = !state.edit; if (!state.edit) state.sel = null; render(); };
+
+function select(b, i){
+  const bar = state.piece && state.piece.bars[b]; if (!bar) return;
+  state.sel = bar.notes.length ? {b, i:Math.max(0, Math.min(i, bar.notes.length - 1))} : {b, i:-1};
+  render();
+}
+function selNote(){ const s = state.sel; return s && state.piece && state.piece.bars[s.b] && state.piece.bars[s.b].notes[s.i]; }
+function changed(){ state.piece.aligned = true; render(); }   // ab jetzt nicht mehr automatisch ausrichten
+
+function renderEditor(){
+  const n = selNote(), s = state.sel;
+  $('ed-empty').hidden = !!n; $('ed-body').hidden = !n;
+  if (!n){ $('ed-title').textContent = 'Bearbeiten'; return; }
+  const bar = state.piece.bars[s.b];
+  $('ed-title').textContent = `Takt ${s.b + 1} · Anschlag ${s.i + 1} von ${bar.notes.length}`;
+  $('ed-strings').textContent = n.rest ? 'Pause' :
+    'Tab: ' + (n.strings.map(t => `Saite ${t.s}: ${t.k === 'x' ? 'X' : t.k === 'h' ? '<' + t.f + '>' : t.f}`).join(' · ') || '–');
+  if (document.activeElement !== $('ed-d')) $('ed-d').value = n.d;
+  $('ed-rest').checked = n.rest; $('ed-tie').checked = n.tie;
+  $('ed-prev').disabled = s.i === 0 && s.b === 0;
+  $('ed-next').disabled = s.i === bar.notes.length - 1 && s.b === state.piece.bars.length - 1;
+}
+$('ed-durs').onclick = e => {
+  const a = e.target.closest('button'); const n = selNote(); if (!a || !n) return;
+  n.d = editDur(n.d, a.dataset.a); n.unsure = ''; changed();
+};
+$('ed-d').onchange = () => {
+  const n = selNote(); if (!n) return;
+  const v = $('ed-d').value.trim();
+  if (!Number.isFinite(ticksOf(v))){ status(`„${v}“ ist kein Notenwert (Beispiele: 4, 8., 16, 8t, 8+16).`, true); $('ed-d').value = n.d; return; }
+  n.d = v; n.unsure = ''; changed();
+};
+$('ed-rest').onchange = () => { const n = selNote(); if (n){ n.rest = $('ed-rest').checked; changed(); } };
+$('ed-tie').onchange = () => { const n = selNote(); if (n){ n.tie = $('ed-tie').checked; changed(); } };
+const nudge = dx => { const n = selNote(); if (n && Number.isFinite(n.x)){ n.x = Math.round((n.x + dx) * 10) / 10; changed(); } };
+$('ed-left').onclick = () => nudge(-2); $('ed-right').onclick = () => nudge(2);
+$('ed-prev').onclick = () => { const s = state.sel; if (s.i > 0) select(s.b, s.i - 1); else select(s.b - 1, Infinity); };
+$('ed-next').onclick = () => { const s = state.sel, bar = state.piece.bars[s.b]; if (s.i < bar.notes.length - 1) select(s.b, s.i + 1); else select(s.b + 1, 0); };
+$('ed-add').onclick = () => {
+  const s = state.sel, bar = state.piece.bars[s.b], n = bar.notes[s.i]; if (!n) return;
+  const nx = bar.notes[s.i + 1], x = Number.isFinite(n.x) ? ((nx && Number.isFinite(nx.x) ? nx.x : bar.x1) + n.x) / 2 : NaN;
+  bar.notes.splice(s.i + 1, 0, {d:'8', x, rest:false, tie:false, strings:[], unsure:''});
+  state.sel = {b:s.b, i:s.i + 1}; changed();
+};
+$('ed-del').onclick = () => {
+  const s = state.sel, bar = state.piece.bars[s.b]; if (!bar.notes[s.i]) return;
+  bar.notes.splice(s.i, 1); state.sel = {b:s.b, i:Math.min(s.i, bar.notes.length - 1)}; changed();
+};
+document.addEventListener('keydown', e => {
+  if (!state.edit || !selNote() || (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName))) return;
+  if (e.key === 'ArrowLeft'){ e.preventDefault(); e.shiftKey ? nudge(-2) : $('ed-prev').click(); }
+  else if (e.key === 'ArrowRight'){ e.preventDefault(); e.shiftKey ? nudge(2) : $('ed-next').click(); }
+});
+
+/** ▾ ziehen: x der Note folgt dem Zeiger (in Einheiten 0–1000 des Bildes). */
+function bindDrag(mark, pg, b, i){
+  mark.addEventListener('pointerdown', ev => {
+    ev.preventDefault();
+    const svg = pg.svg, box = svg.getBoundingClientRect(), n = state.piece.bars[b].notes[i];
+    const x0 = ev.clientX, nx0 = n.x; let moved = false;
+    mark.setPointerCapture(ev.pointerId);
+    const move = e => {
+      const dx = (e.clientX - x0) / box.width * 1000;
+      if (Math.abs(e.clientX - x0) > 3) moved = true;
+      if (moved){ n.x = Math.round((nx0 + dx) * 10) / 10; mark.setAttribute('transform', `translate(${(e.clientX - x0) / box.width * pg.w} 0)`); }
+    };
+    const up = () => {
+      mark.removeEventListener('pointermove', move); mark.removeEventListener('pointerup', up);
+      state.sel = {b, i};
+      if (moved) changed(); else render();
+    };
+    mark.addEventListener('pointermove', move); mark.addEventListener('pointerup', up);
+  });
+}
+
+/* ============================================================
+   6. AUSLESEN PER CLAUDE (nur als claude.ai-Artefakt) – je Bild ein Aufruf
    ============================================================ */
 let sample = null, canImages = false, ctl = null;
 const SAMPLE_FEHLER = {
@@ -515,7 +803,7 @@ const SAMPLE_FEHLER = {
   rate_limited:'Gerade zu viele Anfragen – bitte später noch einmal.', invalid_json:'Antwort war kein gültiges JSON – bitte noch einmal versuchen.',
   refused:'Claude hat das Auslesen abgelehnt.', session_expired:'Bitte neu anmelden.'
 };
-function updateReadButton(){ $('b-read').hidden = !(sample && canImages); $('b-read').disabled = !state.images.length; }
+function updateReadButton(){ $('b-read').hidden = !(sample && canImages); $('b-read').disabled = !state.images.length || !!ctl; }
 
 if (window.claude && typeof window.claude.use === 'function'){
   window.claude.use('sample').then(async s => {
@@ -523,23 +811,27 @@ if (window.claude && typeof window.claude.use === 'function'){
     const lim = await s.limits().catch(() => null);
     sample = s; canImages = !!(lim && lim.images); updateReadButton();
   }).catch(() => {});
+  window.claude.use('downloads').then(d => { downloads = d || null; }).catch(() => {});
 }
 
 $('b-read').onclick = async () => {
   if (!sample || !state.images.length) return;
-  ctl = new AbortController();
-  $('b-read').disabled = true; $('b-stop').hidden = false;
-  status('Claude liest das Notenblatt … (dauert meist 30–120 Sekunden)');
+  ctl = new AbortController(); updateReadButton(); $('b-stop').hidden = false;
+  const reads = [];
   try {
-    const raw = await sample.json(AUSLESE_PROMPT, {images:[state.images[0].blob], modelTier:'complex', signal:ctl.signal});
-    loadPiece(raw);
+    for (const [i, im] of state.images.entries()){
+      status(`Claude liest Bild ${i + 1} von ${state.images.length} … (meist 30–120 Sekunden je Bild)`);
+      const prompt = AUSLESE_PROMPT + (i > 0 ? `\n\nHinweis: Dies ist Bild ${i + 1} eines Stücks; die Taktart kann vom vorigen Bild weitergelten. Taktnummern wie gedruckt.` : '');
+      reads.push(await sample.json(prompt, {images:[im.blob], modelTier:'complex', signal:ctl.signal}));
+    }
+    loadPiece(state.images.length === 1 ? reads[0] : mergeReadouts(reads));
   } catch (e){
     if (e && e.code === 'cancelled') status('Abgebrochen.');
     else {
       status(SAMPLE_FEHLER[e && e.code] || ('Auslesen fehlgeschlagen' + (e && e.message ? ': ' + e.message : '.')), true);
-      if (e && ['not_granted', 'sampling_disabled', 'images_unavailable'].includes(e.code)){ canImages = false; }
+      if (e && ['not_granted', 'sampling_disabled', 'images_unavailable'].includes(e.code)) canImages = false;
     }
-  } finally { $('b-stop').hidden = true; updateReadButton(); }
+  } finally { ctl = null; $('b-stop').hidden = true; updateReadButton(); }
 };
 $('b-stop').onclick = () => ctl && ctl.abort();
 

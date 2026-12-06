@@ -63,6 +63,66 @@ assert.match(await pg.textContent('#status'), /im Bild 6 Takte, ausgelesen 5/);
 
 // Ohne claude.ai: Auslese-Knopf verborgen
 assert.equal(await pg.$eval('#b-read', b => b.hidden), true);
+// ---------- Phase 3 ----------
+const dir = path.dirname(tmp), svg = path.join(root, 'stuecke/uebung-1.svg');
+const write = (name, obj) => { const f = path.join(dir, name); writeFileSync(f, JSON.stringify(obj)); return f; };
+// K1: drei Screenshots → ein Blatt, Takte fortlaufend, Reihenfolge änderbar
+await pg.goto('file://' + path.join(root, 'rhythmus.html'));
+await pg.setInputFiles('#f-img', [svg, svg, svg]);
+await pg.waitForFunction(() => document.querySelectorAll('#imgs li img').length === 3);
+const drei = await pg.evaluate(s => {
+  const r = i => ({...JSON.parse(s), bars:JSON.parse(s).bars.map(b => ({...b, notes:b.notes.map((n, k) => k ? n : {...n, unsure:'Bild' + i})}))});
+  return mergeReadouts([r(1), r(2), r(3)]);
+}, JSON.stringify(soll));
+await pg.setInputFiles('#f-json', write('drei.json', drei));
+await pg.waitForSelector('circle.beat');
+let liste = await pg.$$eval('#bars li', l => l.map(x => x.textContent));
+assert.equal(liste.length, 18);
+assert.match(liste[17], /^Takt 18 /);
+assert.match(liste[6], /Takt 7 .*Bild2/);
+assert.match(await pg.textContent('#status'), /Taktraster aus dem Bild/);
+await pg.click('#imgs li:nth-child(2) button[title="nach oben"]');          // Bild 2 nach vorn
+liste = await pg.$$eval('#bars li', l => l.map(x => x.textContent));
+assert.match(liste[0], /^Takt 1 .*Bild2/); assert.match(liste[6], /^Takt 7 .*Bild1/);
+assert.equal(await pg.$$eval('.page:nth-child(1) g[data-bar]', g => g[0].dataset.bar), '1');
+await pg.click('#imgs li:nth-child(3) button[title="entfernen"]');
+assert.equal(await pg.$$eval('#bars li', l => l.length), 12);
+assert.equal(await pg.$$eval('#imgs li img', l => l.length), 2);
+
+// K3 + #7: Notenwert korrigieren über das Bearbeiten-Feld
+await pg.click('#b-edit');
+await pg.click('#bars li:nth-child(1)');
+assert.match(await pg.textContent('#ed-title'), /Takt 1 · Anschlag 1 von 6/);
+await pg.click('#ed-durs button[data-a="8"]');                             // 8. → 8.
+await pg.click('#ed-durs button[data-a="dot"]');                           // 8. → 8..
+assert.match(await pg.textContent('#bars li:nth-child(1)'), /4,13 von 4 Schlägen/);   // 8.. = 0,875 statt 0,75
+await pg.click('#ed-durs button[data-a="dot"]'); await pg.click('#ed-durs button[data-a="dot"]');   // → 8 → 8.
+assert.match(await pg.textContent('#bars li:nth-child(1)'), /✓|4 Schläge/);
+await pg.fill('#ed-d', '4'); await pg.press('#ed-d', 'Enter');
+assert.match(await pg.textContent('#bars li:nth-child(1)'), /4,25 von 4/);
+await pg.fill('#ed-d', '8.'); await pg.press('#ed-d', 'Enter');
+// ▾ ziehen verschiebt den Anschlag
+const mark = await pg.$('path.note-mark[data-b="0"][data-i="1"]');
+await mark.scrollIntoViewIfNeeded();
+const bb = await mark.boundingBox(), xVor = await pg.evaluate(() => state.piece.bars[0].notes[1].x);
+await pg.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await pg.mouse.down();
+await pg.mouse.move(bb.x + bb.width / 2 + 30, bb.y + bb.height / 2, {steps:5}); await pg.mouse.up();
+assert.ok(await pg.evaluate(() => state.piece.bars[0].notes[1].x) > xVor + 1, 'Ziehen verschiebt nicht');
+// Einfügen / Löschen
+await pg.click('#ed-add'); assert.equal(await pg.evaluate(() => state.piece.bars[0].notes.length), 7);
+await pg.click('#ed-del'); assert.equal(await pg.evaluate(() => state.piece.bars[0].notes.length), 6);
+
+// K8: speichern und wieder laden → identischer Zustand (inkl. Bilder)
+const vorher = await pg.evaluate(() => JSON.stringify({p:state.piece, n:state.images.length, cm:$('s-count').value}));
+const [dl] = await Promise.all([pg.waitForEvent('download'), pg.click('#b-save')]);
+const gespeichert = path.join(dir, 'gespeichert.json'); await dl.saveAs(gespeichert);
+await pg.goto('file://' + path.join(root, 'rhythmus.html'));
+await pg.setInputFiles('#f-json', gespeichert);
+await pg.waitForSelector('circle.beat');
+const nachher = await pg.evaluate(() => JSON.stringify({p:state.piece, n:state.images.length, cm:$('s-count').value}));
+const ohneCheck = j => JSON.parse(j, (k, v) => k === 'check' || k === 'snapped' ? undefined : v);
+assert.deepEqual(ohneCheck(nachher), ohneCheck(vorher));
+
 assert.deepEqual(errors, []);
 await browser.close();
 console.log('✓ UI-Test grün');

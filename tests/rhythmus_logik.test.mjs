@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const src = readFileSync(new URL('../rhythmus.html', import.meta.url), 'utf8');
 const code = src.slice(src.indexOf('/* LOGIK-ANFANG */'), src.indexOf('/* LOGIK-ENDE */'));
-const L = new Function(code + 'return {ticksOf, barTicks, beatTicks, analyzeBar, normalizePiece, fmt, matchColumns};')();
+const L = new Function(code + 'return {ticksOf, barTicks, beatTicks, analyzeBar, normalizePiece, fmt, matchColumns, mergeReadouts, reorderPiece, removeImageFromPiece, editDur};')();
 let n = 0; const ok = (name, fn) => { fn(); n++; console.log('✓', name); };
 
 ok('Notenwerte in Ticks', () => {
@@ -61,5 +61,20 @@ ok('Taktart wird an Folgetakte vererbt', () => {
 ok('Übungsstück stuecke/uebung-1.json geht in allen Takten auf', () => {
   const p = L.normalizePiece(JSON.parse(readFileSync(new URL('../stuecke/uebung-1.json', import.meta.url), 'utf8')));
   assert.deepEqual(p.bars.map(b => L.analyzeBar(b, 'einzeln').ok), [true, true, true, true, true, true]);
+});
+ok('Mehrere Bilder: zusammenführen, umsortieren, entfernen', () => {
+  const r = i => ({systems:[{y0:1, y1:2}, {y0:3, y1:4}], bars:[{sys:0, tag:i + 'a', notes:[]}, {sys:1, tag:i + 'b', notes:[]}]});
+  const m = L.mergeReadouts([r('A'), r('B'), r('C')]);
+  assert.deepEqual(m.systems.map(s => s.img), [0, 0, 1, 1, 2, 2]);
+  assert.deepEqual(m.bars.map(b => b.tag + b.sys), ['Aa0', 'Ab1', 'Ba2', 'Bb3', 'Ca4', 'Cb5']);
+  L.reorderPiece(m, [1, 0, 2]);                               // Bild B nach vorn
+  assert.deepEqual(m.bars.map(b => b.tag), ['Ba', 'Bb', 'Aa', 'Ab', 'Ca', 'Cb']);
+  assert.deepEqual(m.bars.map(b => m.systems[b.sys].img), [0, 0, 1, 1, 2, 2]);
+  L.removeImageFromPiece(m, 1);                               // Bild A weg
+  assert.deepEqual(m.bars.map(b => b.tag + m.systems[b.sys].img), ['Ba0', 'Bb0', 'Ca1', 'Cb1']);
+});
+ok('Notenwert-Knöpfe', () => {
+  assert.equal(L.editDur('8', 'dot'), '8.'); assert.equal(L.editDur('8.', 'dot'), '8..'); assert.equal(L.editDur('8..', 'dot'), '8');
+  assert.equal(L.editDur('8.', '16'), '16.'); assert.equal(L.editDur('8', 'trip'), '8t'); assert.equal(L.editDur('8+16', '4'), '4');
 });
 console.log(`${n} Prüfungen grün`);
