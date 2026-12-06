@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.19 — 2026-12-06
+- **Rhythmus-Trainer 2, Phase 0: HeroUI-Optik** (PRD `docs/prd/2026-12-06-rhythmus-trainer-2.md`, R8).
+  HeroUI v3 (`@heroui/styles`, Apache-2.0) als vorkompiliertes CSS, per `tools/heroui_subset.py` auf die genutzten
+  Bausteine gekürzt (68 statt 456 KB) und eingebettet – kein React, kein Build, offline. Dunkles Thema, Akzent Messing.
+  Knöpfe, Schalter (Switch mit echtem Checkbox-Feld), Felder, Karten in der Seitenleiste, Abspielleiste fest oben.
+  Vorversion eingefroren: `archiv/v1.18/rhythmus.html`.
+- Claude-Code-Hook `.claude/settings.json` → `tools/hook_tests.sh`: nach jeder Änderung an `rhythmus.html`
+  Syntaxprüfung und Logiktests.
+
 ## v1.18 — 2026-12-06
 - **Rhythmus-Trainer #18 Bildabgleich (K11, Phase 2 abgeschlossen):** Ziffernspalten im Bild und ausgelesene
   Anschläge werden je Takt live verglichen; Abweichungen und von Claude als unsicher gemeldete Stellen werden im
