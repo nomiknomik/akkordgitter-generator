@@ -94,6 +94,7 @@ python3 tools/rhythmus_testblatt.py    # erzeugt stuecke/uebung-1.svg/.json neu
 ## Grenzen
 - Klang ist synthetisch (Karplus-Strong) und nur am echten Gerät zu beurteilen; Bindebögen klingen als gehaltener Ton, Hammer-on/Slide nicht eigens.
 - Korrigieren geht auf dem Handy, ist aber am PC bequemer (Ziehen der ▾ braucht Platz).
+- **Mitspielen** geht nur außerhalb von claude.ai (GitHub Pages, lokal): der Artefakt-Rahmen sperrt das Mikrofon, der Knopf ist dort deaktiviert.
 - Mitspielen erkennt nur **Zeitpunkte**, keine Tonhöhen; Strums mit lang gezogenem Abschlag können als zwei Anschläge zählen.
   Klang, Mikrofon und Tippverzögerung lassen sich nur am echten Gerät beurteilen.
 - Claudes Positionsangaben sind nur Schätzungen. Die App bestimmt das **Taktraster aus dem Bild**: Tab-Systeme,

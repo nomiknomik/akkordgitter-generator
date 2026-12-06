@@ -1718,6 +1718,12 @@ $('pl-toggle').onclick = () => { const o = $('player').classList.toggle('offen')
 
 $('b-tap').onclick = () => startTest('taste');
 $('b-mic').onclick = () => startTest('mikro');
+// Im claude.ai-Artefakt sperrt der Rahmen das Mikrofon – dort nur Mitklopfen, Mitspielen auf GitHub Pages bzw. lokal
+if (window.claude && typeof window.claude.use === 'function'){
+  $('b-mic').disabled = true;
+  $('b-mic').title = 'Im claude.ai-Artefakt ist das Mikrofon gesperrt – Mitspielen auf GitHub Pages oder lokal öffnen.';
+  $('pruef').querySelector('.hint').append(' Mitspielen per Mikrofon geht nur außerhalb von claude.ai (GitHub Pages oder lokal).');
+}
 $('pr-clear').onclick = () => { state.pruef = null; render(); };
 
 render();
