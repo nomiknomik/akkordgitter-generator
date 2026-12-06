@@ -67,6 +67,11 @@ async function blattGleich(viewport, druck){
 await ok('Verhalten gleich: Takte, Griffe, Wiedergabe-Zeitplan, Analyse, Bedienelemente', async () => {
   const [a, b] = [await seite(alt), await seite(neu)];
   const [va, vb] = [await verhalten(a), await verhalten(b)];
+  // Neu ab v1.28 (Transponieren, Lagen nah beieinander): diese IDs und der Schlüssel near (Standard aus) dürfen dazukommen
+  const NEU = ['b-trm', 'b-trp', 'f-near'];
+  assert.equal(vb.daten.near, false); delete vb.daten.near;
+  assert.deepEqual(NEU.filter(id => vb.knoepfe.includes(id)), NEU);
+  vb.knoepfe = vb.knoepfe.filter(id => !NEU.includes(id) || va.knoepfe.includes(id));
   for (const k of Object.keys(va)) assert.deepEqual(vb[k], va[k], k);
   await a.close(); await b.close();
 });

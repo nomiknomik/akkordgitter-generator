@@ -74,7 +74,7 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
 .side fieldset.card{margin:0;padding:12px;gap:8px;min-width:0}
 .side legend{float:left;width:100%;padding:0 0 2px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
-label.f{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muted);flex:1;min-width:90px}
+label.f,div.f{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muted);flex:1;min-width:90px}
 .side .input{width:100%;min-height:32px;padding:4px 8px;font-size:13px}
 .side .button{font-size:13px}
 .brand a{white-space:nowrap}
@@ -276,6 +276,17 @@ details summary{cursor:pointer;font-size:11px;letter-spacing:.14em;text-transfor
       </label>
       <label class="f" style="flex:0 0 auto"><span style="visibility:hidden">.</span>
         <label class="switch switch--sm" style="padding-top:6px"><input type="checkbox" id="f-ana" checked><span class="switch__control"><span class="switch__thumb"></span></span><span class="switch__content">Analyse</span></label>
+      </label>
+    </div>
+    <div class="row">
+      <div class="f" style="flex:0 0 auto">Transponieren
+        <span style="display:flex;gap:6px">
+          <button class="button button--secondary button--sm" id="b-trm" title="Alles einen Halbton tiefer">−</button>
+          <button class="button button--secondary button--sm" id="b-trp" title="Alles einen Halbton höher">+</button>
+        </span>
+      </div>
+      <label class="f" style="flex:0 0 auto"><span style="visibility:hidden">.</span>
+        <label class="switch switch--sm" style="padding-top:6px" title="Ohne @Lage und ohne gewählte Variante: jeweils die Lage, die dem vorigen Griff am nächsten liegt"><input type="checkbox" id="f-near"><span class="switch__control"><span class="switch__thumb"></span></span><span class="switch__content">Lagen nah beieinander</span></label>
       </label>
     </div>
   </fieldset>
@@ -645,6 +656,36 @@ function parseSource(text, barsPerLine){
   return rows;
 }
 
+/* ---- Transponieren: schreibt nur Akkord-Token um, die parseChord fehlerfrei liest ----
+   Grundton und Slash-Bass wandern um semis Halbtöne (Schreibweise ♭ bei useFlats, sonst ♯),
+   @Lage wandert mit und bleibt im Bereich 1–12. Qualität, :Dauer, Präfixe >/<, %, [Formteil],
+   Leerraum und alles Unlesbare bleiben Zeichen für Zeichen stehen. */
+function transposeSource(text, semis, useFlats){
+  const nm=p=>(useFlats?['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B']:NOTES)[((p%12)+12)%12];
+  const sp=((semis%12)+12)%12, sl=sp>6?sp-12:sp;           // für @Lage: kleinste Verschiebung, ±12 = 0
+  const word=w=>{
+    const pre=(w[0]==='>'||w[0]==='<')?w[0]:'';
+    const body=w.slice(pre.length);
+    const c=parseChord(body);
+    if(!c||c.err) return w;
+    let s=body, suf='', mm;
+    while((mm=s.match(/@(\d{1,2})$|:(\d+(?:\.\d+)?)$/))){
+      if(mm[1]!==undefined){
+        let p=parseInt(mm[1],10)+sl;
+        while(p>12) p-=12;
+        while(p<1) p+=12;
+        suf='@'+p+suf;
+      } else suf=mm[0]+suf;
+      s=s.slice(0,mm.index);
+    }
+    return pre+nm(c.rootPitch+semis)+c.qtext+(c.bassName!==undefined?'/'+nm(c.bassPitch+semis):'')+suf;
+  };
+  return text.split('\n').map(line=>{
+    if(/^\s*\[[^\]]+\]\s*$/.test(line)) return line;
+    return line.split(/(\s+|\|)/).map(t=>(!t||/^\s+$|^\|$/.test(t))?t:word(t)).join('');
+  }).join('\n');
+}
+
 /* ============================================================
    4. STUFENANALYSE
    ============================================================ */
@@ -980,6 +1021,32 @@ function bestVoicing(ch, variant){
   return vs[((variant||0)%vs.length+vs.length)%vs.length];
 }
 
+/* ---- Lagenwahl nach Griffnähe (Schalter „Lagen nah beieinander“) ----
+   Maß: Abstand der mittleren Bundlage der gegriffenen Saiten. render() ruft nearPick() in
+   Spielreihenfolge auf und legt den Griff als c._v am Akkord ab; Takt-Lagenzahl, Griffbild-Karte
+   und Wiedergabe lesen ihn über voicingAt(). Schalter aus: kein _v, alles wie bisher. */
+function meanFret(v){
+  const p=v.frets.filter(f=>f!==null);
+  return p.length?p.reduce((a,b)=>a+b,0)/p.length:0;
+}
+function voicingAt(c){
+  if(c && '_v' in c) return c._v;
+  return bestVoicing(c,state.variants[c.canon]||0);
+}
+function nearPick(c){
+  let v;
+  if(c.pos!==undefined || state.variants[c.canon]!==undefined || !state.nearPrev)
+    v=bestVoicing(c,state.variants[c.canon]||0);
+  else {
+    const vs=allVoicings(c), ref=meanFret(state.nearPrev);
+    v=vs[0]||null;
+    let best=Infinity;
+    vs.forEach(x=>{ const d=Math.abs(meanFret(x)-ref); if(d<best-1e-9){ best=d; v=x; } });
+  }
+  c._v=v;
+  if(v) state.nearPrev=v;
+}
+
 /* ---- Tonfunktion eines Griffbild-Punktes ---- */
 const FUNK = [
   {l:'R',  v:'--fn-root'},  {l:'♭9', v:'--fn-alt'},   {l:'9',  v:'--fn-none'},
@@ -1110,6 +1177,7 @@ function render(){
 
   const meterBeats=parseInt(($('f-meter').value.split('/')[0])||'4',10);
   state.bars=[]; state.meterBeats=meterBeats;
+  state.near=!!($('f-near')&&$('f-near').checked); state.nearPrev=null;
   let prevChords=null, curSec=null;
   rows.forEach(row=>{
     if(row.section){ curSec=row.section; html+='<div class="sec-label">'+esc(row.section)+'</div>'; }
@@ -1119,6 +1187,7 @@ function render(){
     row.bars.forEach(bar=>{
       const m=buildBar(bar,prevChords,meterBeats);
       m.section=curSec;
+      if(state.near) m.chords.forEach(c=>{ if(!c.err && !('_v' in c)) nearPick(c); });
       if(m.chords.length) prevChords=m.chords;
       m.idx=state.bars.length; state.bars.push(m);
       barNo++;
@@ -1134,8 +1203,21 @@ function render(){
   used.forEach((entry,nm)=>{
     const ch=entry.ch;
     const varIdx=state.variants[nm]||0;
-    const v=bestVoicing(ch,varIdx);
     const all=allVoicings(ch);
+    let v=bestVoicing(ch,varIdx), vi='';
+    if(state.near){
+      // Karte zeigt die am häufigsten gewählte Lage dieses Akkords (bei Gleichstand die erste)
+      const n=new Map();
+      state.bars.forEach(b=>b.chords.forEach(c=>{
+        if(c.canon!==nm || c.err || !c._v) return;
+        const k=c._v.pos+'|'+c._v.frets.join(',');
+        const e=n.get(k); if(e) e.n++; else n.set(k,{n:1,v:c._v});
+      }));
+      let top=null; n.forEach(e=>{ if(!top||e.n>top.n) top=e; });
+      if(top) v=top.v;
+      const i=v?all.findIndex(x=>x.pos===v.pos && x.frets.join()===v.frets.join()):-1;
+      if(state.variants[nm]===undefined && i>=0) vi=' data-vi="'+i+'"';
+    }
     const deg=degreeOf(ch,keyPitch,mode);
     const alsoArr=[...entry.spell].filter(x=>x!==ch.short);
     html+='<div class="grip"><div class="name">'+esc(ch.short)+'</div>'
@@ -1144,7 +1226,7 @@ function render(){
         +(v?diagramSVG(v,ch):'<div class="warn">kein Griff hinterlegt</div>')
         +(v&&v.shape?'<div style="font-size:9px;color:#7a7364">'+v.shape.n
             +(v.shape.q&&QUELLEN[v.shape.q]?'<br><span class="src">'+esc(QUELLEN[v.shape.q].n)+'</span>':'')+'</div>':'')
-        +(all.length>1?'<div class="alt" data-alt="'+esc(nm)+'">↻ andere Lage ('+all.length+')</div>':'')
+        +(all.length>1?'<div class="alt" data-alt="'+esc(nm)+'"'+vi+'>↻ andere Lage ('+all.length+')</div>':'')
         +(v&&v.warn?'<div class="warn">⚠️ Lage geprüft?</div>':'')
         +'</div>';
   });
@@ -1257,7 +1339,7 @@ function renderBar(m,no,keyPitch,mode,used){
     if(e){ e.spell.add(c.name); } else used.set(c.canon,{ch:c, spell:new Set([c.name])});
   });
 
-  const info=c=>({v:bestVoicing(c,state.variants[c.canon]||0), d:degreeOf(c,keyPitch,mode)});
+  const info=c=>({v:voicingAt(c), d:degreeOf(c,keyPitch,mode)});
   const err=m.chords.some(c=>c.err)?' err':'';
   const lay=layoutFor(m);
 
@@ -1310,10 +1392,46 @@ function bindSheet(){
   $('sheet').querySelectorAll('.alt').forEach(el=>{
     el.addEventListener('click',()=>{
       const nm=el.dataset.alt;
-      state.variants[nm]=(state.variants[nm]||0)+1;
+      const cur=state.variants[nm]!==undefined?state.variants[nm]:(+(el.dataset.vi||0));
+      state.variants[nm]=cur+1;
       render(); pushHist();
     });
   });
+}
+/* ---- Transponieren über die Bedienleiste ----
+   Text in #f-src und Tonart #f-key werden umgeschrieben (Tongeschlecht bleibt). Schreibweise:
+   ♭ bei b-Tonarten und F, in Moll nach der parallelen Durtonart; sonst ♯.
+   Gewählte Varianten (state.variants, nach canon) wandern mit: gleiche Griffform, Lage um semis
+   verschoben (wie @Lage, Bereich 1–12) – ohne Treffer fällt die Wahl weg. */
+const KEYNAMES=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+function transposeChart(semis){
+  const mode=$('f-mode').value, np=((pitchOf($('f-key').value)+semis)%12+12)%12;
+  const fl=n=>/b/.test(n)||n==='F';
+  const useFlats=fl(KEYNAMES[np])||(mode==='min'&&fl(KEYNAMES[(np+3)%12]));
+  const sig=v=>v.frets.map(f=>f===null?'x':f-v.pos).join(',');
+  const old=new Map();                        // neuer canon -> {sig, Ziellage}
+  const sl=((semis%12)+12)%12>6?((semis%12)+12)%12-12:((semis%12)+12)%12;
+  (state.bars||[]).forEach(b=>b.chords.forEach(c=>{
+    if(c.err || state.variants[c.canon]===undefined) return;
+    const v=bestVoicing(c,state.variants[c.canon]); if(!v) return;
+    let t=v.pos+sl; while(t>12) t-=12; while(t<1) t+=12;
+    const sh=x=>x===''?'':((+x+semis)%12+12)%12;
+    const p=c.canon.split('|');
+    old.set(sh(p[0])+'|'+p[1]+'|'+sh(p[2]),{sig:sig(v),t});
+  }));
+  $('f-src').value=transposeSource($('f-src').value,semis,useFlats);
+  $('f-key').value=KEYNAMES[np];
+  state.variants={};
+  render();
+  const nv={};
+  state.bars.forEach(b=>b.chords.forEach(c=>{
+    const o=old.get(c.canon); if(!o || c.err || nv[c.canon]!==undefined) return;
+    let bi=-1, bd=Infinity;
+    allVoicings(c).forEach((x,i)=>{ if(sig(x)===o.sig && Math.abs(x.pos-o.t)<bd){ bd=Math.abs(x.pos-o.t); bi=i; } });
+    if(bi>=0) nv[c.canon]=bi;
+  }));
+  state.variants=nv;
+  render(); pushHist();
 }
 function writeBack(li,ti,val){
   const lines=$('f-src').value.split('\n');
@@ -1353,7 +1471,7 @@ function buildBeatMap(){
 }
 
 function midisOf(ch){
-  const v=bestVoicing(ch,state.variants[ch.canon]||0);
+  const v=voicingAt(ch);
   if(!v) return [];
   const out=[];
   const mid=OPEN_MIDI();
@@ -1832,13 +1950,14 @@ function loadData(d){
     if($('synco')) syncInfo();
   }
   if(d.groove && $('f-groove')) $('f-groove').value=d.groove;
+  $('f-near').checked=!!d.near;
   $('f-src').value=d.src||''; state.variants=d.variants||{}; render();
 }
 function currentData(){
   return {title:$('f-title').value,key:$('f-key').value,mode:$('f-mode').value,
     meter:$('f-meter').value,form:$('f-form').value,bpl:+$('f-bpl').value,
     bpm:+$('f-bpm').value,inst:INST_ID,sound:$('f-sound').value,
-    vsrc:SRCPREF, groove:($('f-groove')?$('f-groove').value:'gerade'),
+    vsrc:SRCPREF, near:$('f-near').checked, groove:($('f-groove')?$('f-groove').value:'gerade'),
     video:{id:ytId($('f-vid')?$('f-vid').value:''), t0:vid.base, spb:vid.spb,
            adj:vid.adj, rate:vid.rate, pts:vid.pts.map(p=>({n:p.n,t:p.t,adj:p.adj}))},
     src:$('f-src').value,variants:state.variants};
@@ -1874,13 +1993,15 @@ function currentData(){
   $('b-detect').onclick=()=>{
     const d=detectKey();
     if(!d){ $('status').textContent='Keine Akkorde zum Auswerten.'; return; }
-    const KEYNAMES=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
     $('f-key').value=KEYNAMES[d.pitch]; $('f-mode').value=d.mode;
     render(); pushHist();
     $('status').textContent='Erkannt: '+KEYNAMES[d.pitch]+(d.mode==='min'?'-Moll':'-Dur')
       +' (Kennwert '+d.score.toFixed(1)+'). Bei Bedarf von Hand korrigieren.';
   };
   $('f-ana').addEventListener('change',render);
+  $('f-near').addEventListener('change',()=>{render();pushHist();});
+  $('b-trm').onclick=()=>transposeChart(-1);
+  $('b-trp').onclick=()=>transposeChart(1);
   $('f-sound').addEventListener('change',()=>pushHistDebounced());
   $('f-groove').addEventListener('change',()=>pushHistDebounced());
   ['f-title','f-key','f-mode','f-meter','f-form','f-bpl','f-src'].forEach(id=>{

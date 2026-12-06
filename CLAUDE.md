@@ -2,7 +2,7 @@
 
 > **Einstiegspunkt für jeden neuen Chat.** Repo: `nomiknomik/akkordgitter-generator`
 > (öffentlich). Dateien per GitHub-API lesen (`github-push`-Skill) oder Repo klonen,
-> dann hier weiterlesen. Aktuelle Version: **v1.27**.
+> dann hier weiterlesen. Aktuelle Version: **v1.28**.
 >
 > Was als Nächstes geplant ist, steht in [`docs/roadmap.md`](docs/roadmap.md).
 
@@ -29,6 +29,7 @@ kommuniziert deutsch, mag knappe Antworten und achtet auf Token-Effizienz.
 | `tools/heroui_subset.py` | kürzt HeroUI-CSS auf die genutzten Bausteine und bettet es in `rhythmus.html` und `index.html` ein (nicht von Hand pflegen) |
 | `tools/hook_tests.sh` + `.claude/settings.json` | Claude-Code-Hook: nach jeder Änderung an `rhythmus.html` Syntax + Logiktests |
 | `tests/akkordgitter_ui.test.mjs` | Vorher/Nachher-Test des Akkordgitters gegen die eingefrorene Vorversion: Verhalten gleich, Blatt pixelgleich (PC, Druck, Handy) |
+| `tests/akkordgitter_logik.test.mjs` | Transponieren (`transposeSource`, Knöpfe, Undo) und „Lagen nah beieinander“ |
 | `README.md` | Kurzbeschreibung, Feature-Liste |
 | `CLAUDE.md` | diese Datei — Kontext, Architektur, Konventionen |
 | `docs/roadmap.md` | **geplante Arbeitspakete** — hier zuerst schauen |

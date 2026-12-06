@@ -34,6 +34,8 @@ Siehe `docs/rhythmus.md`.
   verminderte Durchgänge, Modal Interchange, Schlusswendung
 - **Wiedergabe** mit stufenlosem Tempo (40–300 BPM), sechs Klangfarben, Metronom, Loop,
   Einzähler und mitlaufendem Playhead
+- **Transponieren** per −/+ (Halbton; Text, Tonart und `@Lage` wandern mit)
+- **Lagen nah beieinander** (Schalter): jede Lage nach der Nähe zum vorigen Griff statt immer die tiefste
 - **Undo/Redo** (Strg+Z / Strg+Shift+Z), Leertaste startet und stoppt
 - Takte direkt im Gitter anklickbar/editierbar, Rückschreiben in die Textquelle
 - Export/Import als JSON, Druck-/PDF-Layout via `@media print`

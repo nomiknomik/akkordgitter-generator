@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.28 — 2026-12-06
+- **Akkordgitter: Transponieren** – Knöpfe −/+ in der Karte „Kopf“ (`b-trm`, `b-trp`). Schreibt den Text in
+  `#f-src` um (reine Funktion `transposeSource(text, semis, useFlats)`) und die Tonart `#f-key` (Tongeschlecht
+  bleibt), ein Undo-Schritt. Grundton und Slash-Bass wandern, Schreibweise nach Ziel-Tonart (♭ bei b-Tonarten/F,
+  in Moll nach der Paralleltonart). `@Lage` wandert mit (1–12). Gewählte Varianten wandern mit (gleiche Griffform).
+- **Akkordgitter: Lagen nah beieinander** – Schalter `f-near` (Standard aus, im JSON als `near`). Akkorde ohne
+  `@Lage` und ohne gewählte Variante bekommen die Lage, deren mittlere Bundlage der des vorigen Griffs am nächsten
+  liegt. Takt-Lagenzahl und Wiedergabe folgen der Stelle; die Griffbild-Karte zeigt die häufigste Lage.
+  Schalter aus: Blatt pixelgleich (Vorher/Nachher-Test). Neuer Test `tests/akkordgitter_logik.test.mjs`.
+
 ## v1.27 — 2026-12-06
 - **Rhythmus-Trainer: Übungen aus dem Repo** – Menü „Übung aus dem Repo …“ neben „Stück laden“, gespeist aus
   `stuecke/index.json` (wie `charts/index.json` im Akkordgitter). Lädt Stück und ggf. Bild per `fetch`; nur über

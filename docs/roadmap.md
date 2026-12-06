@@ -65,9 +65,9 @@ Mögliche nächste Schritte:
 
 ## Kleinere offene Punkte
 
-- **Transponieren**: Tonart wechseln → Akkorde mitziehen. Nicht implementiert.
-- **Lagenwahl nach Griffnähe**: aktuell wird die tiefste spielbare Lage gewählt,
-  ohne den Vorgängerakkord zu berücksichtigen.
+- ~~**Transponieren**: Tonart wechseln → Akkorde mitziehen.~~ – erledigt v1.28 (Knöpfe −/+).
+- ~~**Lagenwahl nach Griffnähe**: aktuell wird die tiefste spielbare Lage gewählt,
+  ohne den Vorgängerakkord zu berücksichtigen.~~ – erledigt v1.28 (Schalter „Lagen nah beieinander“).
 - **Songbook-PDF** über mehrere Charts.
 - **Druckbild**: bei 8 Takten/Zeile noch nicht auf A4 gegengeprüft.
 - **La Pompe verfeinern**: derzeit ein festes Muster; Varianten (halbe Zeit,
