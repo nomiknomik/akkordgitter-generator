@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.24 — 2026-12-06
+- **Rhythmus-Trainer 2, Phase 6: Spieltechniken** (R7). Neues Notenfeld `tech` (`h`/`p`/`s`/`m`), Auslese-Prompt
+  Regel 11. Hammer-on/Pull-off ohne Abschlag, halb so laut und weicher; Slide gleitet in 70 ms vom vorigen Ton
+  derselben Saite; Palm-Mute kurz (160 ms) und dumpf (Tiefpass 900 Hz). Kürzel über dem Tab, Knöpfe „Technik“ im
+  Bearbeiten-Feld, Erklärung im Lehrfeld. PRD „Rhythmus-Trainer 2“ abgeschlossen.
+
 ## v1.23 — 2026-12-06
 - **Rhythmus-Trainer 2, Phase 5: Handy** (R6). **Zoom** 50–300 % über Knöpfe über dem Blatt, Strg+Mausrad und
   zwei Finger; der Punkt unter den Fingern bleibt stehen, Marken bleiben auf den Noten (SVG skaliert mit dem Bild).

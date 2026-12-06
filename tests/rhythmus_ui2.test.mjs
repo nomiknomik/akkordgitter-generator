@@ -197,6 +197,45 @@ await ok('R6 Handy 390 × 844: Zoom 50–300 %, Marken bleiben auf den Noten, Le
   await pg.close();
 });
 
+// ---------- Phase 6: Spieltechniken ----------
+await ok('R7 Spieltechniken: Hammer-on leiser ohne Abschlag, Slide gleitet, Palm-Mute kurz; Bearbeiten, Lehrmodus, Speichern', async () => {
+  const pg = await seite();
+  await pg.fill('#n-bpm', '240'); await pg.press('#n-bpm', 'Enter');
+  await pg.evaluate(() => {
+    const ns = state.piece.bars[0].notes;
+    ns[2].strings = [{s:1, f:3, k:'n'}]; ns[2].tech = 'h';               // e-Saite 0 → 3 gehämmert
+    ns[4].strings = [{s:1, f:5, k:'n'}]; ns[4].tech = 's';               // 3 → 5 gerutscht
+    ns[5].tech = 'm';
+    render();
+  });
+  assert.deepEqual(await pg.$$eval('g[data-bar="1"] text.tech', t => t.map(x => x.textContent)), ['H', 'S', 'PM']);
+  await pg.check('#c-loop'); await pg.fill('#n-from', '1'); await pg.fill('#n-to', '1');
+  await pg.click('#b-play'); await warte(1300); await pg.click('#b-play');
+  const t = (await pg.evaluate(() => state.log)).filter(e => e.kind === 'ton' && e.bar === 1).slice(0, 6);
+  assert.deepEqual(t.map(e => e.tech), ['', '', 'h', '', 's', 'm']);
+  assert.equal(t[1].gain, 0.55); assert.equal(t[2].gain, 0.275, 'Hammer-on halb so laut');
+  assert.deepEqual(t[2].midi, [67]);
+  assert.equal(t[4].von, 67); assert.deepEqual(t[4].midi, [69]);      // Slide von G4 nach A4
+  assert.equal(t[5].dauer, 0.16);
+  // Bearbeiten: Technik-Knöpfe
+  await pg.click('#b-edit'); await pg.click('#bars li:nth-child(1)');
+  await pg.click('#ed-next'); await pg.click('#ed-next');
+  assert.equal(await pg.$eval('#ed-tech button.on', b => b.dataset.t), 'h');
+  assert.match(await pg.textContent('#ed-strings'), /Hammer-on/);
+  await pg.click('#ed-tech button[data-t="p"]');
+  assert.equal(await pg.evaluate(() => state.piece.bars[0].notes[2].tech), 'p');
+  // Lehrmodus erklärt die Technik
+  await pg.click('#b-edit');
+  await pg.evaluate(() => { state.sel = null; learn(0, 2); });
+  assert.match(await pg.textContent('#le-text'), /Pull-off \(P\): nicht neu anschlagen/);
+  // Speichern/Laden behält die Technik, Unbekanntes fällt weg
+  const p2 = await pg.evaluate(() => normalizePiece(JSON.parse(JSON.stringify({...state.piece,
+    bars:state.piece.bars.map((b, i) => i ? b : {...b, notes:b.notes.map((n, k) => k === 1 ? {...n, tech:'q'} : n)})}))).bars[0].notes.map(n => n.tech));
+  assert.deepEqual(p2, ['', '', 'p', '', 's', 'm']);
+  assert.match(await pg.evaluate(() => AUSLESE_PROMPT), /11\. Spieltechnik an der ZIELNOTE als "tech"/);
+  await pg.close();
+});
+
 assert.deepEqual(errors, []);
 await browser.close();
 console.log(`${n} Prüfungen grün (UI 2)`);

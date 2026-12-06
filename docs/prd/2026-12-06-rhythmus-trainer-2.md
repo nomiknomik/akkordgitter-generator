@@ -1,5 +1,5 @@
 # PRD: Rhythmus-Trainer 2 – Üben, Mitklopfen, HeroUI-Optik
-Datum: 2026-12-06 · Status: In Umsetzung · Bezug: `rhythmus.html`, Vorgänger `2026-12-06-rhythmus-trainer.md` (v1.12–v1.18)
+Datum: 2026-12-06 · Status: Umgesetzt (v1.19–v1.24) · Bezug: `rhythmus.html`, Vorgänger `2026-12-06-rhythmus-trainer.md` (v1.12–v1.18)
 
 ## Ziel
 Aus dem Rhythmus-Trainer, der zeigt und vorspielt, wird ein Trainer, der **übt und prüft**: einzählen, langsam
@@ -37,14 +37,14 @@ Takte gezielt neu auslesen), Handy-Bedienung und hörbare Spieltechniken. Die Ob
 Einzeldatei, kein `localStorage`, offline lauffähig, Deutsch, Handy 390 × 844. Lizenzhinweis für HeroUI im Quelltext.
 
 ## Abnahmekriterien
-- [ ] R1 Vorzähler: ein Takt Klicks vor dem ersten Ton; erster Ton genau einen Takt später.
-- [ ] R2 Übe-Tempo 60 → 100 %: Durchlauf n spielt mit min(60 + 5·(n−1), 100) %; Anzeige läuft mit.
-- [ ] R3 Mitklopfen: Abweichung je Anschlag in ms; Stufen grün ≤ 1/32, gelb ≤ 1/16, sonst rot (tempoabhängig); fehlende/zusätzliche Klopfer werden gezählt; Trefferquote.
-- [ ] R4 Mikrofon: synthetischer Puffer mit Anschlägen bei bekannten Zeiten → erkannte Zeiten ±15 ms.
-- [ ] R5 Orangen Takt neu auslesen: nur Ausschnitt geht raus, Antwort ersetzt genau diesen Takt, Rest bleibt.
-- [ ] R6 Handy 390 × 844: Zoom 50–300 %, Marken bleiben auf den Noten; Lehrfeld als einblendbares Feld.
-- [ ] R7 Spieltechniken: `h`/`p` ohne neuen Zupf-Anschlag (leiser, gebunden), `s` gleitet in der Tonhöhe, `m` kurz und gedämpft; im Prompt, Bearbeiten-Feld, Speichern/Laden.
-- [ ] R8 HeroUI-Optik: alle bisherigen Tests grün, Layout PC und Handy per Screenshot geprüft, eingebettetes CSS < 120 KB.
+- [x] R1 Vorzähler: ein Takt Klicks vor dem ersten Ton; erster Ton genau einen Takt später.
+- [x] R2 Übe-Tempo 60 → 100 %: Durchlauf n spielt mit min(60 + 5·(n−1), 100) %; Anzeige läuft mit.
+- [x] R3 Mitklopfen: Abweichung je Anschlag in ms; Stufen grün ≤ 1/32, gelb ≤ 1/16, sonst rot (tempoabhängig); fehlende/zusätzliche Klopfer werden gezählt; Trefferquote.
+- [x] R4 Mikrofon: synthetischer Puffer mit Anschlägen bei bekannten Zeiten → erkannte Zeiten ±15 ms. *(Erkennung am echten Gerät durch Alex offen)*
+- [x] R5 Orangen Takt neu auslesen: nur Ausschnitt geht raus, Antwort ersetzt genau diesen Takt, Rest bleibt. *(mit Attrappe getestet; im Artefakt durch Alex offen)*
+- [x] R6 Handy 390 × 844: Zoom 50–300 %, Marken bleiben auf den Noten; Lehrfeld als einblendbares Feld.
+- [x] R7 Spieltechniken: `h`/`p` ohne neuen Zupf-Anschlag (leiser, gebunden), `s` gleitet in der Tonhöhe, `m` kurz und gedämpft; im Prompt, Bearbeiten-Feld, Speichern/Laden.
+- [x] R8 HeroUI-Optik: alle bisherigen Tests grün, Layout PC und Handy per Screenshot geprüft, eingebettetes CSS < 120 KB (68 KB).
 
 ## Entscheidungen (2026-12-06, Alex)
 - Alle sechs Roadmap-Ideen; HeroUI nur in `rhythmus.html`, als eingebettetes CSS ohne React.

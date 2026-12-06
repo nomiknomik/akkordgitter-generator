@@ -139,7 +139,7 @@ summary{cursor:pointer;font-weight:600}
 <header class="app-head">
   <div class="head-row">
     <h1>Rhythmus-<span>Trainer</span></h1>
-    <span class="chip chip--soft chip--accent chip--sm"><span class="chip__label" id="ver">v1.23</span></span>
+    <span class="chip chip--soft chip--accent chip--sm"><span class="chip__label" id="ver">v1.24</span></span>
   </div>
   <div class="tb" role="toolbar" aria-label="Notenblatt">
     <label class="button button--secondary button--sm">Bilder hinzufügen<input type="file" id="f-img" accept="image/*" multiple></label>
@@ -234,6 +234,9 @@ summary{cursor:pointer;font-weight:600}
         <div class="row" id="ed-durs">
           <button class="button button--secondary button--sm" data-a="1">1</button><button class="button button--secondary button--sm" data-a="2">½</button><button class="button button--secondary button--sm" data-a="4">¼</button><button class="button button--secondary button--sm" data-a="8">⅛</button><button class="button button--secondary button--sm" data-a="16">16</button><button class="button button--secondary button--sm" data-a="32">32</button>
           <button class="button button--secondary button--sm" data-a="dot" title="Punkt (weiterschalten)">·</button><button class="button button--secondary button--sm" data-a="trip" title="Triole">3</button>
+        </div>
+        <div class="row" id="ed-tech"><span class="fld">Technik</span>
+          <button class="button button--secondary button--sm" data-t="">–</button><button class="button button--secondary button--sm" data-t="h" title="Hammer-on">H</button><button class="button button--secondary button--sm" data-t="p" title="Pull-off">P</button><button class="button button--secondary button--sm" data-t="s" title="Slide">S</button><button class="button button--secondary button--sm" data-t="m" title="Palm-Mute">PM</button>
         </div>
         <div class="row">
           <label class="switch switch--sm"><input type="checkbox" id="ed-rest"><span class="switch__control"><span class="switch__thumb"></span></span><span class="switch__content">Pause</span></label>
@@ -340,6 +343,13 @@ function analyzeBar(bar, countMode){
   return {expected, actual, ok, msg, beats, events, xAt};
 }
 
+/** Spieltechniken (R7): Kürzel → Name und Erklärung. */
+const TECHNIK = {
+  h:{name:'Hammer-on', kurz:'H', text:'Hammer-on (H): nicht neu anschlagen – ein Finger der Greifhand „hämmert“ auf den höheren Bund, die Saite klingt weiter.'},
+  p:{name:'Pull-off', kurz:'P', text:'Pull-off (P): nicht neu anschlagen – der Finger wird seitlich von der Saite gezogen und zupft sie dabei an; der tiefere Ton klingt.'},
+  s:{name:'Slide', kurz:'S', text:'Slide (S, Schrägstrich): mit gedrücktem Finger vom vorigen Ton zum neuen rutschen, ohne neu anzuschlagen.'},
+  m:{name:'Palm-Mute', kurz:'PM', text:'Palm-Mute (P.M.): Handballen der Anschlagshand leicht auf die Saiten am Steg legen – kurzer, gedämpfter Ton.'}
+};
 /** Liest ein Stück (Format rhythmus/1) tolerant ein; wirft bei Unbrauchbarem. */
 function normalizePiece(raw){
   if (!raw || !Array.isArray(raw.bars) || !raw.bars.length) throw new Error('Keine Takte gefunden.');
@@ -356,7 +366,8 @@ function normalizePiece(raw){
       notes: (Array.isArray(b.notes) ? b.notes : []).map(n => ({
         d: String(n.d ?? ''), x: n.x == null ? NaN : num(n.x, NaN), rest: !!n.rest, tie: !!n.tie,
         strings: (Array.isArray(n.strings) ? n.strings : []).map(s => ({s:num(s.s, 0), f:num(s.f, 0), k:['x','h'].includes(s.k) ? s.k : 'n'})),
-        unsure: n.unsure ? String(n.unsure) : ''
+        unsure: n.unsure ? String(n.unsure) : '',
+        tech: TECHNIK[n.tech] ? n.tech : ''
       })),
       ...(Array.isArray(b.cols) ? {cols:b.cols.map(Number).filter(Number.isFinite), tol:num(b.tol, 10)} : {}),
       ...(Array.isArray(b.tab) && b.tab.length === 2 ? {tab:b.tab.map(Number)} : {})
@@ -629,7 +640,7 @@ function buildTimeline(piece, countMode, opt = {}){
       const n = bar.notes[e.i];
       if (e.tie) continue;
       events.push({tick:t0 + (swing ? swingTick(e.start) : e.start), bar:bi, i:e.i,
-        kind:e.rest ? 'pause' : 'ton', strings:e.rest ? [] : n.strings});
+        kind:e.rest ? 'pause' : 'ton', strings:e.rest ? [] : n.strings, tech:n.tech || ''});
     }
     for (const b of a.beats) beats.push({tick:t0 + b.tick, bar:bi, n:b.n});
     const len = a.ok ? a.actual : a.expected;
@@ -792,7 +803,8 @@ Regeln:
 7. strings aus dem TAB: s = Saite 1–6 (1 = hohe e-Saite = oberste Tab-Linie, 6 = tiefe E-Saite), f = Bund, k = "n" normal, "x" gedämpft (X im Tab), "h" Flageolett (<12>).
 8. x = waagerechte Mitte der Tab-Ziffern dieses Anschlags (ohne Tab: Mitte des Notenkopfs).
 9. Prüfe jeden Takt: Die Summe der d muss genau die Taktart ergeben (4/4 = 4 Viertel = z. B. "8."+"16"+"4"+"8"+"8"+"4"). Geht sie nicht auf, lies den Takt noch einmal genau. Bleibt ein Zweifel, gib der fraglichen Note "unsure":"kurzer Grund".
-10. tempo = Viertel pro Minute, falls angegeben, sonst 0. capo = Bund des Kapodasters, sonst 0. Nichts erfinden.`;
+10. tempo = Viertel pro Minute, falls angegeben, sonst 0. capo = Bund des Kapodasters, sonst 0. Nichts erfinden.
+11. Spieltechnik an der ZIELNOTE als "tech": "h" Hammer-on (Bogen mit H), "p" Pull-off (Bogen mit P), "s" Slide (Schrägstrich / oder \\ bzw. „sl.“), "m" Palm-Mute (P.M., auch über mehrere Noten – dann an jeder). Ein Bogen mit H/P ist KEIN Haltebogen (tie bleibt false). Ohne Technik "tech" weglassen.`;
 
 /* ============================================================
    3. ZUSTAND + DARSTELLUNG
@@ -949,6 +961,12 @@ function render(){
         g.append(m);
       });
     }
+    // Spieltechnik (R7): Kürzel über dem Anschlag
+    bar.notes.forEach(n => {
+      if (!n.tech || !TECHNIK[n.tech] || !Number.isFinite(n.x)) return;
+      g.append(el('text', {x:X(n.x), y:tabY0 - fs * 0.35, 'font-size':fs * 0.8, 'text-anchor':'middle', 'font-weight':700, 'font-family':'Arial',
+        fill:'#7b3fa0', 'class':'tech', 'data-t':n.tech, 'pointer-events':'none'}, TECHNIK[n.tech].kurz));
+    });
     // Selbst prüfen (R3): Abweichung je Anschlag unter dem Tab, farbig nach Stufe
     if (state.pruef) for (const r of state.pruef.res){
       if (r.bar !== bi) continue;
@@ -1126,9 +1144,10 @@ function renderEditor(){
   const bar = state.piece.bars[s.b];
   $('ed-title').textContent = `Takt ${s.b + 1} · Anschlag ${s.i + 1} von ${bar.notes.length}`;
   $('ed-strings').textContent = n.rest ? 'Pause' :
-    'Tab: ' + (n.strings.map(t => `Saite ${t.s}: ${t.k === 'x' ? 'X' : t.k === 'h' ? '<' + t.f + '>' : t.f}`).join(' · ') || '–');
+    'Tab: ' + (n.strings.map(t => `Saite ${t.s}: ${t.k === 'x' ? 'X' : t.k === 'h' ? '<' + t.f + '>' : t.f}`).join(' · ') || '–') + (n.tech ? ' · ' + TECHNIK[n.tech].name : '');
   if (document.activeElement !== $('ed-d')) $('ed-d').value = n.d;
   $('ed-rest').checked = n.rest; $('ed-tie').checked = n.tie;
+  document.querySelectorAll('#ed-tech button').forEach(b => b.classList.toggle('on', b.dataset.t === (n.tech || '')));
   $('ed-reread-row').hidden = !(sample && canImages && state.images.length);
   $('ed-unsure-row').hidden = !n.unsure; $('ed-unsure').textContent = n.unsure ? 'Claude unsicher: ' + n.unsure : '';
   $('ed-prev').disabled = s.i === 0 && s.b === 0;
@@ -1147,6 +1166,7 @@ $('ed-d').onchange = () => {
 $('ed-okay').onclick = () => { const n = selNote(); if (n){ n.unsure = ''; changed(); } };
 $('ed-rest').onchange = () => { const n = selNote(); if (n){ n.rest = $('ed-rest').checked; changed(); } };
 $('ed-tie').onchange = () => { const n = selNote(); if (n){ n.tie = $('ed-tie').checked; changed(); } };
+document.querySelectorAll('#ed-tech button').forEach(b => b.onclick = () => { const n = selNote(); if (n){ n.tech = b.dataset.t; changed(); } });
 const nudge = dx => { const n = selNote(); if (n && Number.isFinite(n.x)){ n.x = Math.round((n.x + dx) * 10) / 10; changed(); } };
 $('ed-left').onclick = () => nudge(-2); $('ed-right').onclick = () => nudge(2);
 $('ed-prev').onclick = () => { const s = state.sel; if (s.i > 0) select(s.b, s.i - 1); else select(s.b - 1, Infinity); };
@@ -1231,6 +1251,7 @@ function renderLesson(){
   $('le-count').textContent = z ? (n.rest ? `(${z.count})` : z.count) : '–';
   const lines = [...info.text];
   if (n.tie) lines.push('Haltebogen von der vorigen Note: nicht neu anschlagen, der Ton klingt einfach weiter.');
+  if (n.tech && TECHNIK[n.tech]) lines.push(TECHNIK[n.tech].text);
   if (z && !n.rest) lines.push(`Anschlag auf „${z.syl}“ in Takt ${s.b + 1}${z.count.includes(' ') ? `, weiterzählen bis zum nächsten Anschlag: ${z.count}` : ''}.`);
   $('le-text').replaceChildren(...lines.map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
   notePic($('le-pic'), n.d, n.rest);
@@ -1337,7 +1358,7 @@ $('ed-reread').onclick = () => { const s = state.sel; if (s) rereadBar(s.b); };
 /* ============================================================
    7. WIEDERGABE (Web Audio): gezupfter Saitenklang (Karplus-Strong), Metronom, Zeiger, Schleife
    ============================================================ */
-const player = {ac:null, master:null, playing:false, tl:null, start:0, t0:0, spt:0, iE:0, iB:0, timer:0, raf:0, strings:{}, cache:new Map(), from:0, passes:[]};
+const player = {ac:null, master:null, playing:false, tl:null, start:0, t0:0, spt:0, iE:0, iB:0, timer:0, raf:0, strings:{}, lastMidi:{}, cache:new Map(), from:0, passes:[]};
 state.log = [];                                       // geplante Klänge (für Tests): {t, kind, midi, bar, n}
 
 function pieceLoaded(){
@@ -1381,9 +1402,19 @@ function noiseBuffer(){
   let prev = 0; for (let k = 0; k < len; k++){ prev = prev * 0.6 + (Math.random() * 2 - 1) * 0.4; out[k] = prev * Math.exp(-k / sr * 70); }
   const buf = ac.createBuffer(1, len, sr); buf.copyToChannel(out, 0); player.cache.set('x', buf); return buf;
 }
-function playBuf(buf, when, gain, dest){
-  const src = player.ac.createBufferSource(), g = player.ac.createGain();
-  src.buffer = buf; g.gain.value = gain; src.connect(g).connect(dest || player.master); src.start(when);
+/** Puffer abspielen; opt: lowpass (Hz), slide (Halbtöne Abstand des Starttons, gleitet in slideZeit s zum Ziel), dauer (s, dann abdämpfen). */
+function playBuf(buf, when, gain, dest, opt = {}){
+  const ac = player.ac, src = ac.createBufferSource(), g = ac.createGain();
+  src.buffer = buf; g.gain.value = gain;
+  let kette = src;
+  if (opt.lowpass){ const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = opt.lowpass; kette.connect(f); kette = f; }
+  if (opt.slide){
+    // Saitenpuffer der Zieltonhöhe zunächst auf die Starttonhöhe verstimmt abspielen, dann zur Zieltonhöhe gleiten
+    src.playbackRate.setValueAtTime(2 ** (opt.slide / 12), when);
+    src.playbackRate.linearRampToValueAtTime(1, when + (opt.slideZeit || 0.07));
+  }
+  kette.connect(g).connect(dest || player.master); src.start(when);
+  if (opt.dauer){ g.gain.setValueAtTime(gain, when + opt.dauer * 0.6); g.gain.setTargetAtTime(0, when + opt.dauer * 0.6, opt.dauer * 0.25); }
   return g;
 }
 /** Saite abdämpfen (neuer Anschlag auf derselben Saite, Pause oder „X“). */
@@ -1393,15 +1424,24 @@ function scheduleEvent(e, when, barNr){
   if (e.kind === 'pause'){ for (const s in player.strings) damp(s, when); state.log.push({t:when - player.t0, kind:'pause', bar:barNr}); return; }
   const sorted = [...e.strings].sort((a, b) => b.s - a.s);           // Abschlag: tiefe Saite zuerst
   const midis = [];
+  const tech = e.tech || '', legato = tech === 'h' || tech === 'p' || tech === 's';
+  const info = {};
   sorted.forEach((st, k) => {
-    const t = when + k * 0.012;
+    const t = when + (legato ? 0 : k * 0.012);           // Legato: kein Abschlag über die Saiten
+    const vorher = player.lastMidi[st.s];
     damp(st.s, t);
     if (st.k === 'x'){ playBuf(noiseBuffer(), t, 0.5); return; }
     const m = midiOf(st, (state.piece.capo || 0) + (state.piece.transpose || 0)); if (m == null) return;   // Transposition: nur der Klang
-    midis.push(m);
-    player.strings[st.s] = playBuf(st.k === 'h' ? harmBuffer(m) : pluckBuffer(m), t, 0.55 / Math.sqrt(sorted.length));
+    midis.push(m); player.lastMidi[st.s] = m;
+    let gain = 0.55 / Math.sqrt(sorted.length);
+    const opt = {};
+    if (tech === 'h' || tech === 'p'){ gain *= 0.5; opt.lowpass = 2200; }                  // ohne Plektrum: leiser, weicher
+    if (tech === 's' && vorher != null && vorher !== m){ gain *= 0.6; opt.lowpass = 2600; opt.slide = vorher - m; opt.slideZeit = 0.07; info.von = vorher; }
+    if (tech === 'm'){ gain *= 0.9; opt.lowpass = 900; opt.dauer = 0.16; }                // Palm-Mute: kurz und dumpf
+    player.strings[st.s] = playBuf(st.k === 'h' ? harmBuffer(m) : pluckBuffer(m), t, gain, null, opt);
+    info.gain = Math.round(gain * 1000) / 1000;
   });
-  state.log.push({t:when - player.t0, kind:'ton', midi:midis, x:sorted.some(st => st.k === 'x'), bar:barNr});
+  state.log.push({t:when - player.t0, kind:'ton', midi:midis, x:sorted.some(st => st.k === 'x'), bar:barNr, tech, ...info, ...(tech === 'm' ? {dauer:0.16} : {})});
 }
 function click(when, strong){
   const ac = player.ac, o = ac.createOscillator(), g = ac.createGain();
@@ -1502,7 +1542,7 @@ function play(fromBar, onlyBar, test){
   // Vorzähler (R1): ein Takt Klicks in der Taktart des ersten gespielten Takts, dann beginnt das Stück
   const first = p.bars[from], bt = beatTicks(first.time, $('s-count').value), nVor = (test || $('c-countin').checked) && !player.only ? Math.round(barTicks(first.time) / bt) : 0;
   const t0 = player.ac.currentTime + 0.15, start = t0 + nVor * bt * spt;
-  Object.assign(player, {tl, spt, start, t0, iE:0, iB:0, strings:{}, playing:true, from, pct, pct0:pct, passes:[{start, spt, pct}], test:test ? {mode:test, targets:[], taps:[], spq:spt * TICKS_PER_QUARTER} : null});
+  Object.assign(player, {tl, spt, start, t0, iE:0, iB:0, strings:{}, lastMidi:{}, playing:true, from, pct, pct0:pct, passes:[{start, spt, pct}], test:test ? {mode:test, targets:[], taps:[], spq:spt * TICKS_PER_QUARTER} : null});
   state.log = [];
   for (let k = 0; k < nVor; k++){
     const w = t0 + k * bt * spt; click(w, k === 0);

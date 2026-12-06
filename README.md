@@ -11,6 +11,13 @@ Akkordfolge in ein Akkordgitter im Stil der *Gypsy Jazz Chord eBooks*
 - mehrere Screenshots zu einem Stück, Notenwerte/Positionen korrigieren, als Datei speichern/laden
 - Wiedergabe mit Gitarrenklang, mitlaufender Marke, Metronom, Tempo 50–120 %, Schleife, Swing, Transponieren
 - Lehrmodus: Note antippen → Notenwert, Dauer in Schlägen, Zählsilben (1 e + a), Erklärung, anspielen
+- Üben: Vorzähler, Übe-Tempo (+5 % je Schleifendurchlauf)
+- Selbst prüfen: Rhythmus mitklopfen (Taste/Tippen) oder auf der Gitarre mitspielen (Mikrofon) – Abweichung je
+  Anschlag in ms, grün/gelb/rot im Blatt, Trefferquote
+- unsichere Takte gezielt neu auslesen (nur der Bildausschnitt geht an Claude)
+- Spieltechniken hörbar: Hammer-on, Pull-off, Slide, Palm-Mute
+- Handy: Blatt zoomen (auch mit zwei Fingern), Erklärung als einblendbares Feld
+- Oberfläche in der Optik von [HeroUI](https://heroui.com) – als eingebettetes CSS, ohne React und ohne Build
 
 Siehe `docs/rhythmus.md`.
 
