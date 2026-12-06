@@ -1,5 +1,5 @@
 # Plan: Rhythmus-Trainer
-**PRD:** `docs/prd/2026-12-06-rhythmus-trainer.md` · **Recherche:** `docs/prd/2026-12-06-rhythmus-trainer.recherche.md` · **Datum:** 2026-12-06 · **Status:** Abgestimmt
+**PRD:** `docs/prd/2026-12-06-rhythmus-trainer.md` · **Recherche:** `docs/prd/2026-12-06-rhythmus-trainer.recherche.md` · **Datum:** 2026-12-06 · **Status:** Abgeschlossen (alle Phasen, v1.18)
 
 ## Phase 1: Schläge aufs Bild (minimaler Durchstich) · Meilenstein 1 · ✅ erledigt v1.12, 2026-12-06 (Abnahme K9 im Artefakt durch Alex offen)
 **Ziel:** Screenshot in die App → Claude liest aus → Zählzeiten 1-2-3-4 stehen über den richtigen Noten, falsche Takte rot.

@@ -62,6 +62,21 @@ Halbton abwärts ging, wurde so gedeutet — auch reine chromatische Rückungen.
 → Seit v1.2 nur, wenn die ersetzte Dominante oder das Ziel zur Tonart gehört;
 sonst als „chromatische Rückung" ausgewiesen.
 
+## Rhythmus-Trainer (v1.12–v1.18)
+
+PRD, Plan und Recherche: `docs/prd/2026-12-06-rhythmus-trainer*`. Entscheidungen in Kürze: Claude liest das
+Bild (Notenerkennungsprogramme lesen kein Tab), die App prüft unabhängig per Pixelanalyse (Taktsumme + Bildabgleich),
+Dauern als ganzzahlige Ticks (48 je Viertel, Triolen exakt), eigener Karplus-Strong-Klang ohne Bibliothek.
+
+**Claudes x-Schätzungen lagen sichtbar daneben (v1.13).** → Positionen werden an die Ziffernspalten im Bild gezogen.
+**Systeme wurden falsch zugeordnet (v1.14)**: kantengeglättete Notenlinien unter der Dunkelschwelle, System aus
+Claudes Angabe übernommen. → eigene Schwelle für Linien, Taktraster und Systeme kommen aus dem Bild.
+→ *Lehre:* vor jeder Veröffentlichung am echten Blatt prüfen, dazu 30 zufällig verfälschte Auslesungen (alle exakt).
+**Schleife sprang nicht zurück (v1.16)**: der Scheduler brach bei „nichts mehr geplant“ vor der Schleifenprüfung ab.
+**Blätter ohne Notenzeile (bis v1.17)**: die Suche nach der Notenzeile griff auf die Linien des vorigen Tab-Systems
+zurück → Marken ab System 2 eine Zeile zu hoch. Fiel erst beim Lehrmodus-Test auf; die Tests prüften Anzahl und Art
+der Marken, nicht ihre Höhe. → *Lehre:* auch die Geometrie testen, nicht nur Zählwerte.
+
 ## Prüfvorgehen
 
 Ohne Browserfenster wird so getestet:

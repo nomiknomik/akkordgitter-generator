@@ -4,8 +4,15 @@ Einzeldatei-Webapp (`index.html`, kein Build, keine Abhängigkeiten), die eine
 Akkordfolge in ein Akkordgitter im Stil der *Gypsy Jazz Chord eBooks*
 (DjangoSolos / Colin Cosimini) setzt.
 
-**Neu: [Rhythmus-Trainer](rhythmus.html)** (`rhythmus.html`) – zeichnet die Zählzeiten 1-2-3-4 in einen
-Notenblatt-Screenshot und prüft jeden Takt; Notenwerte liest Claude aus. Siehe `docs/rhythmus.md`.
+**Neu: [Rhythmus-Trainer](rhythmus.html)** (`rhythmus.html`) – für Notenblätter mit Tab als Screenshot:
+- Claude liest Notenwerte und Tab aus (im claude.ai-Artefakt direkt, sonst über den Chat)
+- Zählzeiten 1-2-3-4 (jede Taktart, 6/8 umschaltbar) stehen über den richtigen Noten; Takte, die nicht
+  aufgehen, sind rot, Abweichungen zwischen Bild und Auslesung orange
+- mehrere Screenshots zu einem Stück, Notenwerte/Positionen korrigieren, als Datei speichern/laden
+- Wiedergabe mit Gitarrenklang, mitlaufender Marke, Metronom, Tempo 50–120 %, Schleife, Swing, Transponieren
+- Lehrmodus: Note antippen → Notenwert, Dauer in Schlägen, Zählsilben (1 e + a), Erklärung, anspielen
+
+Siehe `docs/rhythmus.md`.
 
 - **Lage** (Bundangabe) links oben in jedem Takt — automatisch aus der Griffbibliothek berechnet
 - **Stufe in der Tonart** als Randnotiz rechts oben (inkl. Zwischendominanten `V7/x`)

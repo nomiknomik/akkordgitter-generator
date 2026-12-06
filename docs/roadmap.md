@@ -50,6 +50,18 @@ Kandidatin schärfer geworden:
    `analyse.md`.
 3. **`akkord-voicing-pruefung`** — klein; ginge auch als Teil von (1).
 
+## Rhythmus-Trainer – Ideen (Stand v1.18)
+
+Alle fünf Phasen des PRD sind erledigt. Offen bei Alex: Klang am Gerät, Auslesen im Artefakt (K6/K9).
+Mögliche nächste Schritte, nach Nutzen/Aufwand:
+1. **Vorzähler + Übe-Tempo** – einen Takt einzählen; Tempo nach jedem Schleifendurchlauf um 5 % steigern. Klein.
+2. **Mitklopfen-Test** – Rhythmus per Taste/Tippen mitklopfen, Abweichung je Anschlag in ms, grün/rot. Mittel, hoher Lerneffekt.
+3. **Orange Takte gezielt neu auslesen** – nur den Bildausschnitt eines unsicheren Takts erneut an Claude. Token-sparsam,
+   macht die Erkennung robuster.
+4. **Eigenes Spiel prüfen (Mikrofon)** – Anschläge erkennen und mit dem Zeitplan vergleichen. Mittel bis groß.
+5. **Handy**: Blatt zoomen, Erklärung als einblendbares Feld statt unter dem Blatt.
+6. **Spieltechniken hörbar**: Hammer-on/Pull-off/Slide, Palm-Mute.
+
 ## Kleinere offene Punkte
 
 - **Transponieren**: Tonart wechseln → Akkorde mitziehen. Nicht implementiert.

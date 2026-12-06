@@ -38,6 +38,8 @@ kommuniziert deutsch, mag knappe Antworten und achtet auf Token-Effizienz.
 | `docs/skill-ideen.md` | was sich als eigener Skill lohnt — und was nicht |
 | `docs/prd/` | **PRDs, Phasenpläne, Recherchen** (z. B. Rhythmus-Trainer) |
 | `docs/entwicklungslog.md` | Entscheidungen, Fehler, Prüfvorgehen |
+| `tools/rhythmus_testblatt.py` | erzeugt das selbst gesetzte Testblatt `stuecke/uebung-1.svg/.json` für den Rhythmus-Trainer |
+| `stuecke/` | Rhythmus-Trainer: nur selbst gesetzte Übungen (keine fremden Noten – Urheberrecht) |
 | `tools/chart_einbetten.py` | schreibt einen Chart aus `charts/` als Vorgabe in `index.html` (nicht von Hand pflegen) |
 | `tools/griffbild_vektor.py` | **liest Griffbilder aus der PDF-Vektorebene → Bundliste (exakt, zuerst versuchen)** |
 | `tools/griffbild_lesen.py` | liest Griffbilder aus Bildern → Bundliste (Rückfall, wenn die Seite ein Bild ist) |

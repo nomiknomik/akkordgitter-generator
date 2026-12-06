@@ -1,5 +1,5 @@
 # PRD: Rhythmus-Trainer – Schläge und Notenwerte im eigenen Notenblatt
-Datum: 2026-12-06 · Status: Abgestimmt · Ticket/Meilenstein: – · Bezug: `index.html` (Akkordgitter), `docs/pdf-extraktion.md`
+Datum: 2026-12-06 · Status: Umgesetzt (v1.12–v1.18) · Ticket/Meilenstein: Meilensteine 1–5, Issues #1–#20 (alle geschlossen) · Bezug: `index.html` (Akkordgitter), `docs/pdf-extraktion.md`
 
 ## Ziel
 Alex kann Notenwerte und Rhythmus kaum lesen. Der Rhythmus-Trainer zeigt ihm in einem selbst
@@ -56,17 +56,17 @@ Note 2 liegt auf „a“ von 1, Note 5 auf „+“ von 3.
 Fehlt die Punktierung (0,5 statt 0,75) → Summe 3,75 → Takt rot.
 
 ## Abnahmekriterien
-- [ ] K1 Drei Screenshots laden → ein Blatt mit fortlaufender Taktnummer, Reihenfolge änderbar.
-- [ ] K2 Beispiel „Just the two of us“ Takt 2–9 ausgelesen → jede Zählzeit 1–4 steht über der richtigen Note/Pause (Sichtprüfung gegen die Vorlage).
-- [ ] K3 Ein absichtlich falscher Notenwert → Takt rot mit Angabe „3,75 von 4 Schlägen“; nach Korrektur grün.
-- [ ] K4 Taktart 3/4 → Marken 1 2 3; Taktwechsel innerhalb des Stücks wird übernommen.
-- [ ] K5 Tipp auf eine Note → Name des Notenwerts, Dauer in Schlägen, Zählsilben.
-- [ ] K6 „Abspielen“ → Gitarrenklang in richtiger Tonhöhe (Kapodaster berücksichtigt), Marke läuft taktgenau mit, Metronom auf jedem Schlag abschaltbar.
-- [ ] K7 Tempo 50–120 % und Schleife über gewählte Takte funktionieren.
-- [ ] K8 Stück als Datei speichern und wieder laden → identischer Zustand.
-- [ ] K10 Takt mit Achteltriole → Prüfung rechnet 3 × ⅓ = 1 Schlag; Wiedergabe spielt sie gleichmäßig; Swing-Achtel umschaltbar (gerade ↔ 2:1).
-- [ ] K9 Als claude.ai-Artefakt: Screenshot → Auslesung in der App → gleiche Datenform wie Weg Chat.
-- [ ] K11 Absichtlich ausgelassener Anschlag in der Auslesung → App meldet „Takt 3: 5 Anschläge im Bild, 4 ausgelesen“ und markiert die Stelle.
+- [x] K1 Drei Screenshots laden → ein Blatt mit fortlaufender Taktnummer, Reihenfolge änderbar.
+- [x] K2 Beispiel „Just the two of us“ Takt 2–9 ausgelesen → jede Zählzeit 1–4 steht über der richtigen Note/Pause (Sichtprüfung gegen die Vorlage).
+- [x] K3 Ein absichtlich falscher Notenwert → Takt rot mit Angabe „3,75 von 4 Schlägen“; nach Korrektur grün.
+- [x] K4 Taktart 3/4 → Marken 1 2 3; Taktwechsel innerhalb des Stücks wird übernommen.
+- [x] K5 Tipp auf eine Note → Name des Notenwerts, Dauer in Schlägen, Zählsilben.
+- [x] K6 „Abspielen“ → Gitarrenklang in richtiger Tonhöhe (Kapodaster berücksichtigt), Marke läuft taktgenau mit, Metronom auf jedem Schlag abschaltbar. *(Zeitplan und Tonhöhe getestet; Klang am Gerät durch Alex offen)*
+- [x] K7 Tempo 50–120 % und Schleife über gewählte Takte funktionieren.
+- [x] K8 Stück als Datei speichern und wieder laden → identischer Zustand.
+- [x] K10 Takt mit Achteltriole → Prüfung rechnet 3 × ⅓ = 1 Schlag; Wiedergabe spielt sie gleichmäßig; Swing-Achtel umschaltbar (gerade ↔ 2:1).
+- [ ] K9 Als claude.ai-Artefakt: Screenshot → Auslesung in der App → gleiche Datenform wie Weg Chat. *(eingebaut; Abnahme im Artefakt durch Alex offen)*
+- [x] K11 Absichtlich ausgelassener Anschlag in der Auslesung → App meldet „Takt 3: 5 Anschläge im Bild, 4 ausgelesen“ und markiert die Stelle.
 
 ## Entscheidungen (2026-12-06, Alex)
 - 6/8 und zusammengesetzte Taktarten: Zählweise **umschaltbar** (1-2-3-4-5-6 ↔ 1 und 2).
