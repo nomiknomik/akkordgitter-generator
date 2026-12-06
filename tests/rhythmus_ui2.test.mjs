@@ -236,6 +236,51 @@ await ok('R7 Spieltechniken: Hammer-on leiser ohne Abschlag, Slide gleitet, Palm
   await pg.close();
 });
 
+// ---------- v1.25: Ausgleich messen (a), Fortschritt je Stück (b) ----------
+await ok('a Ausgleich messen: 12 Klicks, Tipper 45 ms zu spät → Ausgleich 45 ms', async () => {
+  const pg = await seite();
+  await pg.click('#b-calib');
+  assert.equal(await pg.isVisible('#tap-pad'), true);
+  assert.equal(await pg.evaluate(() => calib.clicks.length), 12);
+  await pg.evaluate(() => calib.clicks.forEach((c, k) => { if (k === 2) return;   // ein Klick ohne Tipper
+    setTimeout(() => tap({timeStamp:0}), (c + 0.045 - player.ac.currentTime) * 1000); }));
+  await pg.waitForFunction(() => !calib.aktiv, null, {timeout:12000});
+  assert.equal(await pg.inputValue('#n-lat'), '45');
+  assert.match(await pg.textContent('#status'), /Ausgleich gemessen: 45 ms \(8 Tipper/);
+  assert.equal(await pg.isVisible('#tap-pad'), false);
+  // ohne Tipper → Hinweis, Wert bleibt
+  await pg.click('#b-calib'); await pg.keyboard.press('Escape');
+  assert.match(await pg.textContent('#status'), /abgebrochen/);
+  assert.equal(await pg.inputValue('#n-lat'), '45');
+  await pg.close();
+});
+await ok('b Fortschritt: zwei Durchläufe im Stück, Balken, Bestwert, Speichern/Laden', async () => {
+  const pg = await seite();
+  await pg.fill('#n-bpm', '240'); await pg.press('#n-bpm', 'Enter');
+  await pg.check('#c-loop'); await pg.fill('#n-from', '1'); await pg.fill('#n-to', '1');
+  assert.equal(await pg.isVisible('#pr-verlauf'), false);
+  for (const treffer of [[0, 0.25, 1, 1.5], [0, 0.1875, 0.25, 0.5, 0.625, 0.75]]){   // Sollzeiten bei ♩ = 240 (s nach dem Vorzähler)
+    await pg.click('#b-tap');
+    await pg.evaluate(ts => ts.forEach(s => setTimeout(() => tap({timeStamp:0}), (player.t0 + 1 + s - player.ac.currentTime) * 1000)), treffer);
+    await pg.waitForFunction(() => !player.playing, null, {timeout:6000});
+  }
+  const v = await pg.evaluate(() => state.piece.verlauf);
+  assert.equal(v.length, 2);
+  assert.deepEqual(v.map(e => [e.mode, e.von, e.bis, e.bpm]), [['taste', 1, 1, 240], ['taste', 1, 1, 240]]);
+  assert.ok(v[1].treffer === 100 && v[0].treffer < 100, 'Treffer ' + v.map(e => e.treffer));
+  assert.match(v[0].zeit, /^\d{4}-\d\d-\d\d \d\d:\d\d$/);
+  assert.equal(await pg.$$eval('#pr-chart rect', r => r.length), 2);
+  assert.match(await pg.textContent('#pr-best'), /2 Durchläufe · bester: 100 % bei ♩ 240/);
+  const [dl] = await Promise.all([pg.waitForEvent('download'), pg.click('#b-save')]);
+  const f = path.join(process.env.SHOTS || '/tmp', 'verlauf.rhythmus.json'); await dl.saveAs(f);
+  const pg2 = await browser.newPage(); pg2.on('pageerror', e => errors.push(e.message));
+  await pg2.goto('file://' + path.join(root, 'rhythmus.html'));
+  await pg2.setInputFiles('#f-json', f); await pg2.waitForSelector('circle.beat');
+  assert.deepEqual(await pg2.evaluate(() => state.piece.verlauf), v);
+  assert.equal(await pg2.$$eval('#pr-list li', l => l.length), 2);
+  await pg.close(); await pg2.close();
+});
+
 assert.deepEqual(errors, []);
 await browser.close();
 console.log(`${n} Prüfungen grün (UI 2)`);

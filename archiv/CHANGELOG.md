@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.25 — 2026-12-06
+- **Rhythmus-Trainer: Ausgleich messen** – „⏱ messen“ spielt 12 Klicks (♩ = 90), du tippst mit; die ersten 4
+  zählen nicht, der Median der übrigen Abweichungen (`calibrateOffset`, auf 5 ms gerundet) wird als Ausgleich
+  übernommen. Hinweis bei starker Streuung oder zu wenigen Tippern.
+- **Fortschritt je Stück** – jeder Prüfdurchlauf (Datum, Art, Takte, ♩, Treffer, Abweichung) wird im Stück
+  festgehalten (`verlauf`, höchstens 200) und mit „Stück speichern“ gesichert. Karte „Selbst prüfen“ zeigt die
+  letzten 10 als Balken, Bestwert und die letzten 5 als Liste.
+
 ## v1.24 — 2026-12-06
 - **Rhythmus-Trainer 2, Phase 6: Spieltechniken** (R7). Neues Notenfeld `tech` (`h`/`p`/`s`/`m`), Auslese-Prompt
   Regel 11. Hammer-on/Pull-off ohne Abschlag, halb so laut und weicher; Slide gleitet in 70 ms vom vorigen Ton

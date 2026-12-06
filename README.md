@@ -13,7 +13,7 @@ Akkordfolge in ein Akkordgitter im Stil der *Gypsy Jazz Chord eBooks*
 - Lehrmodus: Note antippen → Notenwert, Dauer in Schlägen, Zählsilben (1 e + a), Erklärung, anspielen
 - Üben: Vorzähler, Übe-Tempo (+5 % je Schleifendurchlauf)
 - Selbst prüfen: Rhythmus mitklopfen (Taste/Tippen) oder auf der Gitarre mitspielen (Mikrofon) – Abweichung je
-  Anschlag in ms, grün/gelb/rot im Blatt, Trefferquote
+  Anschlag in ms, grün/gelb/rot im Blatt, Trefferquote; Geräteverzögerung per Mittippen messen; Fortschritt je Stück
 - unsichere Takte gezielt neu auslesen (nur der Bildausschnitt geht an Claude)
 - Spieltechniken hörbar: Hammer-on, Pull-off, Slide, Palm-Mute
 - Handy: Blatt zoomen (auch mit zwei Fingern), Erklärung als einblendbares Feld

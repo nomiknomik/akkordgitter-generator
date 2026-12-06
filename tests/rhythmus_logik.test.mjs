@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const src = readFileSync(new URL('../rhythmus.html', import.meta.url), 'utf8');
 const code = src.slice(src.indexOf('/* LOGIK-ANFANG */'), src.indexOf('/* LOGIK-ENDE */'));
-const L = new Function(code + 'return {ticksOf, barTicks, beatTicks, analyzeBar, normalizePiece, fmt, matchColumns, mergeReadouts, reorderPiece, removeImageFromPiece, editDur, midiOf, swingTick, buildTimeline, durInfo, countSyllables, beatsText, imageCheck, passPercent, scoreTaps, detectOnsets, cropRect, mergeBarReading, barPrompt};')();
+const L = new Function(code + 'return {ticksOf, barTicks, beatTicks, analyzeBar, normalizePiece, fmt, matchColumns, mergeReadouts, reorderPiece, removeImageFromPiece, editDur, midiOf, swingTick, buildTimeline, durInfo, countSyllables, beatsText, imageCheck, passPercent, scoreTaps, detectOnsets, cropRect, mergeBarReading, barPrompt, calibrateOffset, normalizeVerlauf};')();
 let n = 0; const ok = (name, fn) => { fn(); n++; console.log('✓', name); };
 
 ok('Notenwerte in Ticks', () => {
@@ -179,5 +179,21 @@ ok('Takt neu auslesen: Ausschnitt, Rückrechnung der Koordinaten, Rest bleibt (R
   assert.equal(L.analyzeBar(neu, 'einzeln').ok, true);
   assert.throws(() => L.mergeBarReading(bar, {bars:[]}, c), /Kein Takt/);
   assert.match(L.barPrompt(bar, 3, '2 Anschläge im Bild, 1 ausgelesen'), /Takt 3, Taktart 4\/4.*Bisherige Lesart.*2 \[1:0\].*Auffällig: 2 Anschläge/s);
+});
+ok('Ausgleich messen: Median der Abweichungen, Ausreißer und fehlende Tipper (a)', () => {
+  const spb = 60 / 90, clicks = Array.from({length:8}, (_, k) => 1 + k * spb);
+  const abw = [0.042, 0.038, 0.05, 0.035, 0.044, 0.25, 0.041, null];       // ein Ausreißer, einer fehlt
+  const taps = clicks.map((c, k) => abw[k] == null ? null : c + abw[k]).filter(x => x != null);
+  const r = L.calibrateOffset(clicks, taps, spb);
+  assert.equal(r.ms, 40); assert.equal(r.n, 7);
+  assert.equal(L.calibrateOffset(clicks, taps.slice(0, 4), spb), null);     // zu wenige
+  assert.equal(L.calibrateOffset(clicks, clicks.map(c => c - 0.06), spb).ms, -60);
+});
+ok('Fortschritt: Verlauf tolerant einlesen, höchstens 200 (b)', () => {
+  assert.deepEqual(L.normalizeVerlauf(null), []);
+  const v = L.normalizeVerlauf([{zeit:'2026-12-06 21:00', mode:'mikro', von:1, bis:2, bpm:90, treffer:140, mittel:'12', streuung:20}, 7, null]);
+  assert.deepEqual(v, [{zeit:'2026-12-06 21:00', mode:'mikro', von:1, bis:2, bpm:90, treffer:100, mittel:12, streuung:20}]);
+  assert.equal(L.normalizeVerlauf(Array.from({length:250}, (_, k) => ({treffer:k % 100}))).length, 200);
+  assert.deepEqual(L.normalizePiece({bars:[{notes:[]}]}).verlauf, []);
 });
 console.log(`${n} Prüfungen grün`);
