@@ -57,6 +57,7 @@ aside h2{margin:0 0 8px;font-size:15px}
     <button id="b-stop" hidden>Stopp</button>
     <label class="btn">Stück laden (.json)<input type="file" id="f-json" accept=".json,application/json"></label>
     <button id="b-prompt" title="Für das Auslesen im Chat mit Claude">Prompt für den Chat kopieren</button>
+    <button id="b-copy" title="Claudes Auslesung als JSON in die Zwischenablage – zum Speichern oder zum Weitergeben" disabled>Auslesung kopieren</button>
     <label>Zählweise 6/8:
       <select id="s-count">
         <option value="einzeln">1 2 3 4 5 6</option>
@@ -183,18 +184,20 @@ function normalizePiece(raw){
   return {format:'rhythmus/1', title:String(raw.title || ''), tempo:num(raw.tempo, 0), capo:num(raw.capo, 0),
           countMode: raw.countMode === 'gruppiert' ? 'gruppiert' : 'einzeln', systems, bars};
 }
-/* ---------- Bildanalyse (Phase 2 vorgezogen, #19/#20): Taktstriche + Tab-Ziffernspalten ----------
-   mask: Uint8Array W*H, 1 = dunkles Pixel. Rein, ohne DOM. */
+/* ---------- Bildanalyse (#19/#20): Tab-Systeme, Taktstriche, Ziffernspalten, Taktraster ----------
+   gray: Uint8Array W*H mit Helligkeit 0–255. Rein, ohne DOM. */
+const DUNKEL = 140, LINIE = 215;   // Ziffern/Taktstriche bzw. (kantengeglättete) Notenlinien
 function groupRuns(xs, gap){
   const out = [];
   for (const x of xs){ const r = out[out.length - 1]; if (r && x - r[r.length - 1] <= gap) r.push(x); else out.push([x]); }
   return out;
 }
-function findStructure(mask, W, H){
+function findStructure(gray, W, H){
+  const dark = i => gray[i] < DUNKEL ? 1 : 0;
   const rowSum = new Uint32Array(H);
-  for (let y = 0; y < H; y++){ let c = 0; const o = y * W; for (let x = 0; x < W; x++) c += mask[o + x]; rowSum[y] = c; }
+  for (let y = 0; y < H; y++){ let c = 0; const o = y * W; for (let x = 0; x < W; x++) if (gray[o + x] < LINIE) c++; rowSum[y] = c; }
   const lineRows = []; for (let y = 0; y < H; y++) if (rowSum[y] > 0.3 * W) lineRows.push(y);
-  const lines = groupRuns(lineRows, 2).map(r => ({y:Math.round((r[0] + r[r.length - 1]) / 2), y0:r[0], y1:r[r.length - 1]}));
+  const lines = groupRuns(lineRows, 1).map(r => ({y:(r[0] + r[r.length - 1]) / 2, y0:r[0], y1:r[r.length - 1]}));
   const evenly = (ls, n) => {
     if (ls.length < n) return false;
     const d = []; for (let k = 1; k < n; k++) d.push(ls[k].y - ls[k - 1].y);
@@ -209,32 +212,41 @@ function findStructure(mask, W, H){
     // Notenzeile: 5 gleichmäßige Linien direkt darüber
     let staffTop = null;
     for (let k = i - 5; k >= 0; k--){ if (evenly(lines.slice(k, k + 5), 5) && lines[k + 4].y < top){ staffTop = lines[k].y0; break; } }
+    // Linienanfang/-ende (oberste Tab-Linie)
+    const ly = Math.round(six[0].y); let lx0 = 0, lx1 = W - 1;
+    while (lx0 < W && gray[ly * W + lx0] >= LINIE) lx0++;
+    while (lx1 > 0 && gray[ly * W + lx1] >= LINIE) lx1--;
     // Taktstriche: Spalten, die über die ganze Tab-Höhe dunkel sind
     const colFull = [];
-    for (let x = 0; x < W; x++){ let c = 0; for (let y = top; y <= bot; y++) c += mask[y * W + x]; if (c >= (bot - top + 1) * 0.95) colFull.push(x); }
-    const barRuns = groupRuns(colFull, Math.max(8, step * 0.5));
-    const bars = barRuns.map(r => ({x:(r[0] + r[r.length - 1]) / 2, x0:r[0], x1:r[r.length - 1]}));
+    for (let x = 0; x < W; x++){ let c = 0; for (let y = top; y <= bot; y++) c += gray[y * W + x] < LINIE ? 1 : 0; if (c >= (bot - top + 1) * 0.95) colFull.push(x); }
+    const bars = groupRuns(colFull, Math.max(8, step * 0.5)).map(r => ({x:(r[0] + r[r.length - 1]) / 2, x0:r[0], x1:r[r.length - 1]}));
     const isBar = x => bars.some(b => x >= b.x0 - 1 && x <= b.x1 + 1);
+    // Taktraster: Felder zwischen Taktstrichen (Systemanfang/-ende ohne Strich: Linienende)
+    const edges = bars.map(b => b.x);
+    if (!edges.length || edges[0] - lx0 > step * 3) edges.unshift(lx0);
+    if (lx1 - edges[edges.length - 1] > step * 3) edges.push(lx1);
+    const slots = [];
+    for (let k = 1; k < edges.length; k++) if (edges[k] - edges[k - 1] > step * 2) slots.push([edges[k - 1], edges[k]]);
     // Ziffernspalten: dunkle Pixel im Tab-Band ohne Linienzeilen
     const yA = Math.max(0, Math.round(top - step * 0.5)), yB = Math.min(H - 1, Math.round(bot + step * 0.5));
     const skip = new Uint8Array(H); for (const l of six) for (let y = l.y0 - 1; y <= l.y1 + 1; y++) if (y >= 0 && y < H) skip[y] = 1;
     const xs = [], mass = new Float64Array(W);
     for (let x = 0; x < W; x++){
       if (isBar(x)) continue;
-      let c = 0; for (let y = yA; y <= yB; y++) if (!skip[y]) c += mask[y * W + x];
+      let c = 0; for (let y = yA; y <= yB; y++) if (!skip[y]) c += dark(y * W + x);
       if (c > 0){ xs.push(x); mass[x] = c; }
     }
     const minW = Math.max(2, step * 0.15);
-    let runs = groupRuns(xs, Math.max(3, step * 0.3)).filter(r => r[r.length - 1] - r[0] + 1 >= minW)
+    const runs = groupRuns(xs, Math.max(3, step * 0.3)).filter(r => r[r.length - 1] - r[0] + 1 >= minW)
       .map(r => ({x:(r[0] + r[r.length - 1]) / 2, m:r.reduce((a, x) => a + mass[x], 0)}));
-    // Bindebögen sind dünn (wenig Masse) → weg; Rutschzeichen „/“ kleben rechts am Akkord → zusammenführen
+    // Bindebögen sind dünn (gemessen ≤ 6 px Masse, dünnste Ziffer „1“ ≥ 17 px bei Linienabstand 18–20) → weg; Rutschzeichen „/“ kleben rechts am Akkord → zusammenführen
     const cols = [];
-    for (const r of runs.filter(r => r.m >= step)){
+    for (const r of runs.filter(r => r.m >= step * 0.5)){
       const last = cols[cols.length - 1];
       if (last && r.x - last.x < step * 1.2){ if (r.m > last.m) Object.assign(last, r); }
       else cols.push({...r});
     }
-    tabs.push({top, bot, step, staffTop, bars, cols:cols.map(c => c.x)});
+    tabs.push({top, bot, step, staffTop, bars, slots, cols:cols.map(c => c.x)});
     i += 6;
   }
   return {W, H, tabs};
@@ -264,35 +276,73 @@ function matchColumns(xs, cols, tol){
   return res;
 }
 
-/** Richtet ein Stück (Koordinaten 0–1000) an der gefundenen Bildstruktur aus. Gibt Zähler zurück. */
-function alignPiece(piece, st, imgIndex){
-  const W = st.W, H = st.H, toPx = v => v / 1000 * W, toN = v => Math.round(v / W * 1000 * 10) / 10;
-  let moved = 0, bars = 0;
+/**
+ * Richtet ein Stück (Koordinaten 0–1000) am Bild aus. sts = findStructure() je Bild.
+ * Stimmt die Zahl der Taktfelder im Bild mit der Zahl der ausgelesenen Takte überein, bestimmt das BILD,
+ * in welchem System und zwischen welchen Taktstrichen jeder Takt steht (Claudes Schätzung nur für die
+ * Reihenfolge). Sonst wird nur auf nahe Taktstriche gerastet und die Abweichung gemeldet.
+ */
+function alignPiece(piece, sts){
+  const slots = [];
+  sts.forEach((st, img) => st && st.tabs.forEach(tab => tab.slots.forEach(sl => slots.push({img, tab, st, sl}))));
+  const result = {bars:0, moved:0, slotsImage:slots.length, slotsRead:piece.bars.length, raster:false};
+  if (!slots.length) return result;
+  const fit = (bar, tab, st, a, b, a0, b0, first) => {
+    const W = st.W, toPx = v => v / 1000 * W, toN = v => Math.round(v / W * 1000 * 10) / 10;
+    const pa0 = toPx(a0), pb0 = toPx(b0);
+    // Erster Takt im System: Feld beginnt vor dem TAB-Schlüssel → Takt erst dahinter beginnen lassen
+    const slotStart = a;
+    if (first) a = slotStart + tab.step * 3;
+    const rescale = x => pb0 > pa0 ? a + (x - pa0) * (b - a) / (pb0 - pa0) : x;
+    bar.x0 = toN(a); bar.x1 = toN(b);
+    // direkt hinter einem Taktstrich steht keine Note, sondern ggf. Taktart/Wiederholungszeichen;
+    // am Systemanfang steht zuerst der TAB-Schlüssel
+    const cols = tab.cols.filter(x => x > slotStart + tab.step * (first ? 2.5 : 1.2) && x < b);
+    const playable = bar.notes.filter(n => !n.rest && n.strings.length);
+    const est = playable.map(n => rescale(toPx(n.x)));
+    let hit;
+    if (cols.length === playable.length) hit = cols.slice();      // gleich viele: der Reihe nach – sicher
+    else {
+      // sonst: beste Verschiebung suchen, dann reihenfolgetreu nach Abstand
+      const tol = tab.step * 1.5; let best = null;
+      const shifts = [0]; for (const e of est) for (const c of cols) if (Math.abs(c - e) < (b - a) * 0.25) shifts.push(c - e);
+      for (const sh of shifts){
+        const h = matchColumns(est.map(e => e + sh), cols, tol);
+        const cost = h.reduce((acc, x, k) => acc + (x == null ? tol * 2 : Math.abs(x - est[k] - sh)), 0);
+        if (!best || cost < best.cost) best = {cost, h};
+      }
+      hit = best.h;
+    }
+    bar.check = {image:cols.length, read:playable.length};
+    hit.forEach((x, k) => { if (x != null){ const n = playable[k]; if (Math.abs(toPx(n.x) - x) > 0.5) result.moved++; n.x = toN(x); n.snapped = true; } });
+    result.bars++;
+  };
+  if (slots.length === piece.bars.length){
+    // Taktraster aus dem Bild: Systeme neu aus den Tab-Systemen
+    const tabList = [];
+    for (const s of slots) if (!tabList.some(t => t.tab === s.tab)) tabList.push(s);
+    piece.systems = tabList.map(({img, tab, st}) => ({img,
+      y0: Math.round((tab.staffTop != null ? tab.staffTop : tab.top - tab.step * 5) / st.H * 1000 * 10) / 10,
+      y1: Math.round(tab.bot / st.H * 1000 * 10) / 10}));
+    piece.bars.forEach((bar, k) => {
+      const {tab, st, sl} = slots[k];
+      bar.sys = tabList.findIndex(t => t.tab === tab);
+      fit(bar, tab, st, sl[0], sl[1], bar.x0, bar.x1, sl === tab.slots[0]);
+    });
+    result.raster = true;
+    return result;
+  }
+  // Rückfall: Systeme über die Höhe, Taktstriche in der Nähe
   for (const bar of piece.bars){
-    const sys = piece.systems[bar.sys]; if (!sys || sys.img !== imgIndex) continue;
-    const ySys0 = sys.y0 / 1000 * H, ySys1 = sys.y1 / 1000 * H;
-    // Tab, dessen Mitte im System liegt (sonst das nächste)
+    const sys = piece.systems[bar.sys], st = sys && sts[sys.img]; if (!st) continue;
+    const H = st.H, W = st.W, ySys0 = sys.y0 / 1000 * H, ySys1 = sys.y1 / 1000 * H;
     let tab = null, bestD = Infinity;
     for (const t of st.tabs){ const c = (t.top + t.bot) / 2; const d = c < ySys0 ? ySys0 - c : c > ySys1 ? c - ySys1 : 0; if (d < bestD){ bestD = d; tab = t; } }
     if (!tab || bestD > (ySys1 - ySys0 + tab.step * 6)) continue;
-    sys.y1 = Math.round(tab.bot / H * 1000 * 10) / 10;
-    if (tab.staffTop != null) sys.y0 = Math.round(tab.staffTop / H * 1000 * 10) / 10;
-    const tolBar = W * 0.04;
-    const snapBar = v => { let b = null, d = tolBar; for (const x of tab.bars){ const e = Math.abs(x - v); if (e < d){ d = e; b = x; } } return b; };
-    const a0 = toPx(bar.x0), b0 = toPx(bar.x1);
-    const bx0 = snapBar(a0), bx1 = snapBar(b0);
-    if (bx0 != null) bar.x0 = toN(bx0);
-    if (bx1 != null) bar.x1 = toN(bx1);
-    const a = toPx(bar.x0), b = toPx(bar.x1);
-    // geschätzte x erst mit dem Takt mitverschieben/-strecken, dann auf Spalten setzen
-    const rescale = x => b0 > a0 ? a + (x - a0) * (b - a) / (b0 - a0) : x;
-    const cols = tab.cols.filter(x => x > a && x < b);
-    const playable = bar.notes.map((n, k) => ({n, k})).filter(o => !o.n.rest && o.n.strings.length);
-    const hit = matchColumns(playable.map(o => rescale(toPx(o.n.x))), cols, Math.max(tab.step * 3, (b - a) * 0.2));
-    hit.forEach((x, k) => { if (x != null){ const note = playable[k].n; if (Math.abs(toPx(note.x) - x) > 0.5) moved++; note.x = toN(x); note.snapped = true; } });
-    bars++;
+    const snap = v => { let r = v, dd = W * 0.04; for (const x of tab.bars.map(b => b.x)){ const e = Math.abs(x - v); if (e < dd){ dd = e; r = x; } } return r; };
+    fit(bar, tab, st, snap(bar.x0 / 1000 * W), snap(bar.x1 / 1000 * W), bar.x0, bar.x1);
   }
-  return {bars, moved};
+  return result;
 }
 /* LOGIK-ENDE */
 
@@ -356,6 +406,8 @@ function render(){
     const li = document.createElement('li'); li.className = a.ok ? 'ok' : 'bad';
     li.textContent = `Takt ${bar.n} · ${bar.time[0]}/${bar.time[1]} · ${a.msg}`;
     const unsure = bar.notes.map((n, i) => n.unsure ? `Note ${i + 1}: ${n.unsure}` : '').filter(Boolean);
+    if (bar.check && bar.check.image !== bar.check.read)
+      unsure.unshift(`im Bild ${bar.check.image} Anschläge, ausgelesen ${bar.check.read}`);
     if (unsure.length){ const s = document.createElement('small'); s.textContent = 'unsicher – ' + unsure.join(' · '); li.append(s); }
     list.append(li);
 
@@ -386,9 +438,11 @@ function render(){
     pg.svg.append(g);
   }
   const bad = p.bars.filter(b => !analyzeBar(b, cm).ok).length;
-  const al = state.align ? ` · am Bild ausgerichtet: ${state.align.bars} Takte, ${state.align.moved} Positionen korrigiert` : '';
+  const A = state.align;
+  const al = !A ? '' : A.raster ? ` · Taktraster aus dem Bild, ${A.moved} Positionen korrigiert`
+    : ` · ACHTUNG: im Bild ${A.slotsImage} Takte, ausgelesen ${A.slotsRead} – Zuordnung unsicher`;
   status(`${p.title ? p.title + ' · ' : ''}${p.bars.length} Takte${al} · ` +
-    (bad ? `${bad} Takt(e) gehen nicht auf – bitte dort genau hinsehen.` : 'alle Takte gehen auf.'), bad > 0);
+    (bad ? `${bad} Takt(e) gehen nicht auf – bitte dort genau hinsehen.` : 'alle Takte gehen auf.'), bad > 0 || (A && !A.raster));
 }
 
 /* ============================================================
@@ -406,7 +460,7 @@ function addImage(blob){
   });
 }
 
-/** Bild → Dunkel-Maske (bei sehr großen Bildern verkleinert) → Struktur. */
+/** Bild → Helligkeitswerte (bei sehr großen Bildern verkleinert) → Struktur. */
 function imageStructure(im){
   if (im.structure) return im.structure;
   const sc = Math.min(1, 2400 / Math.max(im.w, im.h));
@@ -414,21 +468,20 @@ function imageStructure(im){
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const cx = cv.getContext('2d', {willReadFrequently:true});
   cx.fillStyle = '#fff'; cx.fillRect(0, 0, W, H); cx.drawImage(im.el, 0, 0, W, H);
-  const px = cx.getImageData(0, 0, W, H).data, mask = new Uint8Array(W * H);
-  for (let k = 0; k < W * H; k++) mask[k] = (px[4 * k] * 0.3 + px[4 * k + 1] * 0.59 + px[4 * k + 2] * 0.11) < 140 ? 1 : 0;
-  return (im.structure = findStructure(mask, W, H));
+  const px = cx.getImageData(0, 0, W, H).data, gray = new Uint8Array(W * H);
+  for (let k = 0; k < W * H; k++) gray[k] = px[4 * k] * 0.3 + px[4 * k + 1] * 0.59 + px[4 * k + 2] * 0.11;
+  return (im.structure = findStructure(gray, W, H));
 }
 
 function loadPiece(raw){
+  state.raw = raw; $('b-copy').disabled = false;
   state.piece = normalizePiece(raw);
   $('s-count').value = state.piece.countMode;
   state.align = null;
-  state.images.forEach((im, idx) => {
-    try {
-      const st = imageStructure(im);
-      if (st.tabs.length){ const r = alignPiece(state.piece, st, idx); state.align = {tabs:st.tabs.length, ...r}; }
-    } catch (e){ console.warn('Bildanalyse', e); }
-  });
+  try {
+    const sts = state.images.map(im => imageStructure(im));
+    if (sts.some(st => st.tabs.length)) state.align = alignPiece(state.piece, sts);
+  } catch (e){ console.warn('Bildanalyse', e); }
   render();
 }
 
@@ -443,6 +496,10 @@ document.addEventListener('paste', e => {
   if (item) addImage(item.getAsFile()).catch(err => status(err.message, true));
 });
 $('s-count').onchange = () => { if (state.piece) state.piece.countMode = $('s-count').value; render(); };
+$('b-copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(JSON.stringify(state.raw, null, 1)); status('Auslesung kopiert (Rohfassung von Claude) – in eine .json-Datei einfügen oder im Chat weitergeben.'); }
+  catch { status('Kopieren nicht erlaubt.', true); }
+};
 $('b-prompt').onclick = async () => {
   try { await navigator.clipboard.writeText(AUSLESE_PROMPT); status('Prompt kopiert – im Chat zusammen mit dem Screenshot an Claude schicken, Antwort als .json speichern und hier laden.'); }
   catch { status('Kopieren nicht erlaubt – Prompt steht in docs/rhythmus.md.', true); }

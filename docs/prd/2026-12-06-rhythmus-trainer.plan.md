@@ -69,6 +69,7 @@
 | K5 | 5 |
 
 ## Änderungen
+- 2026-12-06 v1.14: Rückmeldung Alex (6 Marken in Takt 5). Taktraster und Systemzuordnung kommen jetzt aus dem Bild; Hinweis bei ungleicher Anschlagszahl (Teil von #18). Vor Veröffentlichung Prüfung an allen 9 Takten mit 30 verfälschten Auslesungen.
 - 2026-12-06 v1.13: #19/#20 vorgezogen, weil die Marken im Artefakt sichtbar versetzt lagen (Rückmeldung Alex). Ausrichtung an den Spalten statt nur Prüfung; #18 (Abgleich + Markierung) bleibt offen.
 - 2026-12-06 Phase 1: Ganztaktpausen verteilen die Schläge gleichmäßig (sonst drängen sie sich um die mittig stehende Pause). Prototyp der Bildanalyse (Phase 2) findet Taktstriche und Ziffernspalten im Beispielblatt; Bindebögen/Rutschzeichen erzeugen Zusatzspalten → in #20 zusammenführen.
 - 2026-12-06: Erkennung als zentraler Teil bestätigt (Alex). Auslesung im Artefakt (#17) von Phase 5 in Phase 1; neue Phase 2 „Erkennung absichern“ (Bildabgleich, #18); Korrigieren/Wiedergabe/Lehrmodus rücken je eine Phase nach.

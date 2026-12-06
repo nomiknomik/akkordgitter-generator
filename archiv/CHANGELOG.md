@@ -1,5 +1,24 @@
 # Changelog
 
+## v1.14 — 2026-12-06
+- **Rhythmus-Trainer: Taktraster aus dem Bild.** Alex sah in Takt 5 sechs Marken statt
+  vier: ein zweiter, notengleicher Takt (vermutlich Takt 9 aus dem dritten System) wurde auf
+  die Taktstriche von Takt 5 gerastet. Ursachen: (1) das dritte Tab-System wurde nicht
+  erkannt – kantengeglättete Linien liegen auf zwei halbdunklen Pixelzeilen; Linien werden
+  jetzt mit eigener, hellerer Schwelle gesucht. (2) Die Zuordnung Takt → System kam aus
+  Claudes Schätzung. Jetzt bestimmt das Bild das Raster (Felder zwischen Taktstrichen, System
+  für System); stimmt die Feldzahl mit der Taktzahl überein, wird der Reihe nach zugeordnet,
+  sonst Warnung „im Bild n Takte, ausgelesen m“.
+- Anschläge: gleich viele Ziffernspalten wie ausgelesene Anschläge → Zuordnung der Reihe nach;
+  sonst Suche nach der besten Verschiebung + DP. TAB-Schlüssel am Systemanfang und Zeichen
+  direkt hinter Taktstrichen werden ignoriert, Bindebögen über eine Massenschwelle (gemessen:
+  Bogen ≤ 6 px, dünnste Ziffer „1“ ≥ 17 px). Je Takt Hinweis, wenn Bild und Auslesung
+  verschieden viele Anschläge haben (#18, Teil).
+- Knopf **Auslesung kopieren** (Rohfassung von Claude als JSON, z. B. zum Weitergeben).
+- Prüfung vor Veröffentlichung: Beispielblatt mit allen 9 Takten, 30 verfälschte Auslesungen
+  (±60 px Rauschen, Versatz, falsches System, keine Systeme) → 30/30 exakt. Übungsblatt um ein
+  zweites System mit notengleichen Takten erweitert (Regressionstest für diesen Fehler).
+
 ## v1.13 — 2026-12-06
 - **Rhythmus-Trainer: Marken am Bild ausgerichtet** (Phase 2 vorgezogen, #19/#20). Alex
   meldete nach dem ersten Auslesen im Artefakt versetzte Schlagmarken (Claudes geschätzte

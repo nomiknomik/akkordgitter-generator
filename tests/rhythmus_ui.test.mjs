@@ -22,8 +22,8 @@ await pg.waitForSelector('circle.beat');
 
 // K2/K4: Marken je Takt = Zähler der Taktart, Art der Schläge
 const beats = await pg.$$eval('g[data-bar]', gs => gs.map(g => [...g.querySelectorAll('circle.beat')].map(c => c.dataset.kind[0]).join('')));
-assert.deepEqual(beats, ['aaaa', 'agaa', 'aaa', 'aaaagg']);
-assert.equal(await pg.$$eval('#bars li.ok', l => l.length), 4);
+assert.deepEqual(beats, ['aaaa', 'agaa', 'aaa', 'aaaagg', 'aaaa', 'agaa']);
+assert.equal(await pg.$$eval('#bars li.ok', l => l.length), 6);
 if (shot) await pg.screenshot({path:shot, fullPage:true});
 
 // 6/8 gruppiert → 2 Marken
@@ -44,12 +44,22 @@ assert.match(await pg.textContent('#status'), /1 Takt\(e\) gehen nicht auf/);
 const soll = JSON.parse(readFileSync(path.join(root, 'stuecke/uebung-1.json'), 'utf8'));
 const schief = JSON.parse(JSON.stringify(soll));
 schief.bars.forEach((b, i) => { b.x0 += 8; b.x1 -= 6; b.notes.forEach((n, k) => { n.x += (k % 2 ? 14 : -11) + i; }); });
+// der Fehler aus Alex' Rückmeldung: Takt 5 (notengleich mit Takt 1) dem falschen System zugeordnet
+schief.bars[4].sys = 0; schief.systems[1].y0 -= 40;
 const tmp2 = path.join(path.dirname(tmp), 'schief.json'); writeFileSync(tmp2, JSON.stringify(schief));
 await pg.setInputFiles('#f-json', tmp2);
 const ist = await pg.evaluate(() => state.piece.bars.map(b => b.notes.map(n => n.x)));
+assert.deepEqual(await pg.evaluate(() => state.piece.bars.map(b => b.sys)), [0, 0, 0, 0, 1, 1]);
+assert.deepEqual(await pg.$$eval('g[data-bar]', gs => gs.map(g => g.querySelectorAll('circle.beat').length)), [4, 4, 3, 6, 4, 4]);
 const maxAbw = Math.max(...ist.flatMap((b, i) => b.map((x, k) => Math.abs(x - soll.bars[i].notes[k].x))));
 assert.ok(maxAbw <= 3, 'max. Abweichung nach Ausrichtung ' + maxAbw);
-assert.match(await pg.textContent('#status'), /am Bild ausgerichtet: 4 Takte/);
+assert.match(await pg.textContent('#status'), /Taktraster aus dem Bild/);
+
+// Fehlt in der Auslesung ein Takt → Warnung statt stiller Fehlzuordnung
+const kurz = JSON.parse(JSON.stringify(soll)); kurz.bars.pop();
+const tmp3 = path.join(path.dirname(tmp), 'kurz.json'); writeFileSync(tmp3, JSON.stringify(kurz));
+await pg.setInputFiles('#f-json', tmp3);
+assert.match(await pg.textContent('#status'), /im Bild 6 Takte, ausgelesen 5/);
 
 // Ohne claude.ai: Auslese-Knopf verborgen
 assert.equal(await pg.$eval('#b-read', b => b.hidden), true);

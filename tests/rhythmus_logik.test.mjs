@@ -60,6 +60,6 @@ ok('Taktart wird an Folgetakte vererbt', () => {
 });
 ok('Übungsstück stuecke/uebung-1.json geht in allen Takten auf', () => {
   const p = L.normalizePiece(JSON.parse(readFileSync(new URL('../stuecke/uebung-1.json', import.meta.url), 'utf8')));
-  assert.deepEqual(p.bars.map(b => L.analyzeBar(b, 'einzeln').ok), [true, true, true, true]);
+  assert.deepEqual(p.bars.map(b => L.analyzeBar(b, 'einzeln').ok), [true, true, true, true, true, true]);
 });
 console.log(`${n} Prüfungen grün`);

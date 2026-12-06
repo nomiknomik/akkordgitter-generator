@@ -55,8 +55,12 @@ python3 tools/rhythmus_testblatt.py    # erzeugt stuecke/uebung-1.svg/.json neu
 
 ## Grenzen (Phase 1)
 - Ein Bild pro Stück; mehrere Screenshots folgen in Phase 3.
-- Die x-Positionen aus der Auslesung sind nur Schätzungen. Die App sucht deshalb selbst Taktstriche und
-  Tab-Ziffernspalten im Bild und setzt jede Marke auf ihre Spalte (`findStructure`, `alignPiece`; Statuszeile
-  „am Bild ausgerichtet“). Funktioniert bei sauberen Screenshots aus Notensatzprogrammen; bei Fotos oder
-  schiefen Scans bleiben die Schätzungen stehen. Der Abgleich der Anschlagszahl je Takt (#18) fehlt noch.
+- Claudes Positionsangaben sind nur Schätzungen. Die App bestimmt das **Taktraster aus dem Bild**: Tab-Systeme,
+  Taktstriche, Ziffernspalten (`findStructure`). Stimmt die Zahl der Taktfelder mit der Zahl der ausgelesenen
+  Takte überein, ordnet sie der Reihe nach zu – System und Taktstriche kommen dann aus dem Bild, nicht aus der
+  Schätzung (`alignPiece`). Sonst erscheint „im Bild n Takte, ausgelesen m“. Funktioniert bei sauberen Screenshots
+  aus Notensatzprogrammen; bei Fotos oder schiefen Scans bleiben die Schätzungen stehen.
+- Je Takt Hinweis, wenn Bild und Auslesung verschieden viele Anschläge haben. Was Claude als Notenwert liest,
+  kann die App nur über die Taktsumme prüfen.
+- **Auslesung kopieren** gibt Claudes Rohfassung als JSON aus – zum Speichern oder zur Fehlersuche.
 - Claude bekommt das Bild auf ca. 1,2 Megapixel verkleinert; sehr dichte Seiten besser zeilenweise ausschneiden.
