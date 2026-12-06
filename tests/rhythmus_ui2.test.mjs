@@ -152,6 +152,51 @@ await ok('R5 Takt 3 neu auslesen: nur Ausschnitt geht raus, nur Takt 3 ändert s
   await pg.close();
 });
 
+// ---------- Phase 5: Handy ----------
+await ok('R6 Handy 390 × 844: Zoom 50–300 %, Marken bleiben auf den Noten, Lehrfeld unten einblendbar', async () => {
+  const pg = await seite({width:390, height:844});
+  // Lage einer Schlagmarke relativ zum Bild, vor und nach dem Zoom
+  const rel = () => pg.evaluate(() => {
+    const img = document.querySelector('.page img').getBoundingClientRect(), c = document.querySelector('g[data-bar="2"] circle.beat').getBoundingClientRect();
+    return {x:(c.x + c.width / 2 - img.x) / img.width, y:(c.y + c.height / 2 - img.y) / img.height, w:img.width};
+  });
+  const r1 = await rel();
+  await pg.click('#z-in'); await pg.click('#z-in');
+  assert.equal(await pg.textContent('#z-val'), '156 %');
+  const r2 = await rel();
+  assert.ok(Math.abs(r2.w / r1.w - 1.5625) < 0.02, 'Bildbreite ×1,56');
+  assert.ok(Math.abs(r2.x - r1.x) < 0.002 && Math.abs(r2.y - r1.y) < 0.002, 'Marke bleibt auf der Note');
+  assert.ok(await pg.$eval('#sheet', s => s.scrollWidth > s.clientWidth), 'Blatt lässt sich seitlich schieben');
+  for (let k = 0; k < 8; k++) await pg.click('#z-in');
+  assert.equal(await pg.textContent('#z-val'), '300 %');
+  for (let k = 0; k < 12; k++) await pg.click('#z-out');
+  assert.equal(await pg.textContent('#z-val'), '50 %');
+  await pg.click('#z-fit'); assert.equal(await pg.textContent('#z-val'), '100 %');
+  // zwei Finger auseinander → größer
+  await pg.evaluate(() => {
+    const sh = $('sheet'), r = sh.getBoundingClientRect(), y = r.y + 60;
+    const ev = (type, id, x) => sh.dispatchEvent(new PointerEvent(type, {pointerId:id, pointerType:'touch', clientX:x, clientY:y, bubbles:true, cancelable:true}));
+    ev('pointerdown', 1, r.x + 150); ev('pointerdown', 2, r.x + 200);
+    ev('pointermove', 2, r.x + 250);                                       // Abstand 50 → 100
+    ev('pointerup', 1, r.x + 150); ev('pointerup', 2, r.x + 250);
+  });
+  assert.equal(await pg.textContent('#z-val'), '200 %');
+  await pg.click('#z-fit');
+  // Lehrfeld als Feld am unteren Rand, einklappen und schließen
+  await pg.evaluate(() => document.querySelector('rect.hit').dispatchEvent(new MouseEvent('click', {bubbles:true})));
+  const box = await pg.$eval('#lehre', e => { const r = e.getBoundingClientRect(); return {pos:getComputedStyle(e).position, unten:innerHeight - r.bottom, h:r.height}; });
+  assert.equal(box.pos, 'fixed'); assert.ok(box.unten >= 0 && box.unten < 20, 'unten angedockt'); assert.ok(box.h <= 844 * 0.56);
+  await pg.click('#le-fold');
+  assert.equal(await pg.isVisible('#le-text'), false);
+  assert.ok(await pg.$eval('#lehre', e => e.getBoundingClientRect().height) < box.h);
+  await pg.click('#le-close');
+  assert.equal(await pg.isHidden('#lehre'), true);
+  // kompakte Abspielleiste
+  assert.equal(await pg.isVisible('#n-bpm'), false);
+  await pg.click('#pl-toggle'); assert.equal(await pg.isVisible('#n-bpm'), true);
+  await pg.close();
+});
+
 assert.deepEqual(errors, []);
 await browser.close();
 console.log(`${n} Prüfungen grün (UI 2)`);

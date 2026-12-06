@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.23 — 2026-12-06
+- **Rhythmus-Trainer 2, Phase 5: Handy** (R6). **Zoom** 50–300 % über Knöpfe über dem Blatt, Strg+Mausrad und
+  zwei Finger; der Punkt unter den Fingern bleibt stehen, Marken bleiben auf den Noten (SVG skaliert mit dem Bild).
+  **Lehrfeld** auf schmalen Bildschirmen als Feld am unteren Rand, ein-/ausklappbar und schließbar (überall).
+  **Abspielleiste** auf dem Handy kompakt: ▶ und „⚙ mehr“; Kopfleiste seitlich wischbar statt fünf Zeilen hoch.
+
 ## v1.22 — 2026-12-06
 - **Rhythmus-Trainer 2, Phase 3: Takt neu auslesen** (R5). Bei roten/orangen Takten „↻ neu auslesen“ in der
   Taktliste (und im Bearbeiten-Feld): nur der Bildausschnitt des Takts (Taktstriche + Rand, kleine Ausschnitte
