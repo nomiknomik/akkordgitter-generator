@@ -1,23 +1,34 @@
 # Plan: Rhythmus-Trainer
-**PRD:** `docs/prd/2026-12-06-rhythmus-trainer.md` · **Datum:** 2026-12-06 · **Status:** Abgestimmt
+**PRD:** `docs/prd/2026-12-06-rhythmus-trainer.md` · **Recherche:** `docs/prd/2026-12-06-rhythmus-trainer.recherche.md` · **Datum:** 2026-12-06 · **Status:** Abgestimmt
 
 ## Phase 1: Schläge aufs Bild (minimaler Durchstich) · Meilenstein 1
-**Ziel:** ein Screenshot + ausgelesene Daten → Zählzeiten 1-2-3-4 stehen über den richtigen Noten.
-**Betrifft:** neue Seite `rhythmus.html` · Datenformat `stuecke/*.json` · Doku `docs/rhythmus.md`
+**Ziel:** Screenshot in die App → Claude liest aus → Zählzeiten 1-2-3-4 stehen über den richtigen Noten, falsche Takte rot.
+**Betrifft:** neue Seite `rhythmus.html` (als claude.ai-Artefakt mit Fähigkeit `sample`) · Datenformat `stuecke/*.json` · Doku `docs/rhythmus.md` · Recherche §1, §3, §5
 **Tests (zuerst rot):**
-- Playwright: Beispielstück (eigener Ausschnitt) laden → Marken je Takt = Zähler der Taktart, Position über Note mit Startzeit = Schlag – PRD K2, K4
+- Playwright: gespeichertes Beispielstück laden → Marken je Takt = Zähler der Taktart, Position über Note mit Startzeit = Schlag – PRD K2, K4
 - Node: Taktsummen-Rechnung mit Zahlenbeispiel aus dem PRD (4 → gültig, 3,75 → ungültig, Triole = 1) – PRD K3
 **Aufgaben:**
 - [ ] 1. Datenformat festlegen und in `docs/rhythmus.md` beschreiben (Takte, Taktart, Tempo, Capo, Noten mit Wert/Saite/Bund/x-Position, Triolen) (#1)
-- [ ] 2. Auslese-Anleitung für Claude im Chat (Prompt-Vorlage) in `docs/rhythmus.md`, Beispiel „Just the two of us“ Takt 2 gegenprüfen (#2)
+- [ ] 2. Auslese-Anleitung für Claude (Prompt-Vorlage für App und Chat) in `docs/rhythmus.md`, Beispiel „Just the two of us“ Takt 2 gegenprüfen (#2)
 - [ ] 3. `rhythmus.html`: Bild + JSON laden, Zählzeiten über die Noten zeichnen, Zählweise 6/8 umschaltbar (#3)
 - [ ] 4. Taktprüfung: ungültige Takte rot mit „x von y Schlägen“ (#4)
+- [ ] 5. Auslesung per Claude im Artefakt, gleiche Prompt-Vorlage wie im Chat (#17)
 **Fertig, wenn:**
-- [ ] K2, K3, K4 an Beispielstück erfüllt; Tests grün; Version in `archiv/CHANGELOG.md`
+- [ ] K2, K3, K4, K9 am Beispielstück erfüllt; Tests grün; Version in `archiv/CHANGELOG.md`
 
-## Phase 2: Mehrere Screenshots + Korrigieren · Meilenstein 2
-**Ziel:** ganzes Stück aus mehreren Bildern, Fehler der Auslesung selbst beheben.
-**Betrifft:** `rhythmus.html`
+## Phase 2: Erkennung absichern · Meilenstein 2
+**Ziel:** die App prüft die Auslesung unabhängig am Bild, sodass Alex nur rote Stellen ansehen muss.
+**Betrifft:** `rhythmus.html` (Bildanalyse im Canvas) · Recherche §2
+**Tests (zuerst rot):** Playwright mit eigenem Test-Screenshot: Taktstriche und Anschlagspalten je Takt = Sollwerte; ausgelassener Anschlag → Meldung (K11)
+**Aufgaben:**
+- [ ] 1. Tab-Liniensystem und Taktstriche im Bild finden (#19)
+- [ ] 2. Spalten der Tab-Ziffern (Anschläge) je Takt finden (#20)
+- [ ] 3. Ergebnis durch Taktprüfung und Bildabgleich, Unsicheres markieren (#18)
+**Fertig, wenn:** K11 erfüllt; Tests grün
+
+## Phase 3: Mehrere Screenshots + Korrigieren · Meilenstein 3
+**Ziel:** ganzes Stück aus mehreren Bildern, verbleibende Fehler selbst beheben.
+**Betrifft:** `rhythmus.html` · Recherche §5
 **Tests (zuerst rot):** Playwright: 3 Bilder laden, Reihenfolge tauschen → Taktnummern fortlaufend (K1); Notenwert ändern → Takt grün (K3); Speichern/Laden identisch (K8)
 **Aufgaben:**
 - [ ] 1. Layout-Vorschlag (PC + Handy) vorlegen (#5)
@@ -26,9 +37,9 @@
 - [ ] 4. Stück als Datei speichern/laden (#8)
 **Fertig, wenn:** K1, K8 erfüllt; Tests grün
 
-## Phase 3: Wiedergabe · Meilenstein 3
+## Phase 4: Wiedergabe · Meilenstein 4
 **Ziel:** hören, wie der Rhythmus klingt, und mitlesen.
-**Betrifft:** `rhythmus.html` (Web Audio, Muster aus `index.html` Abschnitt 8)
+**Betrifft:** `rhythmus.html` (Web Audio, Muster aus `index.html` Abschnitt 8) · Recherche §4
 **Tests (zuerst rot):** Playwright: Zeitplan der Töne = Notenwerte × Tempo; Tonhöhe aus Saite/Bund + Capo; Schleife springt zurück; Triole/Swing-Zeitpunkte (K6, K7, K10)
 **Aufgaben:**
 - [ ] 1. Gezupfter Gitarrenklang, Tonhöhe aus Saite/Bund/Capo, „X“ als Klick (#9)
@@ -38,7 +49,7 @@
 - [ ] 5. Triolen gleichmäßig abspielen, Swing-Achtel umschaltbar (#13)
 **Fertig, wenn:** K6, K7, K10 erfüllt (Klang selbst nur am echten Gerät prüfbar); Tests grün
 
-## Phase 4: Lehrmodus · Meilenstein 4
+## Phase 5: Lehrmodus · Meilenstein 5
 **Ziel:** Notenwerte verstehen lernen.
 **Betrifft:** `rhythmus.html`
 **Tests (zuerst rot):** Playwright: Tipp auf punktierte Achtel → „¾ Schlag“, Zählsilben „1 e +“ (K5)
@@ -48,23 +59,14 @@
 - [ ] 3. Note antippen → Erklärung und Einzelton/Rhythmus des Takts anspielen (#16)
 **Fertig, wenn:** K5 erfüllt; Tests grün
 
-## Phase 5: Auslesen in der App (Artefakt) · Meilenstein 5
-**Ziel:** Screenshot ohne Umweg über den Chat auslesen.
-**Betrifft:** `rhythmus.html` (nur aktiv in claude.ai), Recherche zur Artefakt-KI-Schnittstelle
-**Tests (zuerst rot):** Ergebnis der App-Auslesung besteht dieselbe Formatprüfung wie Weg Chat (K9)
-**Aufgaben:**
-- [ ] 1. Auslesung per Claude im Artefakt, gleiche Prompt-Vorlage wie Phase 1 (#17)
-- [ ] 2. Ergebnis durch Taktprüfung, Unsicheres markieren (#18)
-**Fertig, wenn:** K9 erfüllt; ohne claude.ai bleibt die Seite voll nutzbar
-
 ## Abdeckung
 | PRD-Kriterium | Phase |
 |---|---|
-| K1 | 2 |
-| K2, K3, K4 | 1 |
-| K5 | 4 |
-| K6, K7, K10 | 3 |
-| K8 | 2 |
-| K9 | 5 |
+| K2, K3, K4, K9 | 1 |
+| K11 | 2 |
+| K1, K8 | 3 |
+| K6, K7, K10 | 4 |
+| K5 | 5 |
 
 ## Änderungen
+- 2026-12-06: Erkennung als zentraler Teil bestätigt (Alex). Auslesung im Artefakt (#17) von Phase 5 in Phase 1; neue Phase 2 „Erkennung absichern“ (Bildabgleich, #18); Korrigieren/Wiedergabe/Lehrmodus rücken je eine Phase nach.
