@@ -21,8 +21,8 @@
 **Betrifft:** `rhythmus.html` (Bildanalyse im Canvas) · Recherche §2
 **Tests (zuerst rot):** Playwright mit eigenem Test-Screenshot: Taktstriche und Anschlagspalten je Takt = Sollwerte; ausgelassener Anschlag → Meldung (K11)
 **Aufgaben:**
-- [ ] 1. Tab-Liniensystem und Taktstriche im Bild finden (#19)
-- [ ] 2. Spalten der Tab-Ziffern (Anschläge) je Takt finden (#20)
+- [x] 1. Tab-Liniensystem und Taktstriche im Bild finden (#19)
+- [x] 2. Spalten der Tab-Ziffern (Anschläge) je Takt finden (#20)
 - [ ] 3. Ergebnis durch Taktprüfung und Bildabgleich, Unsicheres markieren (#18)
 **Fertig, wenn:** K11 erfüllt; Tests grün
 
@@ -69,5 +69,6 @@
 | K5 | 5 |
 
 ## Änderungen
+- 2026-12-06 v1.13: #19/#20 vorgezogen, weil die Marken im Artefakt sichtbar versetzt lagen (Rückmeldung Alex). Ausrichtung an den Spalten statt nur Prüfung; #18 (Abgleich + Markierung) bleibt offen.
 - 2026-12-06 Phase 1: Ganztaktpausen verteilen die Schläge gleichmäßig (sonst drängen sie sich um die mittig stehende Pause). Prototyp der Bildanalyse (Phase 2) findet Taktstriche und Ziffernspalten im Beispielblatt; Bindebögen/Rutschzeichen erzeugen Zusatzspalten → in #20 zusammenführen.
 - 2026-12-06: Erkennung als zentraler Teil bestätigt (Alex). Auslesung im Artefakt (#17) von Phase 5 in Phase 1; neue Phase 2 „Erkennung absichern“ (Bildabgleich, #18); Korrigieren/Wiedergabe/Lehrmodus rücken je eine Phase nach.

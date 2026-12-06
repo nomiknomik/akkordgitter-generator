@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const src = readFileSync(new URL('../rhythmus.html', import.meta.url), 'utf8');
 const code = src.slice(src.indexOf('/* LOGIK-ANFANG */'), src.indexOf('/* LOGIK-ENDE */'));
-const L = new Function(code + 'return {ticksOf, barTicks, beatTicks, analyzeBar, normalizePiece, fmt};')();
+const L = new Function(code + 'return {ticksOf, barTicks, beatTicks, analyzeBar, normalizePiece, fmt, matchColumns};')();
 let n = 0; const ok = (name, fn) => { fn(); n++; console.log('✓', name); };
 
 ok('Notenwerte in Ticks', () => {
@@ -46,6 +46,12 @@ ok('Ganztaktpause: Schläge gleichmäßig über den Takt', () => {
   const a = L.analyzeBar({x0:200, x1:600, time:[4, 4], notes:[{d:'1', rest:true, x:400}]}, 'einzeln');
   assert.deepEqual(a.beats.map(b => b.x), [200, 300, 400, 500]);
   assert.deepEqual(a.beats.map(b => b.kind), ['pause', 'pause', 'pause', 'pause']);
+});
+ok('Spaltenzuordnung: reihenfolgetreu, Zusatzspalten übersprungen', () => {
+  // Anschläge geschätzt bei 100/210/290, Spalten im Bild 95/150(Bogen)/205/300/320(Strich)
+  assert.deepEqual(L.matchColumns([100, 210, 290], [95, 150, 205, 300, 320], 40), [95, 205, 300]);
+  // zu weit weg → keine Zuordnung
+  assert.deepEqual(L.matchColumns([100, 500], [95], 40), [95, null]);
 });
 ok('Taktart wird an Folgetakte vererbt', () => {
   const p = L.normalizePiece({bars:[{time:[3, 4], notes:[]}, {notes:[]}, {time:[4, 4], notes:[]}]});

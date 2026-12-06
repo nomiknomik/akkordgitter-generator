@@ -55,6 +55,8 @@ python3 tools/rhythmus_testblatt.py    # erzeugt stuecke/uebung-1.svg/.json neu
 
 ## Grenzen (Phase 1)
 - Ein Bild pro Stück; mehrere Screenshots folgen in Phase 3.
-- Die x-Positionen stammen aus der Auslesung und können einige Pixel daneben liegen. Phase 2 gleicht sie mit
-  den im Bild gefundenen Taktstrichen und Tab-Ziffern ab.
+- Die x-Positionen aus der Auslesung sind nur Schätzungen. Die App sucht deshalb selbst Taktstriche und
+  Tab-Ziffernspalten im Bild und setzt jede Marke auf ihre Spalte (`findStructure`, `alignPiece`; Statuszeile
+  „am Bild ausgerichtet“). Funktioniert bei sauberen Screenshots aus Notensatzprogrammen; bei Fotos oder
+  schiefen Scans bleiben die Schätzungen stehen. Der Abgleich der Anschlagszahl je Takt (#18) fehlt noch.
 - Claude bekommt das Bild auf ca. 1,2 Megapixel verkleinert; sehr dichte Seiten besser zeilenweise ausschneiden.

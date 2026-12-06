@@ -3,7 +3,7 @@
 stuecke/uebung-1.svg (Bild) und stuecke/uebung-1.json (Sollwerte, Format rhythmus/1).
 Eigene Noten, kein fremdes Material – darf ins öffentliche Repo."""
 import json, pathlib
-W, H = 1200, 300
+W, H = 1400, 300
 TOP, GAP = 90, 20                      # oberste Tab-Linie, Linienabstand
 TICKS = {'2': 96, '4': 48, '4.': 72, '8': 24, '8.': 36, '16': 12, '8t': 16}
 # (Taktart, [(Wert, [(Saite, Bund, Art)])])  Saite 1 = hohe e
@@ -17,12 +17,12 @@ BARS = [
 ]
 svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
        f'<rect width="{W}" height="{H}" fill="#fff"/>',
-       '<text x="600" y="36" font-family="Georgia" font-size="26" text-anchor="middle">Übung 1 – Rhythmus-Trainer</text>',
-       '<text x="1100" y="62" font-family="Georgia" font-size="15">♩ = 80</text>']
-x0s = [60, 380, 700, 930]; x1s = [380, 700, 930, 1160]
+       '<text x="700" y="36" font-family="Georgia" font-size="26" text-anchor="middle">Übung 1 – Rhythmus-Trainer</text>',
+       '<text x="1300" y="62" font-family="Georgia" font-size="15">♩ = 80</text>']
+x0s = [60, 440, 820, 1080]; x1s = [440, 820, 1080, 1360]
 for i in range(6):
     y = TOP + i * GAP
-    svg.append(f'<line x1="40" y1="{y}" x2="1160" y2="{y}" stroke="#000" stroke-width="1.2"/>')
+    svg.append(f'<line x1="40" y1="{y}" x2="1360" y2="{y}" stroke="#000" stroke-width="1.2"/>')
 for t, ch in zip([TOP + 18, TOP + 50, TOP + 82], 'TAB'):
     svg.append(f'<text x="44" y="{t}" font-family="Georgia" font-size="22" font-weight="bold">{ch}</text>')
 bars_json = []
@@ -34,9 +34,10 @@ for bi, ((num, den), notes) in enumerate(BARS):
     tx = x0 + 42
     svg.append(f'<text x="{x0 + 10}" y="{TOP + 46}" font-family="Georgia" font-size="22" font-weight="bold" text-anchor="middle">{num}</text>'
                f'<text x="{x0 + 10}" y="{TOP + 70}" font-family="Georgia" font-size="22" font-weight="bold" text-anchor="middle">{den}</text>')
-    t, out = 0, []
+    t, out, xprev = 0, [], -1e9
     for d, strs in notes:
-        x = tx + (x1 - 20 - tx) * t / total
+        x = max(tx + (x1 - 20 - tx) * t / total, xprev + 2.2 * GAP)   # Notensatz: Mindestabstand
+        xprev = x
         for s, f, k in strs:
             y = TOP + (s - 1) * GAP
             lab = 'X' if k == 'x' else (f'<{f}>' if k == 'h' else str(f))

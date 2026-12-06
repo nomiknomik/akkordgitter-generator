@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.13 — 2026-12-06
+- **Rhythmus-Trainer: Marken am Bild ausgerichtet** (Phase 2 vorgezogen, #19/#20). Alex
+  meldete nach dem ersten Auslesen im Artefakt versetzte Schlagmarken (Claudes geschätzte
+  x-Positionen lagen bis ~60 px daneben, v. a. Takt 3). Neu: `findStructure()` sucht im
+  Bild Tab-Systeme (6 gleichmäßige Linien), Notenzeile darüber, Taktstriche und die
+  Spalten der Tab-Ziffern; Bindebögen (wenig Masse) fallen weg, Rutschzeichen „/“ werden
+  dem Akkord links zugeschlagen. `alignPiece()` setzt Taktstriche fest, streckt die
+  Schätzungen mit dem Takt mit und ordnet sie reihenfolgetreu den Spalten zu
+  (`matchColumns()`, DP). Am Beispielblatt: alle Marken auf der Ziffernspalte.
+- Übungsblatt mit Mindestabstand der Spalten wie im echten Notensatz.
+
 ## v1.12 — 2026-12-06
 - **Neu: Rhythmus-Trainer `rhythmus.html`, Phase 1** (PRD/Plan/Recherche in `docs/prd/`,
   Doku `docs/rhythmus.md`). Notenblatt-Screenshot laden, von Claude auslesen lassen (im

@@ -40,6 +40,17 @@ assert.match(await pg.textContent('#bars li.bad'), /Takt 1 · 4\/4 · 3,75 von 4
 assert.equal(await pg.$$eval('g[data-bar="1"] rect', r => r.length), 1);
 assert.match(await pg.textContent('#status'), /1 Takt\(e\) gehen nicht auf/);
 
+// Ausrichtung am Bild: verschobene Schätzwerte landen wieder auf den Tab-Ziffern
+const soll = JSON.parse(readFileSync(path.join(root, 'stuecke/uebung-1.json'), 'utf8'));
+const schief = JSON.parse(JSON.stringify(soll));
+schief.bars.forEach((b, i) => { b.x0 += 8; b.x1 -= 6; b.notes.forEach((n, k) => { n.x += (k % 2 ? 14 : -11) + i; }); });
+const tmp2 = path.join(path.dirname(tmp), 'schief.json'); writeFileSync(tmp2, JSON.stringify(schief));
+await pg.setInputFiles('#f-json', tmp2);
+const ist = await pg.evaluate(() => state.piece.bars.map(b => b.notes.map(n => n.x)));
+const maxAbw = Math.max(...ist.flatMap((b, i) => b.map((x, k) => Math.abs(x - soll.bars[i].notes[k].x))));
+assert.ok(maxAbw <= 3, 'max. Abweichung nach Ausrichtung ' + maxAbw);
+assert.match(await pg.textContent('#status'), /am Bild ausgerichtet: 4 Takte/);
+
 // Ohne claude.ai: Auslese-Knopf verborgen
 assert.equal(await pg.$eval('#b-read', b => b.hidden), true);
 assert.deepEqual(errors, []);
