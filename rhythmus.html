@@ -131,6 +131,11 @@ summary{cursor:pointer;font-weight:600}
 #tap-pad.hit{background:var(--accent-soft)}
 #tap-pad.rec{border-color:var(--danger);color:var(--danger-soft-foreground)}
 #pr-text{font-size:13px;margin:6px 0}
+#pruef h2.sub{font-size:13px;margin:10px 0 4px}
+#pr-chart{display:block;background:var(--surface-secondary);border-radius:8px}
+#pr-list{list-style:none;margin:6px 0 0;padding:0;font-size:12px;color:var(--muted)}
+#pr-list li{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+#pr-list b{color:var(--foreground)}
 #pruef .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
 .kbd{font-size:11px}
 </style>
@@ -139,13 +144,15 @@ summary{cursor:pointer;font-weight:600}
 <header class="app-head">
   <div class="head-row">
     <h1>Rhythmus-<span>Trainer</span></h1>
-    <span class="chip chip--soft chip--accent chip--sm"><span class="chip__label" id="ver">v1.24</span></span>
+    <span class="chip chip--soft chip--accent chip--sm"><span class="chip__label" id="ver">v1.27</span></span>
+    <a id="l-akk" class="button button--ghost button--sm" href="index.html" title="Zum Akkordgitter" style="margin-left:auto;text-decoration:none">← Akkordgitter</a>
   </div>
   <div class="tb" role="toolbar" aria-label="Notenblatt">
     <label class="button button--secondary button--sm">Bilder hinzufügen<input type="file" id="f-img" accept="image/*" multiple></label>
     <button id="b-read" class="button button--primary button--sm" hidden>Mit Claude auslesen</button>
     <button id="b-stop" class="button button--danger-soft button--sm" hidden>Stopp</button>
     <label class="button button--secondary button--sm">Stück laden<input type="file" id="f-json" accept=".json,application/json"></label>
+    <select id="f-stueck" class="input input--secondary" title="Selbst gesetzte Übungen aus dem Repo (Ordner stuecke/)" hidden><option value="">Übung aus dem Repo …</option></select>
     <button id="b-save" class="button button--secondary button--sm" disabled>Stück speichern</button>
     <span class="sep" aria-hidden="true"></span>
     <button id="b-edit" class="button button--secondary button--sm" disabled title="Anschläge antippen und Notenwert/Lage korrigieren">Bearbeiten</button>
@@ -207,11 +214,18 @@ summary{cursor:pointer;font-weight:600}
         <button id="b-tap" class="button button--primary button--sm">🥁 Mitklopfen</button>
         <button id="b-mic" class="button button--secondary button--sm">🎤 Mitspielen</button>
         <label class="fld" title="Verzögerung von Bildschirm/Tastatur/Mikrofon ausgleichen: positiver Wert, wenn alles zu spät erscheint">Ausgleich <input type="number" id="n-lat" class="input input--secondary" value="0" step="5" min="-300" max="300" aria-label="Ausgleich in Millisekunden"> ms</label>
+        <button id="b-calib" class="button button--ghost button--sm" title="12 Klicks mitklopfen – die App misst die Verzögerung deines Geräts">⏱ messen</button>
       </div>
       <div id="pr-result" hidden>
         <div class="row"><span class="chip chip--soft chip--success chip--sm"><span class="chip__label" id="pr-gut"></span></span><span class="chip chip--soft chip--warning chip--sm"><span class="chip__label" id="pr-knapp"></span></span><span class="chip chip--soft chip--danger chip--sm"><span class="chip__label" id="pr-dan"></span></span><span class="chip chip--soft chip--default chip--sm"><span class="chip__label" id="pr-fehlt"></span></span></div>
         <div id="pr-text"></div>
         <div class="row"><button id="pr-clear" class="button button--ghost button--sm">Ergebnis ausblenden</button></div>
+      </div>
+      <div id="pr-verlauf" hidden>
+        <h2 class="sub">Fortschritt</h2>
+        <svg id="pr-chart" width="100%" height="64" role="img" aria-label="Trefferquote der letzten Durchläufe"></svg>
+        <div id="pr-best" class="hint"></div>
+        <ul id="pr-list"></ul>
       </div>
     </section>
     <section id="lehre" class="card card--default" hidden>
@@ -375,7 +389,7 @@ function normalizePiece(raw){
   });
   return {format:'rhythmus/1', title:String(raw.title || ''), tempo:num(raw.tempo, 0), capo:num(raw.capo, 0),
           transpose:Math.max(-12, Math.min(12, Math.round(num(raw.transpose, 0)))),
-          countMode: raw.countMode === 'gruppiert' ? 'gruppiert' : 'einzeln', systems, bars};
+          countMode: raw.countMode === 'gruppiert' ? 'gruppiert' : 'einzeln', systems, bars, verlauf:normalizeVerlauf(raw.verlauf)};
 }
 /* ---------- Bildanalyse (#19/#20): Tab-Systeme, Taktstriche, Ziffernspalten, Taktraster ----------
    gray: Uint8Array W*H mit Helligkeit 0–255. Rein, ohne DOM. */
@@ -780,6 +794,30 @@ function detectOnsets(x, sr, opt = {}){
   }
   return out;
 }
+/**
+ * Ausgleich messen (a): zu jedem Klick der nächste Klopfer innerhalb eines halben Schlags; Median der
+ * Abweichungen in ms (gerundet auf 5). Mindestens 5 Treffer nötig, sonst null.
+ */
+function calibrateOffset(clicks, taps, spb){
+  const d = [];
+  for (const c of clicks){
+    let best = null;
+    for (const t of taps) if (Math.abs(t - c) < spb / 2 && (best == null || Math.abs(t - c) < Math.abs(best - c))) best = t;
+    if (best != null) d.push(best - c);
+  }
+  if (d.length < 5) return null;
+  d.sort((a, b) => a - b);
+  const m = d.length % 2 ? d[(d.length - 1) / 2] : (d[d.length / 2 - 1] + d[d.length / 2]) / 2;
+  return {ms:Math.round(m * 1000 / 5) * 5, n:d.length, streuung:Math.round(d.reduce((a, x) => a + Math.abs(x - m), 0) / d.length * 1000)};
+}
+/** Fortschritt (b): ein Eintrag je Prüfdurchlauf, tolerant eingelesen, höchstens 200 (die neuesten). */
+function normalizeVerlauf(v){
+  if (!Array.isArray(v)) return [];
+  const num = x => Number.isFinite(Number(x)) ? Number(x) : 0;
+  return v.filter(e => e && typeof e === 'object').slice(-200).map(e => ({
+    zeit:String(e.zeit || ''), mode:e.mode === 'mikro' ? 'mikro' : 'taste', von:num(e.von), bis:num(e.bis),
+    bpm:num(e.bpm), treffer:Math.max(0, Math.min(100, num(e.treffer))), mittel:num(e.mittel), streuung:num(e.streuung)}));
+}
 /* LOGIK-ENDE */
 
 /* ============================================================
@@ -1103,6 +1141,33 @@ $('b-save').onclick = async () => {
   } catch (e){ status('Speichern abgelehnt oder nicht möglich' + (e && e.message ? ': ' + e.message : '.'), true); }
 };
 
+/* Übungen aus stuecke/index.json anbieten – nur über http(s) (GitHub Pages), nicht bei file:// und nicht im
+   Artefakt (dort gibt es den Ordner nicht). Eintrag: {datei, titel, bild?}; „bild“ für Stücke ohne eingebettete Bilder. */
+async function stueckAusRepo(e){
+  const raw = await (await fetch('stuecke/' + e.datei)).json();
+  if (e.bild && !(Array.isArray(raw.images) && raw.images.length)){
+    const blob = await (await fetch('stuecke/' + e.bild)).blob();
+    const im = await loadImage(blob, e.bild);
+    state.images.forEach(x => URL.revokeObjectURL(x.url));
+    state.images = [im];
+  }
+  await openFile(raw);
+}
+if (!window.claude && location.protocol.startsWith('http')){
+  fetch('stuecke/index.json').then(r => r.ok ? r.json() : null).then(ix => {
+    if (!ix || !Array.isArray(ix.stuecke) || !ix.stuecke.length) return;
+    const sel = $('f-stueck');
+    ix.stuecke.forEach((e, i) => { const o = document.createElement('option'); o.value = i; o.textContent = e.titel || e.datei; sel.append(o); });
+    sel.hidden = false;
+    sel.onchange = async () => {
+      if (sel.value === '') return;
+      const e = ix.stuecke[+sel.value];
+      try { await stueckAusRepo(e); status('Geladen: ' + (e.titel || e.datei)); }
+      catch (err){ status('Übung nicht ladbar: ' + err.message, true); }
+      sel.value = '';
+    };
+  }).catch(() => {});
+}
 $('f-img').onchange = e => { const fs = [...e.target.files]; e.target.value = ''; addImages(fs).catch(err => status(err.message, true)); };
 $('f-json').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -1293,6 +1358,8 @@ const SAMPLE_FEHLER = {
 };
 function updateReadButton(){ $('b-read').hidden = !(sample && canImages); $('b-read').disabled = !state.images.length || !!ctl; }
 
+// im claude.ai-Artefakt gibt es die Nachbarseite nicht
+if (window.claude) $('l-akk').hidden = true;
 if (window.claude && typeof window.claude.use === 'function'){
   window.claude.use('sample').then(async s => {
     if (!s) return;
@@ -1580,6 +1647,11 @@ $('c-loop').onchange = restartIfPlaying;
 $('c-steigern').onchange = restartIfPlaying;
 $('n-from').onchange = $('n-to').onchange = () => { if ($('c-loop').checked) restartIfPlaying(); };
 document.addEventListener('keydown', e => {
+  if (calib.aktiv){
+    if (e.code === 'Escape'){ e.preventDefault(); endCalib(true); }
+    else if (['Space', 'Enter', 'KeyJ', 'KeyF'].includes(e.code) && !e.repeat){ e.preventDefault(); tap(e); }
+    return;
+  }
   if (player.playing && player.test){
     if (e.code === 'Escape'){ e.preventDefault(); stop(); return; }
     if (player.test.mode === 'taste' && ['Space', 'Enter', 'KeyJ', 'KeyF'].includes(e.code) && !e.repeat){ e.preventDefault(); tap(e); }
@@ -1599,7 +1671,34 @@ function eventAudioTime(ev){
   return now - Math.min(lag, 0.1);
 }
 function latenz(){ return (Number($('n-lat').value) || 0) / 1000; }
+/* Ausgleich messen (a): 12 Klicks bei ♩ = 90 mitklopfen, die ersten 4 zum Einschwingen; Median → Ausgleich */
+const calib = {aktiv:false, clicks:[], taps:[], timer:0};
+const CALIB_BPM = 90, CALIB_N = 12, CALIB_SKIP = 4;
+function startCalib(){
+  if (player.playing) stop();
+  if (calib.aktiv) return endCalib(true);
+  if (!ensureAudio()) return;
+  const spb = 60 / CALIB_BPM, t0 = player.ac.currentTime + 0.3;
+  Object.assign(calib, {aktiv:true, taps:[], clicks:[], spb});
+  for (let k = 0; k < CALIB_N; k++){ const w = t0 + k * spb; click(w, k % 4 === 0); calib.clicks.push(w); }
+  const pad = $('tap-pad'); pad.hidden = false; pad.classList.remove('rec');
+  pad.firstChild.textContent = 'Genau zu jedem Klick tippen (12×) – oder Leertaste · ';
+  pad.focus({preventScroll:true});
+  $('b-calib').textContent = '■ abbrechen';
+  status('Ausgleich messen: zu jedem der 12 Klicks tippen. Die ersten 4 zählen nicht.');
+  calib.timer = setTimeout(() => endCalib(false), ((t0 - player.ac.currentTime) + CALIB_N * spb + 0.4) * 1000);
+}
+function endCalib(abbruch){
+  clearTimeout(calib.timer); calib.aktiv = false;
+  $('tap-pad').hidden = true; $('b-calib').textContent = '⏱ messen';
+  if (abbruch){ status('Messung abgebrochen.'); return; }
+  const r = calibrateOffset(calib.clicks.slice(CALIB_SKIP), calib.taps, calib.spb);
+  if (!r){ status('Zu wenige Tipper erkannt – bitte noch einmal messen und zu jedem Klick tippen.', true); return; }
+  $('n-lat').value = r.ms;
+  status(`Ausgleich gemessen: ${r.ms} ms (${r.n} Tipper, Streuung ±${r.streuung} ms) – übernommen.` + (r.streuung > 40 ? ' Die Tipper streuen stark – ruhig noch einmal messen.' : ''));
+}
 function tap(ev){
+  if (calib.aktiv){ calib.taps.push(eventAudioTime(ev)); const pad = $('tap-pad'); pad.classList.add('hit'); setTimeout(() => pad.classList.remove('hit'), 80); return; }
   if (!player.playing || !player.test) return;
   player.test.taps.push(eventAudioTime(ev) - player.t0 - latenz());
   const pad = $('tap-pad'); pad.classList.add('hit'); setTimeout(() => pad.classList.remove('hit'), 80);
@@ -1658,12 +1757,39 @@ function finishTest(){
   const targets = T.targets.filter(g => g.t <= ende + 0.05);
   if (!targets.length){ status('Abgebrochen, bevor der erste Ton kam.'); render(); return; }
   state.pruef = {mode:T.mode, ...scoreTaps(targets, T.taps.filter(t => t > -0.5), T.spq)};
+  // Fortschritt (b): Durchlauf im Stück festhalten – reist mit „Stück speichern“
+  const tl = player.tl, P0 = state.pruef, jetzt = new Date(), zz = n => String(n).padStart(2, '0');
+  (state.piece.verlauf = state.piece.verlauf || []).push({
+    zeit:`${jetzt.getFullYear()}-${zz(jetzt.getMonth() + 1)}-${zz(jetzt.getDate())} ${zz(jetzt.getHours())}:${zz(jetzt.getMinutes())}`,
+    mode:T.mode, von:tl.bars[0].bar + 1, bis:tl.bars[tl.bars.length - 1].bar + 1, bpm:Math.round(60 / T.spq),
+    treffer:P0.treffer, mittel:P0.mittel, streuung:P0.streuung});
+  if (state.piece.verlauf.length > 200) state.piece.verlauf.splice(0, state.piece.verlauf.length - 200);
   render();
   const P = state.pruef;
   status(`${T.mode === 'mikro' ? 'Mitspielen' : 'Mitklopfen'}: ${P.treffer} % im Rhythmus (${P.gut} gut, ${P.knapp} knapp, ${P.daneben} daneben, ${P.fehlt} fehlen).`);
 }
+function renderVerlauf(){
+  const v = (state.piece && state.piece.verlauf) || [];
+  $('pr-verlauf').hidden = !v.length; if (!v.length) return;
+  const last = v.slice(-10), svg = $('pr-chart'), W = svg.clientWidth || 280, H = 64, bw = W / 10;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.replaceChildren();
+  last.forEach((e, k) => {
+    const h = Math.max(2, (H - 16) * e.treffer / 100), col = e.treffer >= 80 ? '#2e9e4f' : e.treffer >= 50 ? '#d08a00' : '#d23c2c';
+    const r = el('rect', {x:k * bw + 3, y:H - 2 - h, width:bw - 6, height:h, rx:3, fill:col});
+    r.append(el('title', {}, `${e.zeit} · Takt ${e.von}–${e.bis} · ♩ ${e.bpm} · ${e.treffer} %`)); svg.append(r);
+    svg.append(el('text', {x:k * bw + bw / 2, y:H - 6 - h, 'font-size':10, 'text-anchor':'middle', fill:'currentColor'}, String(e.treffer)));
+  });
+  const best = v.reduce((a, e) => e.treffer > a.treffer || (e.treffer === a.treffer && e.bpm > a.bpm) ? e : a, v[0]);
+  $('pr-best').textContent = `${v.length} Durchläufe · bester: ${best.treffer} % bei ♩ ${best.bpm} (Takt ${best.von}–${best.bis}, ${best.zeit})`;
+  $('pr-list').replaceChildren(...v.slice(-5).reverse().map(e => {
+    const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('b');
+    a.textContent = `${e.zeit.slice(5)} · ${e.mode === 'mikro' ? '🎤' : '🥁'} Takt ${e.von}–${e.bis} · ♩ ${e.bpm}`; b.textContent = e.treffer + ' %';
+    li.append(a, b); return li;
+  }));
+}
 function renderPruef(){
   $('pruef').hidden = !state.piece;
+  renderVerlauf();
   const P = state.pruef; $('pr-result').hidden = !P; if (!P) return;
   $('pr-gut').textContent = `${P.gut} gut`; $('pr-knapp').textContent = `${P.knapp} knapp`;
   $('pr-dan').textContent = `${P.daneben} daneben`; $('pr-fehlt').textContent = `${P.fehlt} fehlen`;
@@ -1717,6 +1843,7 @@ $('le-fold').onclick = () => { const zu = $('lehre').classList.toggle('zu'); $('
 $('pl-toggle').onclick = () => { const o = $('player').classList.toggle('offen'); $('pl-toggle').setAttribute('aria-expanded', String(o)); };
 
 $('b-tap').onclick = () => startTest('taste');
+$('b-calib').onclick = startCalib;
 $('b-mic').onclick = () => startTest('mikro');
 // Im claude.ai-Artefakt sperrt der Rahmen das Mikrofon – dort nur Mitklopfen, Mitspielen auf GitHub Pages bzw. lokal
 if (window.claude && typeof window.claude.use === 'function'){

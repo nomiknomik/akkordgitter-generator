@@ -2,7 +2,7 @@
 
 > **Einstiegspunkt für jeden neuen Chat.** Repo: `nomiknomik/akkordgitter-generator`
 > (öffentlich). Dateien per GitHub-API lesen (`github-push`-Skill) oder Repo klonen,
-> dann hier weiterlesen. Aktuelle Version: **v1.24**.
+> dann hier weiterlesen. Aktuelle Version: **v1.28**.
 >
 > Was als Nächstes geplant ist, steht in [`docs/roadmap.md`](docs/roadmap.md).
 
@@ -26,8 +26,10 @@ kommuniziert deutsch, mag knappe Antworten und achtet auf Token-Effizienz.
 |---|---|
 | `index.html` | die komplette App (HTML + CSS + JS in einer Datei) |
 | `rhythmus.html` | **Rhythmus-Trainer** (eigene Seite, Doku `docs/rhythmus.md`, Tests `tests/rhythmus_*`, HeroUI-Optik als eingebettetes CSS) |
-| `tools/heroui_subset.py` | kürzt HeroUI-CSS auf die genutzten Bausteine und bettet es in `rhythmus.html` ein (nicht von Hand pflegen) |
+| `tools/heroui_subset.py` | kürzt HeroUI-CSS auf die genutzten Bausteine und bettet es in `rhythmus.html` und `index.html` ein (nicht von Hand pflegen) |
 | `tools/hook_tests.sh` + `.claude/settings.json` | Claude-Code-Hook: nach jeder Änderung an `rhythmus.html` Syntax + Logiktests |
+| `tests/akkordgitter_ui.test.mjs` | Vorher/Nachher-Test des Akkordgitters gegen die eingefrorene Vorversion: Verhalten gleich, Blatt pixelgleich (PC, Druck, Handy) |
+| `tests/akkordgitter_logik.test.mjs` | Transponieren (`transposeSource`, Knöpfe, Undo) und „Lagen nah beieinander“ |
 | `README.md` | Kurzbeschreibung, Feature-Liste |
 | `CLAUDE.md` | diese Datei — Kontext, Architektur, Konventionen |
 | `docs/roadmap.md` | **geplante Arbeitspakete** — hier zuerst schauen |
@@ -41,7 +43,7 @@ kommuniziert deutsch, mag knappe Antworten und achtet auf Token-Effizienz.
 | `docs/prd/` | **PRDs, Phasenpläne, Recherchen** (z. B. Rhythmus-Trainer) |
 | `docs/entwicklungslog.md` | Entscheidungen, Fehler, Prüfvorgehen |
 | `tools/rhythmus_testblatt.py` | erzeugt das selbst gesetzte Testblatt `stuecke/uebung-1.svg/.json` für den Rhythmus-Trainer |
-| `stuecke/` | Rhythmus-Trainer: nur selbst gesetzte Übungen (keine fremden Noten – Urheberrecht) |
+| `stuecke/` | Rhythmus-Trainer: nur selbst gesetzte Übungen (keine fremden Noten – Urheberrecht); `stuecke/index.json` speist das Menü „Übung aus dem Repo“ |
 | `tools/chart_einbetten.py` | schreibt einen Chart aus `charts/` als Vorgabe in `index.html` (nicht von Hand pflegen) |
 | `tools/griffbild_vektor.py` | **liest Griffbilder aus der PDF-Vektorebene → Bundliste (exakt, zuerst versuchen)** |
 | `tools/griffbild_lesen.py` | liest Griffbilder aus Bildern → Bundliste (Rückfall, wenn die Seite ein Bild ist) |
@@ -103,7 +105,8 @@ Das `<script>` ist in nummerierte Abschnitte gegliedert — beim Bearbeiten
 - **Deutsch** in UI, Kommentaren und Doku.
 - Kein Framework, kein Build, **kein `localStorage`** (in claude.ai-Artefakten
   verboten) — Persistenz über JSON-Export/-Import. Ausnahme nur für die Optik:
-  HeroUI als *vorkompiliertes, eingebettetes CSS* ohne React (`docs/rhythmus.md`, „Optik“).
+  HeroUI als *vorkompiliertes, eingebettetes CSS* ohne React (`docs/rhythmus.md`, „Optik“) – im
+  Akkordgitter nur für die Bedienleiste; das Blatt bleibt eigenes CSS.
 - Die **Textquelle im Eingabefeld ist führend**; Klicks im Gitter schreiben dorthin
   zurück. Nie einen zweiten Zustand danebenlegen.
 - Neue Akkordqualität = **fünf** Stellen: `SHAPES`, `QMAP`, `QSHORT`, `QFAMILY`,
@@ -112,6 +115,9 @@ Das `<script>` ist in nummerierte Abschnitte gegliedert — beim Bearbeiten
 - `state.variants` ist nach `canon` verschlüsselt, nicht nach Schreibweise.
 - Voicings **vor dem Einchecken gegenrechnen** (`tools/voicing_pruefen.py`) **und**
   mit dem Bild vergleichen. Beides, siehe unten.
+- **Kontext sparen:** Wird der Kontext knapp, abgeschlossene Teilaufgaben an Subagenten/Subsessions
+  delegieren (große Ausgaben wie Diffs über die eingebettete HeroUI-Zeile, lange Testläufe, Recherchen) –
+  zurück kommt nur das Ergebnis.
 - Versionsnummer bei jeder inhaltlichen Änderung in `archiv/CHANGELOG.md`
   fortschreiben, Vorversion nach `archiv/vX.Y/` einfrieren.
 

@@ -2,7 +2,7 @@
 
 Zeigt in einem Notenblatt-Screenshot (Notenzeile + Tab) die Zählzeiten 1-2-3-4 genau über den Noten und
 prüft jeden Takt rechnerisch. Vorhaben: [`docs/prd/2026-12-06-rhythmus-trainer.md`](prd/2026-12-06-rhythmus-trainer.md),
-Plan und Recherche daneben; Ausbau in [`2026-12-06-rhythmus-trainer-2.md`](prd/2026-12-06-rhythmus-trainer-2.md). Stand: **v1.24**.
+Plan und Recherche daneben; Ausbau in [`2026-12-06-rhythmus-trainer-2.md`](prd/2026-12-06-rhythmus-trainer-2.md). Stand: **v1.25**.
 
 ## Bedienung
 Als claude.ai-Artefakt (mit Auslesen): https://claude.ai/artifact/4uzUM3hnkV5Cr9Qp7DzeVT
@@ -20,6 +20,8 @@ Als claude.ai-Artefakt (mit Auslesen): https://claude.ai/artifact/4uzUM3hnkV5Cr9
    mit Umschalt: verschieben.
 5. **Stück speichern** legt eine Datei `*.rhythmus.json` an – Auslesung, Korrekturen und Bilder zusammen.
    **Stück laden** stellt alles wieder her (auch auf GitHub Pages ohne Claude).
+   **Übung aus dem Repo …** (nur auf GitHub Pages bzw. über http) öffnet eine Übung aus `stuecke/` ohne Datei –
+   wie „Chart aus dem Repo laden“ im Akkordgitter.
 6. Bei 6/8 (9/8, 12/8) wählt **Zählweise** zwischen 1-2-3-4-5-6 und „1 und 2“.
 7. **Abspielen** (oder Leertaste) spielt das Stück mit Gitarrenklang; ein roter Strich und die rote Marke laufen
    im Bild mit. Ton = Saite/Bund + Capo (klingende Tonhöhe), „X“ = gedämpfter Klick, `<12>` = Flageolett.
@@ -40,6 +42,8 @@ Als claude.ai-Artefakt (mit Auslesen): https://claude.ai/artifact/4uzUM3hnkV5Cr9
    Abweichung in ms: grün = gut (≤ 1/32-Note), gelb = knapp (≤ 1/16), rot = daneben, grau = fehlt. Die Grenzen
    hängen vom Tempo ab (♩ = 120: 63 / 125 ms). Dazu Trefferquote, Hang zu früh/spät, zusätzliche Anschläge.
    **Ausgleich** (ms) gleicht eine feste Verzögerung von Tastatur, Bildschirm oder Mikrofon aus. Esc bricht ab.
+   **⏱ messen** (v1.25): 12 Klicks mittippen, die App übernimmt den Median der Abweichung als Ausgleich.
+   **Fortschritt** (v1.25): jeder Durchlauf wird im Stück gespeichert – Balken der letzten 10, Bestwert, Liste.
 11. **Takt neu auslesen** (v1.22, nur im Artefakt): bei roten/orangen Takten „↻ neu auslesen“ – nur der
    Ausschnitt des Takts geht mit der bisherigen Lesart an Claude; nur dieser Takt wird ersetzt.
 12. **Handy** (v1.23): − / % / + über dem Blatt, Strg+Mausrad oder zwei Finger zoomen (50–300 %). Die
@@ -68,6 +72,7 @@ Marken: ● gefüllt = Schlag fällt auf einen Anschlag · ◌ gestrichelt = Sch
 | `d` | Abstand bis zum nächsten Anschlag als Notenwert: `1 2 4 8 16 32`, `.` je Punkt, `t` = Triole, Summen mit `+` (`8+16`) |
 | `strings[]` | `s` Saite 1–6 (1 = hohe e), `f` Bund, `k` `n` normal · `x` gedämpft · `h` Flageolett |
 | `unsure` | Grund, wenn die Auslesung unsicher ist – erscheint in der Taktliste |
+| `verlauf` | Prüfdurchläufe `{zeit, mode, von, bis, bpm, treffer, mittel, streuung}` (v1.25, optional) |
 | `tech` | Spieltechnik an der Zielnote: `h` Hammer-on · `p` Pull-off · `s` Slide · `m` Palm-Mute (v1.24, optional) |
 | `aligned` | nur in gespeicherten Stücken: Positionen sind fertig (nicht erneut ausrichten) |
 | `images[]` | nur in gespeicherten Stücken: `{name, data}` mit dem Bild als data-URL; `systems[].img` zeigt darauf |
@@ -90,6 +95,9 @@ python3 tools/heroui_subset.py         # HeroUI-CSS neu kürzen und einbetten (n
 python3 tools/rhythmus_testblatt.py    # erzeugt stuecke/uebung-1.svg/.json neu
 ```
 `stuecke/` enthält nur **selbst gesetzte** Übungen. Fremde Notenblätter gehören nicht ins öffentliche Repo.
+Neue Übung ins Menü: Datei nach `stuecke/` legen und in `stuecke/index.json` eintragen –
+`{"datei": "x.json", "titel": "…", "bild": "x.svg"}`. `bild` nur, wenn die JSON-Datei keine Bilder eingebettet hat
+(mit „Stück speichern“ erzeugte Dateien haben sie schon).
 
 ## Grenzen
 - Klang ist synthetisch (Karplus-Strong) und nur am echten Gerät zu beurteilen; Bindebögen klingen als gehaltener Ton, Hammer-on/Slide nicht eigens.

@@ -190,3 +190,37 @@ statt neu zu raten; die Antwort ersetzt nur Noten, nicht die aus dem Bild bestim
 
 **Zwischentests per Hook**: `.claude/settings.json` ruft nach jeder Änderung an `rhythmus.html` `tools/hook_tests.sh`
 (Syntax + Logiktests); Fehler gehen als Exit 2 an Claude zurück.
+
+## Akkordgitter-Leiste in HeroUI-Optik (v1.26)
+
+**Vorher/Nachher statt Augenmaß.** Vorgabe war: nur die Leiste ändert sich. `tests/akkordgitter_ui.test.mjs`
+vergleicht die neue Fassung mit `archiv/v1.25/index.html` – Rechenergebnisse, Bedienablauf und das Blatt als
+Bild (PC, Druck, Handy). Zwei Funde:
+- Schon das bloße Einbetten änderte 169 Pixel: HeroUI setzt auf `.dark` `color-scheme:dark`, das wirkt bis ins
+  Blatt. Lösung `:root.dark{color-scheme:normal}`, dunkles Schema nur in `.side`.
+- Auf dem Handy war die Leiste schon immer `sticky` und verdeckte beim Scrollen das Blatt (Element-Foto zeigte
+  sie mitten im Blatt). Nebenbei behoben; der Pixeltest nimmt die Leiste auf dem Handy heraus, weil sie als eigene
+  Ebene sonst die Kantenglättung des Blatts verschiebt.
+→ *Lehre:* Fremd-CSS mit Grundregeln auf `html` (Farbschema, Schrift) wirkt auch dort, wo keine seiner Klassen steht.
+
+**Alte Regeln eingegrenzt statt gelöscht.** Die allgemeinen Feldregeln gelten weiter außerhalb der Leiste
+(`:where(…):where(:not(.side *))`, gleiche Spezifität) – der Inline-Editor im Blatt bleibt wie er war.
+
+## Transponieren und Lagen nah beieinander (v1.28)
+
+**Transponieren schreibt nur den Text um.** `transposeSource` fasst ausschließlich Wörter an, die `parseChord`
+fehlerfrei liest; Taktstriche, Leerraum, `[Formteil]`, `%` und Unlesbares bleiben Zeichen für Zeichen stehen.
+`@Lage` wandert um die kleinste gleichwertige Verschiebung (±12 = 0), damit ±12 das Original ergibt.
+**`state.variants` wandert mit statt zurückgesetzt zu werden:** Der Index einer Variante bezieht sich auf die nach
+Bund sortierte Liste und bedeutet nach dem Verschieben eine andere Form. Darum merkt sich `transposeChart` je
+gewähltem Akkord die Griffform (Bundabstände zum Ankerbund) und die Ziellage und sucht im transponierten Akkord
+dieselbe Form an der nächstgelegenen Lage; ohne Treffer fällt die Wahl weg (Variante 0).
+
+**Griffnähe: Maß ist die mittlere Bundlage der gegriffenen Saiten**, nicht die Lagenzahl allein – zwei Formen mit
+gleichem Ankerbund können verschieden weit reichen. Bei Gleichstand gewinnt die bisherige Reihenfolge
+(`allVoicings`, also auch „Griffe bevorzugt aus“). `render()` wählt in Spielreihenfolge und hängt den Griff als
+`c._v` an den Akkord; Wiederholungstakte (`%`) teilen die Akkordobjekte und damit den Griff. Takt-Lagenzahl
+und Wiedergabe (`midisOf`) lesen ihn über `voicingAt()`. **Griffbild-Karte:** eine Karte je `canon` – sie zeigt
+die am häufigsten gewählte Lage (Gleichstand: die zuerst gespielte); „andere Lage“ setzt die Variante auf die
+nächste nach der gezeigten, danach gilt die Wahl überall (wie `@Lage` bricht sie die Kette und dient dem
+nächsten Akkord als Bezug). Schalter aus: kein `_v`, Aufrufe wie bisher – das Blatt bleibt pixelgleich.

@@ -38,6 +38,17 @@ als unter „Takte/Zeile“ eingestellt, wird automatisch umgebrochen.
 
 Beides kombinierbar: `C6@8:2`.
 
+## Transponieren
+
+Die Knöpfe **−/+** neben „Transponieren“ verschieben alles um einen Halbton und schreiben den Text im
+Eingabefeld um (er bleibt führend; Undo nimmt es zurück). Grundton und Bassnote wandern mit, die Tonart
+ebenso (Tongeschlecht bleibt). Schreibweise nach der Ziel-Tonart: ♭ bei b-Tonarten und F (in Moll nach der
+parallelen Durtonart), sonst ♯. **`@n` wandert mit** (`C6@8` +2 → `D6@10`) und bleibt im Bereich 1–12
+(`@11` +3 → `@2`). Qualität, `:n`, `>`/`<`, `%`, `[Formteil]` und Unlesbares bleiben unverändert.
+
+Der Schalter **„Lagen nah beieinander“** wählt für Akkorde ohne `@n` und ohne gewählte Variante die Lage,
+die dem vorigen Griff am nächsten liegt (Standard aus).
+
 ## Taktaufteilung
 
 Mehrere Akkorde in einem Takt werden durch **Leerzeichen** getrennt:

@@ -8,16 +8,18 @@ Akkordfolge in ein Akkordgitter im Stil der *Gypsy Jazz Chord eBooks*
 - Claude liest Notenwerte und Tab aus (im claude.ai-Artefakt direkt, sonst über den Chat)
 - Zählzeiten 1-2-3-4 (jede Taktart, 6/8 umschaltbar) stehen über den richtigen Noten; Takte, die nicht
   aufgehen, sind rot, Abweichungen zwischen Bild und Auslesung orange
-- mehrere Screenshots zu einem Stück, Notenwerte/Positionen korrigieren, als Datei speichern/laden
+- mehrere Screenshots zu einem Stück, Notenwerte/Positionen korrigieren, als Datei speichern/laden;
+  Übungen aus dem Repo per Menü öffnen
 - Wiedergabe mit Gitarrenklang, mitlaufender Marke, Metronom, Tempo 50–120 %, Schleife, Swing, Transponieren
 - Lehrmodus: Note antippen → Notenwert, Dauer in Schlägen, Zählsilben (1 e + a), Erklärung, anspielen
 - Üben: Vorzähler, Übe-Tempo (+5 % je Schleifendurchlauf)
 - Selbst prüfen: Rhythmus mitklopfen (Taste/Tippen) oder auf der Gitarre mitspielen (Mikrofon) – Abweichung je
-  Anschlag in ms, grün/gelb/rot im Blatt, Trefferquote
+  Anschlag in ms, grün/gelb/rot im Blatt, Trefferquote; Geräteverzögerung per Mittippen messen; Fortschritt je Stück
 - unsichere Takte gezielt neu auslesen (nur der Bildausschnitt geht an Claude)
 - Spieltechniken hörbar: Hammer-on, Pull-off, Slide, Palm-Mute
 - Handy: Blatt zoomen (auch mit zwei Fingern), Erklärung als einblendbares Feld
 - Oberfläche in der Optik von [HeroUI](https://heroui.com) – als eingebettetes CSS, ohne React und ohne Build
+  (seit v1.26 auch die Bedienleiste des Akkordgitters)
 
 Siehe `docs/rhythmus.md`.
 
@@ -32,6 +34,8 @@ Siehe `docs/rhythmus.md`.
   verminderte Durchgänge, Modal Interchange, Schlusswendung
 - **Wiedergabe** mit stufenlosem Tempo (40–300 BPM), sechs Klangfarben, Metronom, Loop,
   Einzähler und mitlaufendem Playhead
+- **Transponieren** per −/+ (Halbton; Text, Tonart und `@Lage` wandern mit)
+- **Lagen nah beieinander** (Schalter): jede Lage nach der Nähe zum vorigen Griff statt immer die tiefste
 - **Undo/Redo** (Strg+Z / Strg+Shift+Z), Leertaste startet und stoppt
 - Takte direkt im Gitter anklickbar/editierbar, Rückschreiben in die Textquelle
 - Export/Import als JSON, Druck-/PDF-Layout via `@media print`

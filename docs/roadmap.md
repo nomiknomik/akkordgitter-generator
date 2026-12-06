@@ -58,16 +58,16 @@ Offen bei Alex (nur am Gerät prüfbar): Klang, Mikrofon-Erkennung mit echter Gi
 Auslesen und Neu-Auslesen im Artefakt (K9/R5).
 
 Mögliche nächste Schritte:
-1. **Ausgleich automatisch messen** – 8× zum Klick klopfen, Mittelwert als Ausgleich übernehmen. Klein.
-2. **Fortschritt je Stück** – Trefferquoten der Durchläufe im gespeicherten Stück mitführen. Klein.
+1. ~~Ausgleich automatisch messen~~ – erledigt v1.25.
+2. ~~Fortschritt je Stück~~ – erledigt v1.25.
 3. **Mikrofon: Tonhöhe prüfen** (richtiger Bund?) – Grundfrequenz je Anschlag. Groß.
-4. **Akkordgitter (`index.html`) in HeroUI-Optik** – gleiches Vorgehen mit `tools/heroui_subset.py`. Mittel.
+4. ~~Akkordgitter (`index.html`) in HeroUI-Optik~~ – erledigt v1.26 (nur die Bedienleiste, Blatt pixelgleich).
 
 ## Kleinere offene Punkte
 
-- **Transponieren**: Tonart wechseln → Akkorde mitziehen. Nicht implementiert.
-- **Lagenwahl nach Griffnähe**: aktuell wird die tiefste spielbare Lage gewählt,
-  ohne den Vorgängerakkord zu berücksichtigen.
+- ~~**Transponieren**: Tonart wechseln → Akkorde mitziehen.~~ – erledigt v1.28 (Knöpfe −/+).
+- ~~**Lagenwahl nach Griffnähe**: aktuell wird die tiefste spielbare Lage gewählt,
+  ohne den Vorgängerakkord zu berücksichtigen.~~ – erledigt v1.28 (Schalter „Lagen nah beieinander“).
 - **Songbook-PDF** über mehrere Charts.
 - **Druckbild**: bei 8 Takten/Zeile noch nicht auf A4 gegengeprüft.
 - **La Pompe verfeinern**: derzeit ein festes Muster; Varianten (halbe Zeit,

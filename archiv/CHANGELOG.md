@@ -1,5 +1,37 @@
 # Changelog
 
+## v1.28 — 2026-12-06
+- **Akkordgitter: Transponieren** – Knöpfe −/+ in der Karte „Kopf“ (`b-trm`, `b-trp`). Schreibt den Text in
+  `#f-src` um (reine Funktion `transposeSource(text, semis, useFlats)`) und die Tonart `#f-key` (Tongeschlecht
+  bleibt), ein Undo-Schritt. Grundton und Slash-Bass wandern, Schreibweise nach Ziel-Tonart (♭ bei b-Tonarten/F,
+  in Moll nach der Paralleltonart). `@Lage` wandert mit (1–12). Gewählte Varianten wandern mit (gleiche Griffform).
+- **Akkordgitter: Lagen nah beieinander** – Schalter `f-near` (Standard aus, im JSON als `near`). Akkorde ohne
+  `@Lage` und ohne gewählte Variante bekommen die Lage, deren mittlere Bundlage der des vorigen Griffs am nächsten
+  liegt. Takt-Lagenzahl und Wiedergabe folgen der Stelle; die Griffbild-Karte zeigt die häufigste Lage.
+  Schalter aus: Blatt pixelgleich (Vorher/Nachher-Test). Neuer Test `tests/akkordgitter_logik.test.mjs`.
+
+## v1.27 — 2026-12-06
+- **Rhythmus-Trainer: Übungen aus dem Repo** – Menü „Übung aus dem Repo …“ neben „Stück laden“, gespeist aus
+  `stuecke/index.json` (wie `charts/index.json` im Akkordgitter). Lädt Stück und ggf. Bild per `fetch`; nur über
+  http(s) sichtbar, nicht bei `file://` und nicht im claude.ai-Artefakt.
+
+## v1.26 — 2026-12-06
+- **Akkordgitter: Bedienleiste in HeroUI-Optik** – gleiches eingebettetes CSS wie der Rhythmus-Trainer
+  (`tools/heroui_subset.py` schreibt jetzt in beide Seiten). Karten statt Rahmen, Schalter statt Häkchen,
+  HeroUI-Knöpfe und -Felder, Akzent Messing. Alle IDs und das Verhalten unverändert; **Blatt und Druck
+  pixelgleich** (neuer Vorher/Nachher-Test `tests/akkordgitter_ui.test.mjs` gegen `archiv/v1.25/index.html`).
+- **Fehler behoben (seit v1.x):** Auf dem Handy blieb die Leiste beim Scrollen oben kleben und verdeckte das Blatt.
+- **Querverweise**: Akkordgitter → „Rhythmus-Trainer →“, Rhythmus-Trainer → „← Akkordgitter“ (im claude.ai-Artefakt
+  ausgeblendet, dort gibt es die Nachbarseite nicht).
+
+## v1.25 — 2026-12-06
+- **Rhythmus-Trainer: Ausgleich messen** – „⏱ messen“ spielt 12 Klicks (♩ = 90), du tippst mit; die ersten 4
+  zählen nicht, der Median der übrigen Abweichungen (`calibrateOffset`, auf 5 ms gerundet) wird als Ausgleich
+  übernommen. Hinweis bei starker Streuung oder zu wenigen Tippern.
+- **Fortschritt je Stück** – jeder Prüfdurchlauf (Datum, Art, Takte, ♩, Treffer, Abweichung) wird im Stück
+  festgehalten (`verlauf`, höchstens 200) und mit „Stück speichern“ gesichert. Karte „Selbst prüfen“ zeigt die
+  letzten 10 als Balken, Bestwert und die letzten 5 als Liste.
+
 ## v1.24 — 2026-12-06
 - **Rhythmus-Trainer 2, Phase 6: Spieltechniken** (R7). Neues Notenfeld `tech` (`h`/`p`/`s`/`m`), Auslese-Prompt
   Regel 11. Hammer-on/Pull-off ohne Abschlag, halb so laut und weicher; Slide gleitet in 70 ms vom vorigen Ton
