@@ -1,0 +1,59 @@
+// Prüft die reine Rhythmus-Logik aus rhythmus.html (Abschnitt LOGIK-ANFANG … LOGIK-ENDE).
+// Aufruf: node tests/rhythmus_logik.test.mjs
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const src = readFileSync(new URL('../rhythmus.html', import.meta.url), 'utf8');
+const code = src.slice(src.indexOf('/* LOGIK-ANFANG */'), src.indexOf('/* LOGIK-ENDE */'));
+const L = new Function(code + 'return {ticksOf, barTicks, beatTicks, analyzeBar, normalizePiece, fmt};')();
+let n = 0; const ok = (name, fn) => { fn(); n++; console.log('✓', name); };
+
+ok('Notenwerte in Ticks', () => {
+  assert.equal(L.ticksOf('4'), 48); assert.equal(L.ticksOf('8.'), 36); assert.equal(L.ticksOf('16'), 12);
+  assert.equal(L.ticksOf('8t'), 16); assert.equal(L.ticksOf('4..'), 84); assert.equal(L.ticksOf('8+16'), 36);
+  assert.ok(Number.isNaN(L.ticksOf('7'))); assert.ok(Number.isNaN(L.ticksOf('')));
+});
+const bar = ds => ({x0:0, x1:1000, time:[4, 4], notes:ds.map((d, i) => ({d, x:100 + i * 100}))});
+ok('PRD-Zahlenbeispiel: 8.+16+4+8+8+4 = 4 Schläge, Schläge auf Note 1,3,4,6', () => {
+  const a = L.analyzeBar(bar(['8.', '16', '4', '8', '8', '4']), 'einzeln');
+  assert.equal(a.ok, true); assert.equal(a.msg, '4 Schläge');
+  assert.deepEqual(a.beats.map(b => b.note), [0, 2, 3, 5]);
+  assert.deepEqual(a.beats.map(b => b.kind), ['anschlag', 'anschlag', 'anschlag', 'anschlag']);
+});
+ok('fehlender Punkt → 3,75 von 4 Schlägen', () => {
+  const a = L.analyzeBar(bar(['8', '16', '4', '8', '8', '4']), 'einzeln');
+  assert.equal(a.ok, false); assert.equal(a.msg, '3,75 von 4 Schlägen');
+});
+ok('Triole: 2 + 8t 8t 8t + 4 = 4, Schlag 2 im gehaltenen Ton', () => {
+  const a = L.analyzeBar(bar(['2', '8t', '8t', '8t', '4']), 'einzeln');
+  assert.equal(a.ok, true);
+  assert.deepEqual(a.beats.map(b => b.kind), ['anschlag', 'gehalten', 'anschlag', 'anschlag']);
+  assert.equal(a.beats[1].x, 150);   // halb zwischen Halbe (100, t=0) und Triole (200, t=96)
+});
+ok('3/4 → 3 Schläge; 6/8 einzeln 6, gruppiert 2', () => {
+  assert.equal(L.analyzeBar({...bar(['4', '4', '4']), time:[3, 4]}, 'einzeln').beats.length, 3);
+  const b68 = {...bar(['8', '8', '8', '4.']), time:[6, 8]};
+  assert.equal(L.analyzeBar(b68, 'einzeln').beats.length, 6);
+  const g = L.analyzeBar(b68, 'gruppiert');
+  assert.equal(g.beats.length, 2); assert.equal(g.msg, '2 Schläge'); assert.deepEqual(g.beats.map(b => b.note), [0, 3]);
+});
+ok('Pause auf Schlag, Auftakt, unbekannter Wert', () => {
+  const p = bar(['4', '4', '2']); p.notes[1].rest = true;
+  assert.equal(L.analyzeBar(p, 'einzeln').beats[1].kind, 'pause');
+  assert.equal(L.analyzeBar({...bar(['4']), pickup:true}, 'einzeln').ok, true);
+  assert.match(L.analyzeBar(bar(['4', 'x', '2']), 'einzeln').msg, /unbekannt/);
+});
+ok('Ganztaktpause: Schläge gleichmäßig über den Takt', () => {
+  const a = L.analyzeBar({x0:200, x1:600, time:[4, 4], notes:[{d:'1', rest:true, x:400}]}, 'einzeln');
+  assert.deepEqual(a.beats.map(b => b.x), [200, 300, 400, 500]);
+  assert.deepEqual(a.beats.map(b => b.kind), ['pause', 'pause', 'pause', 'pause']);
+});
+ok('Taktart wird an Folgetakte vererbt', () => {
+  const p = L.normalizePiece({bars:[{time:[3, 4], notes:[]}, {notes:[]}, {time:[4, 4], notes:[]}]});
+  assert.deepEqual(p.bars.map(b => b.time.join('/')), ['3/4', '3/4', '4/4']);
+  assert.throws(() => L.normalizePiece({}));
+});
+ok('Übungsstück stuecke/uebung-1.json geht in allen Takten auf', () => {
+  const p = L.normalizePiece(JSON.parse(readFileSync(new URL('../stuecke/uebung-1.json', import.meta.url), 'utf8')));
+  assert.deepEqual(p.bars.map(b => L.analyzeBar(b, 'einzeln').ok), [true, true, true, true]);
+});
+console.log(`${n} Prüfungen grün`);

@@ -2,7 +2,7 @@
 
 > **Einstiegspunkt für jeden neuen Chat.** Repo: `nomiknomik/akkordgitter-generator`
 > (öffentlich). Dateien per GitHub-API lesen (`github-push`-Skill) oder Repo klonen,
-> dann hier weiterlesen. Aktuelle Version: **v1.9**.
+> dann hier weiterlesen. Aktuelle Version: **v1.12**.
 >
 > Was als Nächstes geplant ist, steht in [`docs/roadmap.md`](docs/roadmap.md).
 
@@ -25,6 +25,7 @@ kommuniziert deutsch, mag knappe Antworten und achtet auf Token-Effizienz.
 | Pfad | Inhalt |
 |---|---|
 | `index.html` | die komplette App (HTML + CSS + JS in einer Datei) |
+| `rhythmus.html` | **Rhythmus-Trainer** (eigene Seite, Doku `docs/rhythmus.md`, Tests `tests/rhythmus_*`) |
 | `README.md` | Kurzbeschreibung, Feature-Liste |
 | `CLAUDE.md` | diese Datei — Kontext, Architektur, Konventionen |
 | `docs/roadmap.md` | **geplante Arbeitspakete** — hier zuerst schauen |

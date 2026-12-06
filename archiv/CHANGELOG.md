@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.12 — 2026-12-06
+- **Neu: Rhythmus-Trainer `rhythmus.html`, Phase 1** (PRD/Plan/Recherche in `docs/prd/`,
+  Doku `docs/rhythmus.md`). Notenblatt-Screenshot laden, von Claude auslesen lassen (im
+  claude.ai-Artefakt über die Fähigkeit `sample`, sonst Prompt für den Chat), Zählzeiten
+  1-2-3-4 über die Noten zeichnen, jeden Takt gegen die Taktart prüfen (rot mit
+  „x von y Schlägen“). Triolen über Ticks (48 je Viertel), Taktwechsel, 6/8-Zählweise
+  umschaltbar, Ganztaktpausen gleichmäßig verteilt. `index.html` unverändert.
+- Tests `tests/rhythmus_logik.test.mjs` (Node), `tests/rhythmus_ui.test.mjs` (Playwright),
+  Übungsblatt `stuecke/uebung-1.*` aus `tools/rhythmus_testblatt.py`.
+
 ## v1.11 — 2026-07-28
 - **Geschwindigkeitsregler im Video-Sync** (`f-rate`, `setRate()`): setzt
   YouTubes `setPlaybackRate()`, mit Datalist-Vorschlägen (0.5–1.5, inkl. 0.85/0.9)

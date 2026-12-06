@@ -1,0 +1,47 @@
+// Oberflächentest rhythmus.html mit Playwright (Chromium, ohne Fenster).
+// Aufruf: node tests/rhythmus_ui.test.mjs [screenshot.png]
+import {createRequire} from 'node:module';
+import {fileURLToPath} from 'node:url';
+import {readFileSync, writeFileSync, mkdtempSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+const require = createRequire(import.meta.url);
+const {chromium} = require('playwright');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const shot = process.argv[2];
+
+const browser = await chromium.launch();
+const pg = await browser.newPage({viewport:{width:1400, height:900}});
+const errors = []; pg.on('pageerror', e => errors.push(e.message));
+await pg.goto('file://' + path.join(root, 'rhythmus.html'));
+await pg.setInputFiles('#f-img', path.join(root, 'stuecke/uebung-1.svg'));
+await pg.waitForSelector('.page img');
+await pg.setInputFiles('#f-json', path.join(root, 'stuecke/uebung-1.json'));
+await pg.waitForSelector('circle.beat');
+
+// K2/K4: Marken je Takt = Zähler der Taktart, Art der Schläge
+const beats = await pg.$$eval('g[data-bar]', gs => gs.map(g => [...g.querySelectorAll('circle.beat')].map(c => c.dataset.kind[0]).join('')));
+assert.deepEqual(beats, ['aaaa', 'agaa', 'aaa', 'aaaagg']);
+assert.equal(await pg.$$eval('#bars li.ok', l => l.length), 4);
+if (shot) await pg.screenshot({path:shot, fullPage:true});
+
+// 6/8 gruppiert → 2 Marken
+await pg.selectOption('#s-count', 'gruppiert');
+assert.equal(await pg.$$eval('g[data-bar="4"] circle.beat', c => c.length), 2);
+
+// K3: falscher Notenwert → rot mit „3,75 von 4 Schlägen“
+const data = JSON.parse(readFileSync(path.join(root, 'stuecke/uebung-1.json'), 'utf8'));
+data.bars[0].notes[0].d = '8';
+const tmp = path.join(mkdtempSync(path.join(tmpdir(), 'rh-')), 'falsch.json');
+writeFileSync(tmp, JSON.stringify(data));
+await pg.setInputFiles('#f-json', tmp);
+assert.match(await pg.textContent('#bars li.bad'), /Takt 1 · 4\/4 · 3,75 von 4 Schlägen/);
+assert.equal(await pg.$$eval('g[data-bar="1"] rect', r => r.length), 1);
+assert.match(await pg.textContent('#status'), /1 Takt\(e\) gehen nicht auf/);
+
+// Ohne claude.ai: Auslese-Knopf verborgen
+assert.equal(await pg.$eval('#b-read', b => b.hidden), true);
+assert.deepEqual(errors, []);
+await browser.close();
+console.log('✓ UI-Test grün');

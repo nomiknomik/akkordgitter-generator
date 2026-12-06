@@ -1,0 +1,60 @@
+# Rhythmus-Trainer (`rhythmus.html`)
+
+Zeigt in einem Notenblatt-Screenshot (Notenzeile + Tab) die Zählzeiten 1-2-3-4 genau über den Noten und
+prüft jeden Takt rechnerisch. Vorhaben: [`docs/prd/2026-12-06-rhythmus-trainer.md`](prd/2026-12-06-rhythmus-trainer.md),
+Plan und Recherche daneben. Stand: **Phase 1** (Schläge aufs Bild).
+
+## Bedienung
+Als claude.ai-Artefakt (mit Auslesen): https://claude.ai/artifact/4uzUM3hnkV5Cr9Qp7DzeVT
+
+1. **Bild laden** (oder Screenshot mit Strg+V einfügen).
+2. **Mit Claude auslesen** – nur sichtbar, wenn die Seite als claude.ai-Artefakt läuft.
+   Sonst: **Prompt für den Chat kopieren**, mit dem Screenshot an Claude schicken, Antwort als `.json`
+   speichern und über **Stück laden** öffnen.
+3. Jeder Takt erscheint rechts mit ✓ oder ✗. Rot heißt: die Notenwerte ergeben nicht die Taktart
+   („3,75 von 4 Schlägen“) – dort ist die Auslesung falsch, nicht dein Ohr.
+4. Bei 6/8 (9/8, 12/8) wählt **Zählweise** zwischen 1-2-3-4-5-6 und „1 und 2“.
+
+Marken: ● gefüllt = Schlag fällt auf einen Anschlag · ◌ gestrichelt = Schlag liegt in einem gehaltenen Ton ·
+○ grau = Schlag fällt auf eine Pause.
+
+## Datenformat `rhythmus/1`
+```json
+{"format":"rhythmus/1","title":"Übung 1","tempo":80,"capo":0,"countMode":"einzeln",
+ "systems":[{"img":0,"y0":233,"y1":867}],
+ "bars":[{"n":1,"sys":0,"x0":50,"x1":317,"time":[4,4],"pickup":false,
+   "notes":[{"d":"8.","x":85,"rest":false,"tie":false,"unsure":"",
+             "strings":[{"s":2,"f":1,"k":"n"},{"s":5,"f":3,"k":"n"}]}]}]}
+```
+| Feld | Bedeutung |
+|---|---|
+| Koordinaten | ganze Zahlen 0–1000, bezogen auf Bildbreite (`x`) bzw. -höhe (`y`) – unabhängig von der Auflösung |
+| `systems[]` | ein Notensystem: Bild-Index, `y0` Oberkante, `y1` Unterkante der Tab |
+| `bars[].time` | Taktart; gilt weiter, bis sie wechselt |
+| `notes[]` | ein **Anschlagszeitpunkt** (Akkord = ein Eintrag), auch Pausen |
+| `d` | Abstand bis zum nächsten Anschlag als Notenwert: `1 2 4 8 16 32`, `.` je Punkt, `t` = Triole, Summen mit `+` (`8+16`) |
+| `strings[]` | `s` Saite 1–6 (1 = hohe e), `f` Bund, `k` `n` normal · `x` gedämpft · `h` Flageolett |
+| `unsure` | Grund, wenn die Auslesung unsicher ist – erscheint in der Taktliste |
+
+Intern rechnet die App in **Ticks, 48 je Viertel** (Sechzehntel 12, Achteltriole 16, punktierte Achtel 36),
+damit Triolen ganzzahlig bleiben und die Taktsumme exakt geprüft werden kann (Recherche §3).
+
+## Auslese-Prompt
+Steht **einmal** in `rhythmus.html` (`AUSLESE_PROMPT`) und wird für App und Chat benutzt; der Knopf
+„Prompt für den Chat kopieren“ liefert ihn. Wichtigste Regeln: Notenwert aus der Notenzeile (Balken zählen,
+Stummel gelten nur für ihre Note), Saite/Bund aus dem Tab, Taktsumme selbst prüfen, Zweifel als `unsure`.
+Gegengeprüft an „Just the two of us“ (Arr. Kenneth Tan), Takt 2: `16 8 16 | 8 8 | 8 8 | 16 8.` = 4 Schläge.
+
+## Testen
+```bash
+node tests/rhythmus_logik.test.mjs     # Rechenlogik (Abschnitt LOGIK-ANFANG…LOGIK-ENDE)
+node tests/rhythmus_ui.test.mjs        # Oberfläche mit Playwright
+python3 tools/rhythmus_testblatt.py    # erzeugt stuecke/uebung-1.svg/.json neu
+```
+`stuecke/` enthält nur **selbst gesetzte** Übungen. Fremde Notenblätter gehören nicht ins öffentliche Repo.
+
+## Grenzen (Phase 1)
+- Ein Bild pro Stück; mehrere Screenshots folgen in Phase 3.
+- Die x-Positionen stammen aus der Auslesung und können einige Pixel daneben liegen. Phase 2 gleicht sie mit
+  den im Bild gefundenen Taktstrichen und Tab-Ziffern ab.
+- Claude bekommt das Bild auf ca. 1,2 Megapixel verkleinert; sehr dichte Seiten besser zeilenweise ausschneiden.

@@ -1,20 +1,20 @@
 # Plan: Rhythmus-Trainer
 **PRD:** `docs/prd/2026-12-06-rhythmus-trainer.md` · **Recherche:** `docs/prd/2026-12-06-rhythmus-trainer.recherche.md` · **Datum:** 2026-12-06 · **Status:** Abgestimmt
 
-## Phase 1: Schläge aufs Bild (minimaler Durchstich) · Meilenstein 1
+## Phase 1: Schläge aufs Bild (minimaler Durchstich) · Meilenstein 1 · ✅ erledigt v1.12, 2026-12-06 (Abnahme K9 im Artefakt durch Alex offen)
 **Ziel:** Screenshot in die App → Claude liest aus → Zählzeiten 1-2-3-4 stehen über den richtigen Noten, falsche Takte rot.
 **Betrifft:** neue Seite `rhythmus.html` (als claude.ai-Artefakt mit Fähigkeit `sample`) · Datenformat `stuecke/*.json` · Doku `docs/rhythmus.md` · Recherche §1, §3, §5
 **Tests (zuerst rot):**
 - Playwright: gespeichertes Beispielstück laden → Marken je Takt = Zähler der Taktart, Position über Note mit Startzeit = Schlag – PRD K2, K4
 - Node: Taktsummen-Rechnung mit Zahlenbeispiel aus dem PRD (4 → gültig, 3,75 → ungültig, Triole = 1) – PRD K3
 **Aufgaben:**
-- [ ] 1. Datenformat festlegen und in `docs/rhythmus.md` beschreiben (Takte, Taktart, Tempo, Capo, Noten mit Wert/Saite/Bund/x-Position, Triolen) (#1)
-- [ ] 2. Auslese-Anleitung für Claude (Prompt-Vorlage für App und Chat) in `docs/rhythmus.md`, Beispiel „Just the two of us“ Takt 2 gegenprüfen (#2)
-- [ ] 3. `rhythmus.html`: Bild + JSON laden, Zählzeiten über die Noten zeichnen, Zählweise 6/8 umschaltbar (#3)
-- [ ] 4. Taktprüfung: ungültige Takte rot mit „x von y Schlägen“ (#4)
-- [ ] 5. Auslesung per Claude im Artefakt, gleiche Prompt-Vorlage wie im Chat (#17)
+- [x] 1. Datenformat festlegen und in `docs/rhythmus.md` beschreiben (Takte, Taktart, Tempo, Capo, Noten mit Wert/Saite/Bund/x-Position, Triolen) (#1)
+- [x] 2. Auslese-Anleitung für Claude (Prompt-Vorlage für App und Chat) in `docs/rhythmus.md`, Beispiel „Just the two of us“ Takt 2 gegenprüfen (#2)
+- [x] 3. `rhythmus.html`: Bild + JSON laden, Zählzeiten über die Noten zeichnen, Zählweise 6/8 umschaltbar (#3)
+- [x] 4. Taktprüfung: ungültige Takte rot mit „x von y Schlägen“ (#4)
+- [x] 5. Auslesung per Claude im Artefakt, gleiche Prompt-Vorlage wie im Chat (#17)
 **Fertig, wenn:**
-- [ ] K2, K3, K4, K9 am Beispielstück erfüllt; Tests grün; Version in `archiv/CHANGELOG.md`
+- [x] K2, K3, K4, K9 am Beispielstück erfüllt; Tests grün; Version in `archiv/CHANGELOG.md`
 
 ## Phase 2: Erkennung absichern · Meilenstein 2
 **Ziel:** die App prüft die Auslesung unabhängig am Bild, sodass Alex nur rote Stellen ansehen muss.
@@ -69,4 +69,5 @@
 | K5 | 5 |
 
 ## Änderungen
+- 2026-12-06 Phase 1: Ganztaktpausen verteilen die Schläge gleichmäßig (sonst drängen sie sich um die mittig stehende Pause). Prototyp der Bildanalyse (Phase 2) findet Taktstriche und Ziffernspalten im Beispielblatt; Bindebögen/Rutschzeichen erzeugen Zusatzspalten → in #20 zusammenführen.
 - 2026-12-06: Erkennung als zentraler Teil bestätigt (Alex). Auslesung im Artefakt (#17) von Phase 5 in Phase 1; neue Phase 2 „Erkennung absichern“ (Bildabgleich, #18); Korrigieren/Wiedergabe/Lehrmodus rücken je eine Phase nach.
