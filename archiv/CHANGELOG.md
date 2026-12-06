@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.16 — 2026-12-06
+- **Rhythmus-Trainer Phase 4: Wiedergabe** (#9–#13).
+  - Gezupfter Gitarrenklang (Karplus-Strong, vorab in AudioBuffer gerechnet), Tonhöhe aus Saite/Bund + Capo,
+    „X“ als Rauschklick, Flageolett als Sinus; Saite wird beim nächsten Anschlag gedämpft.
+  - Zeitplan aus den Notenwerten (25-ms-Takt, 200 ms Vorlauf), Metronom abschaltbar, Eins betont.
+  - Mitlaufender Strich und aktuelle Marke im Bild; Tempo 50–120 %, Schleife Takt von…bis.
+  - Triolen gleichmäßig, Swing-Achtel umschaltbar; nicht aufgehende Takte werden nicht gespielt.
+
 ## v1.15 — 2026-12-06
 - **Rhythmus-Trainer Phase 3: mehrere Screenshots, Korrigieren, Speichern** (#5–#8,
   Layout A „Seitenleiste“ nach Wahl von Alex).

@@ -123,6 +123,54 @@ const nachher = await pg.evaluate(() => JSON.stringify({p:state.piece, n:state.i
 const ohneCheck = j => JSON.parse(j, (k, v) => k === 'check' || k === 'snapped' ? undefined : v);
 assert.deepEqual(ohneCheck(nachher), ohneCheck(vorher));
 
+// ---------- Phase 4: Wiedergabe (K6, K7, K10) – geprüft wird der Zeitplan, nicht der Klang ----------
+await pg.goto('file://' + path.join(root, 'rhythmus.html'));
+await pg.setInputFiles('#f-img', svg);
+await pg.setInputFiles('#f-json', path.join(root, 'stuecke/uebung-1.json'));
+await pg.waitForSelector('circle.beat');
+assert.equal(await pg.inputValue('#n-bpm'), '80');
+await pg.fill('#n-bpm', '240'); await pg.press('#n-bpm', 'Enter');          // schnell, damit der Test kurz bleibt
+const warte = ms => new Promise(r => setTimeout(r, ms));
+const vierer = 60 / 240;                                                   // Sekunden je Viertel
+await pg.click('#b-play');
+await warte(1000);
+assert.ok(await pg.$('circle.beat.now'), 'Zählzeit leuchtet mit');
+assert.equal(await pg.$eval('line.playhead', l => l.getAttribute('visibility')), 'visible');
+await warte(1200);
+let log = await pg.evaluate(() => state.log);
+const t1 = log.filter(e => e.bar === 1 && e.kind === 'ton');
+assert.deepEqual(t1.map(e => +(e.t / vierer).toFixed(3)), [0, 0.75, 1, 2, 2.5, 3]);       // 8. 16 4 8 8 4
+assert.deepEqual(t1[0].midi, [48, 55, 60]);                                // C3 G3 C4 (Saite 5/3, 3/0, 2/1)
+assert.ok(t1[3].x, 'X-Anschlag als Klick');
+assert.deepEqual(log.filter(e => e.bar === 1 && e.kind === 'schlag').map(e => +(e.t / vierer).toFixed(3)), [0, 1, 2, 3]);
+const t2 = log.filter(e => e.bar === 2 && e.kind === 'ton').map(e => +(e.t / vierer).toFixed(3));
+assert.deepEqual(t2, [4, 6, 6.333, 6.667, 7]);                             // Halbe, Triole gleichmäßig (K10)
+await pg.click('#b-play');                                                 // Stopp
+assert.equal(await pg.textContent('#b-play'), '▶ Abspielen');
+// K7: Schleife Takt 2–2 bei 50 % → Takt 2 wiederholt sich, Viertel doppelt so lang
+await pg.check('#c-loop'); await pg.fill('#n-from', '2'); await pg.fill('#n-to', '2');
+await pg.$eval('#r-tempo', r => { r.value = 50; r.dispatchEvent(new Event('input')); r.dispatchEvent(new Event('change')); });
+assert.equal(await pg.textContent('#t-tempo'), '50 %');
+await pg.click('#b-play'); await warte(4600); await pg.click('#b-play');
+log = await pg.evaluate(() => state.log);
+const halbe = log.filter(e => e.kind === 'ton' && e.midi.includes(48)).map(e => +(e.t / (vierer * 2)).toFixed(2));
+assert.ok(halbe.length >= 2 && halbe[0] === 0 && halbe[1] === 4, 'Schleife: ' + halbe);
+assert.ok(log.every(e => e.bar === 2), 'nur Takt 2 in der Schleife');
+// K10: Swing verschiebt die Achtel auf „und“ auf 2/3 des Schlags
+await pg.uncheck('#c-loop'); await pg.check('#c-swing');
+await pg.$eval('#r-tempo', r => { r.value = 100; r.dispatchEvent(new Event('input')); r.dispatchEvent(new Event('change')); });
+await pg.click('#b-play'); await warte(1300); await pg.click('#b-play');
+log = await pg.evaluate(() => state.log);
+assert.deepEqual(log.filter(e => e.bar === 1 && e.kind === 'ton').map(e => +(e.t / vierer).toFixed(3)), [0, 0.75, 1, 2, 2.667, 3]);
+// ohne Schleife endet die Wiedergabe von selbst (6 Takte bei ♩=240 ≈ 5,5 s)
+await pg.uncheck('#c-swing'); await pg.click('#b-play'); await warte(6500);
+assert.equal(await pg.textContent('#b-play'), '▶ Abspielen');
+// fehlerhafter Takt wird nicht stillschweigend gespielt
+await pg.evaluate(() => { state.piece.bars[0].notes[0].d = '8'; render(); });
+await pg.click('#b-play');
+assert.match(await pg.textContent('#status'), /Takt 1 geht nicht auf/);
+assert.equal(await pg.textContent('#b-play'), '▶ Abspielen');
+
 assert.deepEqual(errors, []);
 await browser.close();
 console.log('✓ UI-Test grün');

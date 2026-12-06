@@ -27,6 +27,12 @@ button:hover,.btn:hover{border-color:var(--brass)}
 button.primary{background:var(--brass);color:#1d1d1d;border-color:var(--brass);font-weight:600}
 button:disabled{opacity:.5;cursor:default}
 .btn input{display:none}
+#player{margin-top:8px}
+#player input[type=range]{width:140px;accent-color:var(--brass)}
+#player input[type=number]{font:inherit;width:64px;color:var(--text);background:var(--field);border:1px solid var(--ink-3);border-radius:6px;padding:6px}
+#player .grp{display:flex;align-items:center;gap:6px}
+#b-play{min-width:120px}
+circle.beat.now{fill:#e0533a;stroke:#7a1f10}
 #status{margin-top:8px;color:var(--muted);min-height:1.4em;white-space:pre-wrap}
 #status.err{color:#ff8a7a}
 main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;padding:16px}
@@ -81,6 +87,14 @@ button.on{background:var(--brass);color:#1d1d1d;border-color:var(--brass)}
     </label>
     <button id="b-prompt" title="Für das Auslesen im Chat mit Claude">Prompt für den Chat kopieren</button>
     <button id="b-copy" title="Claudes Auslesung als JSON in die Zwischenablage – zum Weitergeben" disabled>Auslesung kopieren</button>
+  </div>
+  <div class="bar" id="player">
+    <button id="b-play" class="primary" disabled>▶ Abspielen</button>
+    <span class="grp">♩ = <input type="number" id="n-bpm" min="20" max="300" value="80" aria-label="Grundtempo"></span>
+    <span class="grp">Tempo <input type="range" id="r-tempo" min="50" max="120" step="5" value="100" aria-label="Tempo in Prozent"> <span id="t-tempo">100 %</span></span>
+    <label class="grp"><input type="checkbox" id="c-metro" checked> Metronom</label>
+    <label class="grp"><input type="checkbox" id="c-swing"> Swing</label>
+    <span class="grp"><label><input type="checkbox" id="c-loop"> Schleife</label> Takt <input type="number" id="n-from" min="1" value="1" aria-label="Schleife von Takt"> bis <input type="number" id="n-to" min="1" value="1" aria-label="Schleife bis Takt"></span>
   </div>
   <div id="status">Screenshots hinzufügen (auch mehrere, oder mit Strg+V einfügen), dann auslesen lassen – oder ein gespeichertes Stück laden.</div>
 </header>
@@ -203,7 +217,7 @@ function analyzeBar(bar, countMode){
     }
     beats.push({n:k + 1, tick, x: hit && !onlyRest && Number.isFinite(hit.x) ? hit.x : xAt(tick), kind, note: hit ? hit.i : null});
   }
-  return {expected, actual, ok, msg, beats, events};
+  return {expected, actual, ok, msg, beats, events, xAt};
 }
 
 /** Liest ein Stück (Format rhythmus/1) tolerant ein; wirft bei Unbrauchbarem. */
@@ -440,6 +454,46 @@ function editDur(d, action){
   else { p.base = Number(action); }
   return formatDur(p);
 }
+/* ---------- Wiedergabe (Phase 4, #9–#13) ---------- */
+const OPEN_MIDI = [64, 59, 55, 50, 45, 40];          // Saite 1 (hohe e) … 6 (tiefe E), Standardstimmung
+const FLAGEOLETT = {12:12, 7:19, 5:24, 19:19, 24:24, 4:28, 9:28};   // natürliche Flageoletts: Bund → Halbtöne über leer
+/** Klingende Tonhöhe (MIDI) einer Saite/eines Bunds; Kapodaster erhöht alles. null für gedämpft. */
+function midiOf(st, capo){
+  if (st.k === 'x' || !(st.s >= 1 && st.s <= 6)) return null;
+  const up = st.k === 'h' ? (FLAGEOLETT[st.f] ?? st.f) : st.f;
+  return OPEN_MIDI[st.s - 1] + up + (capo || 0);
+}
+/** Swing: die Achtel auf „und“ (Mitte des Viertels) rückt auf 2/3 – Triolen und Sechzehntel bleiben. */
+function swingTick(tick){
+  const q = TICKS_PER_QUARTER, p = ((tick % q) + q) % q;
+  return p === q / 2 ? tick + q / 6 : tick;
+}
+/**
+ * Zeitplan in Ticks über die Takte from…to (Indizes, inklusive).
+ * events: Anschläge/Pausen {tick, bar, i, kind:'ton'|'pause', strings}; gebundene Töne erzeugen keinen Anschlag.
+ * beats: Zählzeiten {tick, bar, n}; bars: {bar, start, len}.
+ */
+function buildTimeline(piece, countMode, opt = {}){
+  const from = opt.from ?? 0, to = opt.to ?? piece.bars.length - 1;
+  const events = [], beats = [], bars = [], bad = [];
+  let t0 = 0;
+  for (let bi = from; bi <= to; bi++){
+    const bar = piece.bars[bi], a = analyzeBar(bar, countMode);
+    if (!a.ok) bad.push(bi);
+    const swing = opt.swing && bar.time[1] === 4;
+    for (const e of a.events){
+      const n = bar.notes[e.i];
+      if (e.tie) continue;
+      events.push({tick:t0 + (swing ? swingTick(e.start) : e.start), bar:bi, i:e.i,
+        kind:e.rest ? 'pause' : 'ton', strings:e.rest ? [] : n.strings});
+    }
+    for (const b of a.beats) beats.push({tick:t0 + b.tick, bar:bi, n:b.n});
+    const len = a.ok ? a.actual : a.expected;
+    bars.push({bar:bi, start:t0, len});
+    t0 += len;
+  }
+  return {events, beats, bars, total:t0, bad};
+}
 /* LOGIK-ENDE */
 
 /* ============================================================
@@ -486,6 +540,7 @@ function updateButtons(){
   $('b-save').disabled = !state.piece;
   $('b-edit').disabled = !state.piece;
   $('b-copy').disabled = !state.raw;
+  $('b-play').disabled = !state.piece;
   $('b-edit').classList.toggle('on', state.edit);
   $('editor').hidden = !(state.edit && state.piece);
   updateReadButton();
@@ -520,6 +575,7 @@ function render(){
     page.append(img, svg); sheet.append(page);
     return {svg, w:im.w, h:im.h};
   });
+  state.pages = pages;
   const p = state.piece; updateButtons(); renderEditor();
   if (!p) return;
   const cm = $('s-count').value;
@@ -576,6 +632,7 @@ function render(){
     }
     pg.svg.append(g);
   });
+  for (const pg of pages){ pg.ph = el('line', {'class':'playhead', stroke:'#e0533a', 'stroke-width':Math.max(2, pg.w * 0.002), visibility:'hidden'}); pg.svg.append(pg.ph); }
   const A = state.align;
   const al = !A ? '' : A.raster ? ` · Taktraster aus dem Bild, ${A.moved} Positionen korrigiert`
     : ` · ACHTUNG: im Bild ${A.slotsImage} Takte, ausgelesen ${A.slotsRead} – Zuordnung unsicher`;
@@ -642,6 +699,7 @@ function realign(){
 function loadPiece(raw){
   state.raw = raw;
   state.piece = normalizePiece(raw);
+  pieceLoaded();
   $('s-count').value = state.piece.countMode;
   state.sel = null;
   realign();
@@ -673,6 +731,7 @@ async function openFile(raw){
   state.raw = raw;
   state.piece = normalizePiece(raw);
   state.piece.aligned = !!raw.aligned;
+  pieceLoaded();
   $('s-count').value = state.piece.countMode;
   state.sel = null; state.align = null;
   realign(); render();
@@ -834,6 +893,167 @@ $('b-read').onclick = async () => {
   } finally { ctl = null; $('b-stop').hidden = true; updateReadButton(); }
 };
 $('b-stop').onclick = () => ctl && ctl.abort();
+
+/* ============================================================
+   7. WIEDERGABE (Web Audio): gezupfter Saitenklang (Karplus-Strong), Metronom, Zeiger, Schleife
+   ============================================================ */
+const player = {ac:null, master:null, playing:false, tl:null, start:0, spt:0, iE:0, iB:0, loopOff:0, timer:0, raf:0, strings:{}, cache:new Map(), from:0};
+state.log = [];                                       // geplante Klänge (für Tests): {t, kind, midi, bar, n}
+
+function pieceLoaded(){
+  const p = state.piece; if (!p) return;
+  $('n-bpm').value = p.tempo > 0 ? p.tempo : 80;
+  $('n-from').max = $('n-to').max = p.bars.length;
+  $('n-from').value = 1; $('n-to').value = Math.min(p.bars.length, 2);
+}
+function bpm(){ return Math.max(20, Number($('n-bpm').value) || 80) * Number($('r-tempo').value) / 100; }
+
+/** Karplus-Strong: Rauschen durch eine Verzögerungsschleife mit Tiefpass → gezupfte Saite. Einmal je Tonhöhe berechnet. */
+function pluckBuffer(midi){
+  const key = 'p' + midi; if (player.cache.has(key)) return player.cache.get(key);
+  const ac = player.ac, sr = ac.sampleRate, f = 440 * 2 ** ((midi - 69) / 12);
+  const N = Math.max(2, Math.round(sr / f)), len = Math.round(sr * 2.4), out = new Float32Array(len);
+  let prev = 0;
+  for (let k = 0; k < N; k++){ const r = Math.random() * 2 - 1; prev = prev * 0.5 + r * 0.5; out[k] = prev; }   // weicher Anschlag
+  const decay = 0.9965 - Math.max(0, midi - 60) * 0.00006;
+  for (let k = N; k < len; k++) out[k] = decay * 0.5 * (out[k - N] + out[k - N + 1]);
+  let m = 0; for (let k = 0; k < len; k++) m = Math.max(m, Math.abs(out[k]));
+  const buf = ac.createBuffer(1, len, sr); buf.copyToChannel(out.map(v => v / (m || 1) * 0.8), 0);
+  player.cache.set(key, buf); return buf;
+}
+function harmBuffer(midi){
+  const key = 'h' + midi; if (player.cache.has(key)) return player.cache.get(key);
+  const ac = player.ac, sr = ac.sampleRate, f = 440 * 2 ** ((midi - 69) / 12), len = Math.round(sr * 2), out = new Float32Array(len);
+  for (let k = 0; k < len; k++){ const t = k / sr; out[k] = (Math.sin(2 * Math.PI * f * t) + 0.25 * Math.sin(4 * Math.PI * f * t)) * Math.exp(-t * 2.2) * Math.min(1, t * 400) * 0.6; }
+  const buf = ac.createBuffer(1, len, sr); buf.copyToChannel(out, 0); player.cache.set(key, buf); return buf;
+}
+function noiseBuffer(){
+  if (player.cache.has('x')) return player.cache.get('x');
+  const ac = player.ac, sr = ac.sampleRate, len = Math.round(sr * 0.06), out = new Float32Array(len);
+  let prev = 0; for (let k = 0; k < len; k++){ prev = prev * 0.6 + (Math.random() * 2 - 1) * 0.4; out[k] = prev * Math.exp(-k / sr * 70); }
+  const buf = ac.createBuffer(1, len, sr); buf.copyToChannel(out, 0); player.cache.set('x', buf); return buf;
+}
+function playBuf(buf, when, gain, dest){
+  const src = player.ac.createBufferSource(), g = player.ac.createGain();
+  src.buffer = buf; g.gain.value = gain; src.connect(g).connect(dest || player.master); src.start(when);
+  return g;
+}
+/** Saite abdämpfen (neuer Anschlag auf derselben Saite, Pause oder „X“). */
+function damp(s, when){ const g = player.strings[s]; if (g){ g.gain.setTargetAtTime(0, when, 0.012); delete player.strings[s]; } }
+
+function scheduleEvent(e, when, barNr){
+  if (e.kind === 'pause'){ for (const s in player.strings) damp(s, when); state.log.push({t:when - player.start, kind:'pause', bar:barNr}); return; }
+  const sorted = [...e.strings].sort((a, b) => b.s - a.s);           // Abschlag: tiefe Saite zuerst
+  const midis = [];
+  sorted.forEach((st, k) => {
+    const t = when + k * 0.012;
+    damp(st.s, t);
+    if (st.k === 'x'){ playBuf(noiseBuffer(), t, 0.5); return; }
+    const m = midiOf(st, state.piece.capo); if (m == null) return;
+    midis.push(m);
+    player.strings[st.s] = playBuf(st.k === 'h' ? harmBuffer(m) : pluckBuffer(m), t, 0.55 / Math.sqrt(sorted.length));
+  });
+  state.log.push({t:when - player.start, kind:'ton', midi:midis, x:sorted.some(st => st.k === 'x'), bar:barNr});
+}
+function click(when, strong){
+  const ac = player.ac, o = ac.createOscillator(), g = ac.createGain();
+  o.frequency.value = strong ? 1600 : 1100; g.gain.setValueAtTime(0.0001, when);
+  g.gain.exponentialRampToValueAtTime(strong ? 0.35 : 0.22, when + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, when + 0.05);
+  o.connect(g).connect(player.master); o.start(when); o.stop(when + 0.06);
+}
+function tick2sec(t){ return player.start + (t + player.loopOff) * player.spt; }
+
+function scheduler(){
+  const tl = player.tl, horizon = player.ac.currentTime + 0.2;
+  for (;;){
+    const e = tl.events[player.iE], b = tl.beats[player.iB];
+    const te = e ? tick2sec(e.tick) : Infinity, tb = b ? tick2sec(b.tick) : Infinity;
+    if (te === Infinity && tb === Infinity){              // Zeitplan zu Ende: Schleife oder Schluss
+      if ($('c-loop').checked){ player.loopOff += tl.total; player.iE = player.iB = 0; continue; }
+      if (player.ac.currentTime > tick2sec(tl.total) + 0.3) stop();
+      break;
+    }
+    if (Math.min(te, tb) > horizon) break;
+    if (tb <= te){
+      if ($('c-metro').checked) click(tb, b.n === 1);
+      state.log.push({t:tb - player.start, kind:'schlag', n:b.n, bar:b.bar + 1});
+      player.iB++;
+    } else { scheduleEvent(e, te, e.bar + 1); player.iE++; }
+  }
+}
+function drawPlayhead(){
+  if (!player.playing) return;
+  const tl = player.tl, p = state.piece;
+  let t = (player.ac.currentTime - player.start) / player.spt;
+  if (t >= 0 && $('c-loop').checked) t = t % tl.total;
+  for (const pg of state.pages || []) pg.ph.setAttribute('visibility', 'hidden');
+  document.querySelectorAll('circle.beat.now').forEach(c => c.classList.remove('now'));
+  const seg = t < 0 ? null : tl.bars.find(s => t >= s.start && t < s.start + s.len);
+  if (seg){
+    const bar = p.bars[seg.bar], sys = p.systems[bar.sys], pg = state.pages[sys.img];
+    const a = analyzeBar(bar, $('s-count').value), local = t - seg.start;
+    if (pg){
+      const x = a.xAt(local) / 1000 * pg.w;
+      pg.ph.setAttribute('x1', x); pg.ph.setAttribute('x2', x);
+      pg.ph.setAttribute('y1', sys.y0 / 1000 * pg.h); pg.ph.setAttribute('y2', sys.y1 / 1000 * pg.h);
+      pg.ph.setAttribute('visibility', 'visible');
+    }
+    const bt = beatTicks(bar.time, $('s-count').value), n = Math.floor(local / bt) + 1;
+    const c = document.querySelector(`g[data-bar="${seg.bar + 1}"] circle.beat[data-n="${n}"]`);
+    if (c) c.classList.add('now');
+  }
+  player.raf = requestAnimationFrame(drawPlayhead);
+}
+
+function play(fromBar){
+  const p = state.piece; if (!p) return;
+  const n = p.bars.length;
+  let from = 0, to = n - 1;
+  if ($('c-loop').checked){
+    from = Math.min(n, Math.max(1, Number($('n-from').value) || 1)) - 1;
+    to = Math.min(n, Math.max(from + 1, Number($('n-to').value) || from + 1)) - 1;
+  }
+  if (fromBar != null && fromBar >= from && fromBar <= to) from = fromBar;
+  const tl = buildTimeline(p, $('s-count').value, {from, to, swing:$('c-swing').checked});
+  if (tl.bad.length){
+    status(`Takt ${tl.bad.map(b => b + 1).join(', ')} geht nicht auf – erst korrigieren (Bearbeiten) oder per Schleife auslassen.`, true);
+    return;
+  }
+  if (!player.ac){ const AC = window.AudioContext || window.webkitAudioContext; if (!AC){ status('Dieser Browser kann keinen Ton ausgeben.', true); return; } player.ac = new AC(); }
+  player.ac.resume();
+  player.master = player.ac.createGain(); player.master.gain.value = 0.9; player.master.connect(player.ac.destination);
+  Object.assign(player, {tl, spt:60 / bpm() / TICKS_PER_QUARTER, start:player.ac.currentTime + 0.15, iE:0, iB:0, loopOff:0, strings:{}, playing:true, from});
+  state.log = [];
+  scheduler(); clearInterval(player.timer); player.timer = setInterval(scheduler, 25);
+  cancelAnimationFrame(player.raf); player.raf = requestAnimationFrame(drawPlayhead);
+  $('b-play').textContent = '■ Stopp';
+}
+function stop(){
+  if (!player.playing) return;
+  player.playing = false; clearInterval(player.timer); cancelAnimationFrame(player.raf);
+  const m = player.master; if (m){ m.gain.setTargetAtTime(0, player.ac.currentTime, 0.02); setTimeout(() => m.disconnect(), 300); }
+  for (const pg of state.pages || []) pg.ph && pg.ph.setAttribute('visibility', 'hidden');
+  document.querySelectorAll('circle.beat.now').forEach(c => c.classList.remove('now'));
+  $('b-play').textContent = '▶ Abspielen';
+}
+/** Takt, der gerade klingt (für Neustart nach Tempowechsel). */
+function currentBar(){
+  if (!player.playing) return null;
+  let t = (player.ac.currentTime - player.start) / player.spt; if ($('c-loop').checked) t = t % player.tl.total;
+  const seg = player.tl.bars.find(s => t >= s.start && t < s.start + s.len); return seg ? seg.bar : null;
+}
+function restartIfPlaying(){ if (player.playing){ const b = currentBar(); stop(); play(b); } }
+
+$('b-play').onclick = () => player.playing ? stop() : play();
+$('r-tempo').oninput = () => { $('t-tempo').textContent = $('r-tempo').value + ' %'; };
+$('r-tempo').onchange = restartIfPlaying;
+$('n-bpm').onchange = () => { if (state.piece) state.piece.tempo = Number($('n-bpm').value) || 0; restartIfPlaying(); };
+$('c-swing').onchange = restartIfPlaying;
+$('c-loop').onchange = restartIfPlaying;
+$('n-from').onchange = $('n-to').onchange = () => { if ($('c-loop').checked) restartIfPlaying(); };
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && !(e.target && /INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName)) && state.piece){ e.preventDefault(); $('b-play').click(); }
+});
 
 render();
 </script>

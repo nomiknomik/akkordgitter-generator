@@ -21,6 +21,11 @@ Als claude.ai-Artefakt (mit Auslesen): https://claude.ai/artifact/4uzUM3hnkV5Cr9
 5. **Stück speichern** legt eine Datei `*.rhythmus.json` an – Auslesung, Korrekturen und Bilder zusammen.
    **Stück laden** stellt alles wieder her (auch auf GitHub Pages ohne Claude).
 6. Bei 6/8 (9/8, 12/8) wählt **Zählweise** zwischen 1-2-3-4-5-6 und „1 und 2“.
+7. **Abspielen** (oder Leertaste) spielt das Stück mit Gitarrenklang; ein roter Strich und die rote Marke laufen
+   im Bild mit. Ton = Saite/Bund + Capo (klingende Tonhöhe), „X“ = gedämpfter Klick, `<12>` = Flageolett.
+   ♩-Zahl kommt aus der Auslesung (sonst 80), **Tempo** 50–120 % davon. **Metronom** klickt die Zählzeiten
+   (Eins betont), **Swing** spielt die zweite Achtel auf ⅔ des Schlags, **Schleife** wiederholt Takt von…bis.
+   Ein roter (nicht aufgehender) Takt wird nicht gespielt – erst korrigieren.
 
 Marken: ● gefüllt = Schlag fällt auf einen Anschlag · ◌ gestrichelt = Schlag liegt in einem gehaltenen Ton ·
 ○ grau = Schlag fällt auf eine Pause.
@@ -63,6 +68,7 @@ python3 tools/rhythmus_testblatt.py    # erzeugt stuecke/uebung-1.svg/.json neu
 `stuecke/` enthält nur **selbst gesetzte** Übungen. Fremde Notenblätter gehören nicht ins öffentliche Repo.
 
 ## Grenzen
+- Klang ist synthetisch (Karplus-Strong) und nur am echten Gerät zu beurteilen; Bindebögen klingen als gehaltener Ton, Hammer-on/Slide nicht eigens.
 - Auf dem Handy ist das Blatt klein – Korrigieren besser am PC (Zoom ggf. später).
 - Claudes Positionsangaben sind nur Schätzungen. Die App bestimmt das **Taktraster aus dem Bild**: Tab-Systeme,
   Taktstriche, Ziffernspalten (`findStructure`). Stimmt die Zahl der Taktfelder mit der Zahl der ausgelesenen

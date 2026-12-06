@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const src = readFileSync(new URL('../rhythmus.html', import.meta.url), 'utf8');
 const code = src.slice(src.indexOf('/* LOGIK-ANFANG */'), src.indexOf('/* LOGIK-ENDE */'));
-const L = new Function(code + 'return {ticksOf, barTicks, beatTicks, analyzeBar, normalizePiece, fmt, matchColumns, mergeReadouts, reorderPiece, removeImageFromPiece, editDur};')();
+const L = new Function(code + 'return {ticksOf, barTicks, beatTicks, analyzeBar, normalizePiece, fmt, matchColumns, mergeReadouts, reorderPiece, removeImageFromPiece, editDur, midiOf, swingTick, buildTimeline};')();
 let n = 0; const ok = (name, fn) => { fn(); n++; console.log('✓', name); };
 
 ok('Notenwerte in Ticks', () => {
@@ -76,5 +76,30 @@ ok('Mehrere Bilder: zusammenführen, umsortieren, entfernen', () => {
 ok('Notenwert-Knöpfe', () => {
   assert.equal(L.editDur('8', 'dot'), '8.'); assert.equal(L.editDur('8.', 'dot'), '8..'); assert.equal(L.editDur('8..', 'dot'), '8');
   assert.equal(L.editDur('8.', '16'), '16.'); assert.equal(L.editDur('8', 'trip'), '8t'); assert.equal(L.editDur('8+16', '4'), '4');
+});
+ok('Tonhöhe aus Saite/Bund/Kapodaster', () => {
+  assert.equal(L.midiOf({s:1, f:0, k:'n'}, 0), 64);          // e'
+  assert.equal(L.midiOf({s:6, f:3, k:'n'}, 0), 43);          // G
+  assert.equal(L.midiOf({s:5, f:3, k:'n'}, 1), 49);          // C + Capo 1 = Cis
+  assert.equal(L.midiOf({s:3, f:12, k:'h'}, 1), 55 + 12 + 1); // Flageolett 12 = Oktave
+  assert.equal(L.midiOf({s:3, f:7, k:'h'}, 0), 55 + 19);      // Flageolett 7 = Oktave + Quinte
+  assert.equal(L.midiOf({s:4, f:0, k:'x'}, 0), null);
+});
+ok('Swing: nur die Achtel auf „und“', () => {
+  assert.equal(L.swingTick(24), 32); assert.equal(L.swingTick(72), 80);
+  assert.equal(L.swingTick(16), 16); assert.equal(L.swingTick(36), 36); assert.equal(L.swingTick(48), 48);
+});
+ok('Zeitplan: Ticks, Bögen, Triolen, Swing, fehlerhafte Takte', () => {
+  const p = L.normalizePiece({bars:[
+    {time:[4, 4], notes:[{d:'8', strings:[{s:1, f:0}]}, {d:'8', strings:[{s:1, f:0}]}, {d:'4', tie:true, strings:[{s:1, f:0}]}, {d:'2', rest:true}]},
+    {notes:[{d:'2'}, {d:'8t'}, {d:'8t'}, {d:'8t'}, {d:'4'}]},
+    {notes:[{d:'2'}]}]});
+  const a = L.buildTimeline(p, 'einzeln', {from:0, to:1});
+  assert.deepEqual(a.events.map(e => e.tick + e.kind[0]), ['0t', '24t', '96p', '192t', '288t', '304t', '320t', '336t']);   // Bogen ohne Anschlag
+  assert.equal(a.total, 384); assert.deepEqual(a.beats.map(b => b.tick), [0, 48, 96, 144, 192, 240, 288, 336]);
+  const sw = L.buildTimeline(p, 'einzeln', {from:0, to:1, swing:true});
+  assert.deepEqual(sw.events.map(e => e.tick).slice(0, 2), [0, 32]);
+  assert.deepEqual(sw.events.map(e => e.tick).slice(4, 7), [288, 304, 320]);   // Triolen unverändert gleichmäßig
+  assert.deepEqual(L.buildTimeline(p, 'einzeln').bad, [2]);
 });
 console.log(`${n} Prüfungen grün`);
