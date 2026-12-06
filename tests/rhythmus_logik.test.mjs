@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const src = readFileSync(new URL('../rhythmus.html', import.meta.url), 'utf8');
 const code = src.slice(src.indexOf('/* LOGIK-ANFANG */'), src.indexOf('/* LOGIK-ENDE */'));
-const L = new Function(code + 'return {ticksOf, barTicks, beatTicks, analyzeBar, normalizePiece, fmt, matchColumns, mergeReadouts, reorderPiece, removeImageFromPiece, editDur, midiOf, swingTick, buildTimeline, durInfo, countSyllables, beatsText};')();
+const L = new Function(code + 'return {ticksOf, barTicks, beatTicks, analyzeBar, normalizePiece, fmt, matchColumns, mergeReadouts, reorderPiece, removeImageFromPiece, editDur, midiOf, swingTick, buildTimeline, durInfo, countSyllables, beatsText, imageCheck};')();
 let n = 0; const ok = (name, fn) => { fn(); n++; console.log('✓', name); };
 
 ok('Notenwerte in Ticks', () => {
@@ -128,5 +128,15 @@ ok('Lehrmodus: Zählsilben 1 e + a (K5)', () => {
   const e = L.countSyllables({x0:0, x1:1000, time:[6, 8], notes:['8', '8', '8', '4.'].map(d => ({d}))}, 'einzeln');
   assert.deepEqual(e.map(x => x.syl), ['1', '2', '3', '4']);
   assert.equal(e[3].count, '4 + 5 + 6 +');
+});
+ok('Bildabgleich: fehlende und verschobene Anschläge (K11)', () => {
+  const st = [{s:1, f:0, k:'n'}];
+  const b = {cols:[100, 200, 300], tol:5, notes:[{x:100, strings:st}, {x:300, strings:st}, {x:250, rest:true, strings:[]}]};
+  let c = L.imageCheck(b);
+  assert.equal(c.msg, '3 Anschläge im Bild, 2 ausgelesen'); assert.deepEqual(c.extra, [200]); assert.deepEqual(c.miss, []);
+  b.notes.splice(1, 0, {x:212, strings:st});
+  c = L.imageCheck(b); assert.deepEqual(c.miss, [1]); assert.match(c.msg, /neben den Ziffern/);
+  b.notes[1].x = 202; assert.equal(L.imageCheck(b).ok, true);
+  assert.equal(L.imageCheck({notes:[]}), null);
 });
 console.log(`${n} Prüfungen grün`);

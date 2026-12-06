@@ -31,6 +31,8 @@ button:disabled{opacity:.5;cursor:default}
 #player input[type=range]{width:140px;accent-color:var(--brass)}
 #player input[type=number]{font:inherit;width:64px;color:var(--text);background:var(--field);border:1px solid var(--ink-3);border-radius:6px;padding:6px}
 #player .grp{display:flex;align-items:center;gap:6px}
+#player select{padding:6px 8px}
+.hint{color:var(--muted);font-size:12px}
 #b-play{min-width:120px}
 circle.beat.now{fill:#e0533a;stroke:#7a1f10}
 #status{margin-top:8px;color:var(--muted);min-height:1.4em;white-space:pre-wrap}
@@ -48,6 +50,8 @@ aside h2{margin:0 0 8px;font-size:15px}
 #bars li{padding:6px 8px;border-radius:4px;margin-bottom:4px;background:var(--field)}
 #bars li.ok::before{content:"✓ ";color:var(--good);font-weight:700}
 #bars li.bad{outline:1px solid var(--bad)}
+#bars li.warn{outline:1px solid #e67e22}
+#bars li.warn::before{content:"? ";color:#e67e22}
 #bars li.bad::before{content:"✗ ";color:#ff8a7a;font-weight:700}
 #bars li small{display:block;color:var(--muted)}
 .legend{margin-top:12px;color:var(--muted);font-size:12px}
@@ -105,6 +109,7 @@ summary{cursor:pointer;font-weight:600}
     <span class="grp">Tempo <input type="range" id="r-tempo" min="50" max="120" step="5" value="100" aria-label="Tempo in Prozent"> <span id="t-tempo">100 %</span></span>
     <label class="grp"><input type="checkbox" id="c-metro" checked> Metronom</label>
     <label class="grp"><input type="checkbox" id="c-swing"> Swing</label>
+    <span class="grp" title="Nur der Klang wird höher/tiefer – das Notenbild bleibt">Transponieren <select id="s-trans" aria-label="Transponieren in Halbtönen"></select> <span id="t-trans" class="hint"></span></span>
     <span class="grp"><label><input type="checkbox" id="c-loop"> Schleife</label> Takt <input type="number" id="n-from" min="1" value="1" aria-label="Schleife von Takt"> bis <input type="number" id="n-to" min="1" value="1" aria-label="Schleife bis Takt"></span>
   </div>
   <div id="status">Screenshots hinzufügen (auch mehrere, oder mit Strg+V einfügen), dann auslesen lassen – oder ein gespeichertes Stück laden.</div>
@@ -153,6 +158,7 @@ summary{cursor:pointer;font-weight:600}
           <button id="ed-prev" title="voriger Anschlag">‹ voriger</button><button id="ed-next" title="nächster Anschlag">nächster ›</button>
         </div>
         <div class="row"><button id="ed-add">Anschlag danach einfügen</button><button id="ed-del">Anschlag löschen</button></div>
+        <div class="row" id="ed-unsure-row"><span class="hint" id="ed-unsure"></span><button id="ed-okay" title="Am Bild verglichen – Vermerk entfernen">✓ geprüft</button></div>
         <div class="hint">Das ▾ lässt sich auch mit der Maus/dem Finger verschieben.</div>
       </div>
     </section>
@@ -264,10 +270,13 @@ function normalizePiece(raw){
         d: String(n.d ?? ''), x: n.x == null ? NaN : num(n.x, NaN), rest: !!n.rest, tie: !!n.tie,
         strings: (Array.isArray(n.strings) ? n.strings : []).map(s => ({s:num(s.s, 0), f:num(s.f, 0), k:['x','h'].includes(s.k) ? s.k : 'n'})),
         unsure: n.unsure ? String(n.unsure) : ''
-      }))
+      })),
+      ...(Array.isArray(b.cols) ? {cols:b.cols.map(Number).filter(Number.isFinite), tol:num(b.tol, 10)} : {}),
+      ...(Array.isArray(b.tab) && b.tab.length === 2 ? {tab:b.tab.map(Number)} : {})
     };
   });
   return {format:'rhythmus/1', title:String(raw.title || ''), tempo:num(raw.tempo, 0), capo:num(raw.capo, 0),
+          transpose:Math.max(-12, Math.min(12, Math.round(num(raw.transpose, 0)))),
           countMode: raw.countMode === 'gruppiert' ? 'gruppiert' : 'einzeln', systems, bars};
 }
 /* ---------- Bildanalyse (#19/#20): Tab-Systeme, Taktstriche, Ziffernspalten, Taktraster ----------
@@ -401,7 +410,8 @@ function alignPiece(piece, sts){
       }
       hit = best.h;
     }
-    bar.check = {image:cols.length, read:playable.length};
+    bar.cols = cols.map(toN); bar.tol = Math.round(tab.step * 0.6 / W * 1000 * 10) / 10;   // für den Bildabgleich (#18)
+    bar.tab = [Math.round(tab.top / st.H * 1000 * 10) / 10, Math.round(tab.bot / st.H * 1000 * 10) / 10];
     hit.forEach((x, k) => { if (x != null){ const n = playable[k]; if (Math.abs(toPx(n.x) - x) > 0.5) result.moved++; n.x = toN(x); n.snapped = true; } });
     result.bars++;
   };
@@ -432,6 +442,22 @@ function alignPiece(piece, sts){
   }
   return result;
 }
+/**
+ * Bildabgleich eines Takts (#18, K11) – live, also auch nach Handkorrekturen:
+ * Ziffernspalten im Bild ohne ausgelesenen Anschlag (extra) und Anschläge ohne Spalte (miss).
+ */
+function imageCheck(bar){
+  if (!Array.isArray(bar.cols)) return null;
+  const tol = bar.tol || 10;
+  const playable = bar.notes.map((n, i) => ({n, i})).filter(o => !o.n.rest && o.n.strings.length);
+  const near = (a, b) => Number.isFinite(a) && Math.abs(a - b) <= tol;
+  const extra = bar.cols.filter(c => !playable.some(o => near(o.n.x, c)));
+  const miss = playable.filter(o => !bar.cols.some(c => near(o.n.x, c))).map(o => o.i);
+  const msg = bar.cols.length !== playable.length ? `${bar.cols.length} Anschläge im Bild, ${playable.length} ausgelesen`
+    : extra.length || miss.length ? `${miss.length} Anschlag/Anschläge neben den Ziffern im Bild` : '';
+  return {image:bar.cols.length, read:playable.length, extra, miss, ok:!msg, msg};
+}
+
 /* ---------- Mehrere Bilder (Phase 3, #6) ---------- */
 /** Fügt Einzel-Auslesungen (je Bild eine, Reihenfolge = Bildreihenfolge) zu einem Stück zusammen. */
 function mergeReadouts(list){
@@ -665,16 +691,17 @@ function render(){
   const p = state.piece; updateButtons(); renderEditor(); renderLesson();
   if (!p) return;
   const cm = $('s-count').value;
-  let bad = 0;
+  let bad = 0, warn = 0;
   p.bars.forEach((bar, bi) => {
     const nr = bi + 1;                                   // fortlaufend über alle Bilder
     const a = analyzeBar(bar, cm); if (!a.ok) bad++;
-    const li = document.createElement('li'); li.className = a.ok ? 'ok' : 'bad';
+    const chk = imageCheck(bar), unsureNotes = bar.notes.some(n => n.unsure);
+    const isWarn = a.ok && ((chk && !chk.ok) || unsureNotes); if (isWarn) warn++;
+    const li = document.createElement('li'); li.className = !a.ok ? 'bad' : isWarn ? 'ok warn' : 'ok';
     if (state.sel && state.sel.b === bi) li.classList.add('sel');
     li.textContent = `Takt ${nr} · ${bar.time[0]}/${bar.time[1]} · ${a.msg}`;
     const unsure = bar.notes.map((n, i) => n.unsure ? `Anschlag ${i + 1}: ${n.unsure}` : '').filter(Boolean);
-    if (bar.check && bar.check.image !== bar.check.read)
-      unsure.unshift(`im Bild ${bar.check.image} Anschläge, ausgelesen ${bar.check.read}`);
+    if (chk && !chk.ok) unsure.unshift(chk.msg);
     if (unsure.length){ const sm = document.createElement('small'); sm.textContent = 'unsicher – ' + unsure.join(' · '); li.append(sm); }
     li.onclick = () => { if (!state.edit){ state.edit = true; } select(bi, state.sel && state.sel.b === bi ? state.sel.i : 0); };
     list.append(li);
@@ -691,6 +718,24 @@ function render(){
       g.append(el('text', {x:X(bar.x0) + 4, y:yBot + fs * (2.4 + ($('c-syl').checked ? 1.3 : 0)), 'font-size':fs, fill:'#c0392b', 'font-weight':700,
         'font-family':'Arial'}, `Takt ${nr}: ${a.msg}`));
     }
+    // Bildabgleich (#18): orange = im Bild nachsehen
+    const OR = '#e67e22', tabY0 = bar.tab ? Y(bar.tab[0]) : Y(sys.y1) - (Y(sys.y1) - Y(sys.y0)) * 0.3;
+    const markCol = (xn, cls, tip) => {
+      const w = Math.max(X(bar.tol || 10), fs * 0.8), x = X(xn);
+      const m = el('rect', {x:x - w, y:tabY0 - 4, width:w * 2, height:yBot - tabY0 + 8, rx:4, 'class':cls, fill:OR, 'fill-opacity':.15,
+        stroke:OR, 'stroke-width':2.5, 'stroke-dasharray':'5 3', 'pointer-events':'none'});
+      m.append(el('title', {}, tip)); g.append(m);
+      g.append(el('text', {x, y:tabY0 - 8, 'font-size':fs, 'text-anchor':'middle', 'font-weight':700, 'font-family':'Arial', fill:OR,
+        'class':cls + '-q', 'pointer-events':'none'}, '?'));
+    };
+    if (chk){
+      chk.extra.forEach(c => markCol(c, 'warn-col', `Takt ${nr}: Ziffer im Bild, aber kein Anschlag ausgelesen`));
+      chk.miss.forEach(i => markCol(bar.notes[i].x, 'warn-note', `Takt ${nr}, Anschlag ${i + 1}: ausgelesen, aber im Bild keine Ziffer an dieser Stelle`));
+    }
+    bar.notes.forEach((n, i) => { if (n.unsure && Number.isFinite(n.x) && !(chk && chk.miss.includes(i))) markCol(n.x, 'warn-unsure', `Takt ${nr}, Anschlag ${i + 1}: ${n.unsure}`); });
+    if (isWarn && chk && !chk.ok)
+      g.append(el('text', {x:X(bar.x0) + 4, y:yBot + fs * (2.4 + ($('c-syl').checked ? 1.3 : 0)), 'font-size':fs, fill:OR, 'font-weight':700,
+        'font-family':'Arial', 'class':'warn-msg'}, `Takt ${nr}: ${chk.msg}`));
     for (const b of a.beats){
       const x = X(b.x);
       g.append(el('line', {x1:x, y1:yTop + r, x2:x, y2:yBot, stroke: b.kind === 'pause' ? '#888' : '#d4ac33',
@@ -744,7 +789,8 @@ function render(){
     : ` · ACHTUNG: im Bild ${A.slotsImage} Takte, ausgelesen ${A.slotsRead} – Zuordnung unsicher`;
   const neu = state.images.some(im => im.unread) ? ' · neue Bilder noch nicht ausgelesen' : '';
   status(`${p.title ? p.title + ' · ' : ''}${p.bars.length} Takte${al}${neu} · ` +
-    (bad ? `${bad} Takt(e) gehen nicht auf – bitte dort genau hinsehen.` : 'alle Takte gehen auf.'), bad > 0 || (A && !A.raster));
+    (bad ? `${bad} Takt(e) gehen nicht auf – bitte dort genau hinsehen.` : 'alle Takte gehen auf.') +
+    (warn ? ` · ${warn} Takt(e) orange: Auslesung und Bild weichen ab – dort mit dem Notenblatt vergleichen.` : ''), bad > 0 || (A && !A.raster));
 }
 
 /* ============================================================
@@ -902,6 +948,7 @@ function renderEditor(){
     'Tab: ' + (n.strings.map(t => `Saite ${t.s}: ${t.k === 'x' ? 'X' : t.k === 'h' ? '<' + t.f + '>' : t.f}`).join(' · ') || '–');
   if (document.activeElement !== $('ed-d')) $('ed-d').value = n.d;
   $('ed-rest').checked = n.rest; $('ed-tie').checked = n.tie;
+  $('ed-unsure-row').hidden = !n.unsure; $('ed-unsure').textContent = n.unsure ? 'Claude unsicher: ' + n.unsure : '';
   $('ed-prev').disabled = s.i === 0 && s.b === 0;
   $('ed-next').disabled = s.i === bar.notes.length - 1 && s.b === state.piece.bars.length - 1;
 }
@@ -915,6 +962,7 @@ $('ed-d').onchange = () => {
   if (!Number.isFinite(ticksOf(v))){ status(`„${v}“ ist kein Notenwert (Beispiele: 4, 8., 16, 8t, 8+16).`, true); $('ed-d').value = n.d; return; }
   n.d = v; n.unsure = ''; changed();
 };
+$('ed-okay').onclick = () => { const n = selNote(); if (n){ n.unsure = ''; changed(); } };
 $('ed-rest').onchange = () => { const n = selNote(); if (n){ n.rest = $('ed-rest').checked; changed(); } };
 $('ed-tie').onchange = () => { const n = selNote(); if (n){ n.tie = $('ed-tie').checked; changed(); } };
 const nudge = dx => { const n = selNote(); if (n && Number.isFinite(n.x)){ n.x = Math.round((n.x + dx) * 10) / 10; changed(); } };
@@ -1083,6 +1131,14 @@ function pieceLoaded(){
   $('n-bpm').value = p.tempo > 0 ? p.tempo : 80;
   $('n-from').max = $('n-to').max = p.bars.length;
   $('n-from').value = 1; $('n-to').value = Math.min(p.bars.length, 2);
+  transHint();
+}
+/** Transpositions-Auswahl −12…+12 Halbtöne und Hinweis auf den gleichwertigen Kapodaster. */
+(function(){ for (let k = -12; k <= 12; k++){ const o = document.createElement('option'); o.value = k; o.textContent = (k > 0 ? '+' : k < 0 ? '−' : '±') + Math.abs(k) + ' HT'; $('s-trans').append(o); } $('s-trans').value = 0; })();
+function transHint(){
+  const p = state.piece, t = p ? p.transpose || 0 : 0, c = p ? p.capo || 0 : 0;
+  $('s-trans').value = t;
+  $('t-trans').textContent = !t ? '' : c + t >= 0 && c + t <= 12 ? `klingt wie Capo ${c + t}` : t < 0 ? 'tiefer als ohne Capo' : 'höher als Capo 12';
 }
 function bpm(){ return Math.max(20, Number($('n-bpm').value) || 80) * Number($('r-tempo').value) / 100; }
 
@@ -1127,7 +1183,7 @@ function scheduleEvent(e, when, barNr){
     const t = when + k * 0.012;
     damp(st.s, t);
     if (st.k === 'x'){ playBuf(noiseBuffer(), t, 0.5); return; }
-    const m = midiOf(st, state.piece.capo); if (m == null) return;
+    const m = midiOf(st, (state.piece.capo || 0) + (state.piece.transpose || 0)); if (m == null) return;   // Transposition: nur der Klang
     midis.push(m);
     player.strings[st.s] = playBuf(st.k === 'h' ? harmBuffer(m) : pluckBuffer(m), t, 0.55 / Math.sqrt(sorted.length));
   });
@@ -1235,6 +1291,7 @@ $('r-tempo').oninput = () => { $('t-tempo').textContent = $('r-tempo').value + '
 $('r-tempo').onchange = restartIfPlaying;
 $('n-bpm').onchange = () => { if (state.piece) state.piece.tempo = Number($('n-bpm').value) || 0; restartIfPlaying(); };
 $('c-swing').onchange = restartIfPlaying;
+$('s-trans').onchange = () => { if (state.piece){ state.piece.transpose = Number($('s-trans').value) || 0; transHint(); restartIfPlaying(); } };
 $('c-loop').onchange = restartIfPlaying;
 $('n-from').onchange = $('n-to').onchange = () => { if ($('c-loop').checked) restartIfPlaying(); };
 document.addEventListener('keydown', e => {

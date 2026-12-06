@@ -25,7 +25,8 @@ Als claude.ai-Artefakt (mit Auslesen): https://claude.ai/artifact/4uzUM3hnkV5Cr9
    im Bild mit. Ton = Saite/Bund + Capo (klingende Tonhöhe), „X“ = gedämpfter Klick, `<12>` = Flageolett.
    ♩-Zahl kommt aus der Auslesung (sonst 80), **Tempo** 50–120 % davon. **Metronom** klickt die Zählzeiten
    (Eins betont), **Swing** spielt die zweite Achtel auf ⅔ des Schlags, **Schleife** wiederholt Takt von…bis.
-   Ein roter (nicht aufgehender) Takt wird nicht gespielt – erst korrigieren.
+   Ein roter (nicht aufgehender) Takt wird nicht gespielt – erst korrigieren. **Transponieren** (±12 Halbtöne)
+   ändert nur den Klang, das Notenbild bleibt; daneben steht der gleichwertige Kapodaster („klingt wie Capo 3“).
 8. **Lernen** (#14–#16): eine Note im Blatt antippen → rechts unter „Notenwert“ Name, Dauer in Schlägen
    („punktierte Achtel · ¾ Schlag · gezählt 1 e +“), kleines Notenbild und Erklärung; **Ton anspielen** /
    **Takt anspielen** (einmal, mit Metronom). Nochmals antippen hebt die Wahl auf. **Zählsilben** schreibt
@@ -80,7 +81,10 @@ python3 tools/rhythmus_testblatt.py    # erzeugt stuecke/uebung-1.svg/.json neu
   Takte überein, ordnet sie der Reihe nach zu – System und Taktstriche kommen dann aus dem Bild, nicht aus der
   Schätzung (`alignPiece`). Sonst erscheint „im Bild n Takte, ausgelesen m“. Funktioniert bei sauberen Screenshots
   aus Notensatzprogrammen; bei Fotos oder schiefen Scans bleiben die Schätzungen stehen.
-- Je Takt Hinweis, wenn Bild und Auslesung verschieden viele Anschläge haben. Was Claude als Notenwert liest,
-  kann die App nur über die Taktsumme prüfen.
+- **Bildabgleich** (#18, K11): je Takt werden die Ziffernspalten im Bild mit den ausgelesenen Anschlägen verglichen –
+  live, also auch nach Korrekturen. **Orange** = dort mit dem Notenblatt vergleichen: gestrichelter Kasten um eine
+  Ziffer ohne Anschlag oder um einen Anschlag ohne Ziffer, dazu „Takt 5: 8 Anschläge im Bild, 7 ausgelesen“.
+  Auch Stellen, an denen Claude selbst unsicher war, werden orange; **✓ geprüft** im Bearbeiten-Feld nimmt den
+  Vermerk weg. Was Claude als Notenwert liest, kann die App nur über die Taktsumme (rot) prüfen.
 - **Auslesung kopieren** gibt Claudes Rohfassung als JSON aus – zum Speichern oder zur Fehlersuche.
 - Claude bekommt das Bild auf ca. 1,2 Megapixel verkleinert; sehr dichte Seiten besser zeilenweise ausschneiden.

@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.18 — 2026-12-06
+- **Rhythmus-Trainer #18 Bildabgleich (K11, Phase 2 abgeschlossen):** Ziffernspalten im Bild und ausgelesene
+  Anschläge werden je Takt live verglichen; Abweichungen und von Claude als unsicher gemeldete Stellen werden im
+  Blatt orange umrahmt, Takt in der Liste orange, Meldung „8 Anschläge im Bild, 7 ausgelesen“. „✓ geprüft“
+  entfernt einen Unsicherheitsvermerk. Spalten werden mit dem Stück gespeichert.
+- **Transponieren** ±12 Halbtöne (nur Klang), mit Hinweis auf den gleichwertigen Kapodaster; wird mitgespeichert.
+
 ## v1.17 — 2026-12-06
 - **Rhythmus-Trainer Phase 5: Lehrmodus** (#14–#16, K5).
   - Note antippen → Name, Dauer in Schlägen, Zählsilben, Notenbild, Erklärung (Punkt, Triole, Pause, Haltebogen);

@@ -221,6 +221,46 @@ assert.equal(await pg.textContent('#le-name'), 'punktierte Achtel');
 await pg.click('#b-edit');
 assert.ok(await pg.isHidden('#lehre'));
 
+// Transposition: nur der Klang (+2 Halbtöne)
+await pg.selectOption('#s-trans', '2');
+assert.equal(await pg.textContent('#t-trans'), 'klingt wie Capo 2');
+await pg.click('rect.hit[data-b="0"][data-i="0"]'); await pg.click('#le-note');
+log = await pg.evaluate(() => state.log);
+assert.deepEqual([...log[0].midi].sort((a, b) => a - b).slice(0, 3), [50, 57, 62]);
+assert.equal(await pg.evaluate(() => state.piece.transpose), 2);
+await pg.selectOption('#s-trans', '0');
+assert.equal(await pg.textContent('#t-trans'), '');
+
+// ---------- #18: Bildabgleich, Unsicheres markieren (K11) ----------
+await pg.goto('file://' + path.join(root, 'rhythmus.html'));
+await pg.setInputFiles('#f-img', svg);
+const k11 = JSON.parse(readFileSync(path.join(root, 'stuecke/uebung-1.json'), 'utf8'));
+const t3 = k11.bars[2].notes; k11.bars[2].notes = [{...t3[0], d:'2'}, t3[2]];     // Anschlag ausgelassen, Takt geht trotzdem auf
+await pg.setInputFiles('#f-json', write('k11.json', k11));
+await pg.waitForSelector('circle.beat');
+assert.match(await pg.textContent('#bars li:nth-child(3)'), /3 Anschläge im Bild, 2 ausgelesen/);
+assert.ok(await pg.$eval('#bars li:nth-child(3)', l => l.classList.contains('warn')));
+assert.equal(await pg.$$eval('g[data-bar="3"] .warn-col', r => r.length), 1);
+assert.equal(await pg.textContent('g[data-bar="3"] text.warn-msg'), 'Takt 3: 3 Anschläge im Bild, 2 ausgelesen');
+assert.match(await pg.textContent('#status'), /1 Takt\(e\) orange/);
+assert.equal(await pg.$$eval('.warn-col, .warn-note, .warn-unsure', r => r.length), 1, 'sonst nichts markiert');
+// Korrektur: Anschlag an der Ziffernspalte ergänzen → orange verschwindet
+await pg.evaluate(() => { const b = state.piece.bars[2]; b.notes[0].d = '4';
+  b.notes.splice(1, 0, {d:'4', x:b.cols[1], rest:false, tie:false, strings:[{s:3, f:0, k:'n'}], unsure:''}); render(); });
+assert.equal(await pg.$$eval('.warn-col, .warn-note', r => r.length), 0);
+assert.ok(!(await pg.$eval('#bars li:nth-child(3)', l => l.classList.contains('warn'))));
+// Anschlag neben der Ziffer → markiert
+await pg.evaluate(() => { const b = state.piece.bars[0]; b.notes[2].x = (b.cols[2] + b.cols[3]) / 2; render(); });
+assert.equal(await pg.$$eval('g[data-bar="1"] .warn-note', r => r.length), 1);
+assert.match(await pg.textContent('#bars li:nth-child(1)'), /neben den Ziffern/);
+// Claudes Unsicherheit → markiert, „✓ geprüft“ entfernt den Vermerk
+await pg.evaluate(() => { state.piece.bars[1].notes[0].unsure = 'Bund 3 oder 5?'; render(); });
+assert.equal(await pg.$$eval('g[data-bar="2"] .warn-unsure', r => r.length), 1);
+await pg.click('#bars li:nth-child(2)');
+assert.match(await pg.textContent('#ed-unsure'), /Bund 3 oder 5/);
+await pg.click('#ed-okay');
+assert.equal(await pg.$$eval('g[data-bar="2"] .warn-unsure', r => r.length), 0);
+
 assert.deepEqual(errors, []);
 await browser.close();
 console.log('✓ UI-Test grün');

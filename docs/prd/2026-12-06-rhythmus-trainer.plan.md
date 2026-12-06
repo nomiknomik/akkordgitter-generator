@@ -16,14 +16,14 @@
 **Fertig, wenn:**
 - [x] K2, K3, K4, K9 am Beispielstück erfüllt; Tests grün; Version in `archiv/CHANGELOG.md`
 
-## Phase 2: Erkennung absichern · Meilenstein 2
+## Phase 2: Erkennung absichern · Meilenstein 2 · ✅ erledigt v1.18, 2026-12-06
 **Ziel:** die App prüft die Auslesung unabhängig am Bild, sodass Alex nur rote Stellen ansehen muss.
 **Betrifft:** `rhythmus.html` (Bildanalyse im Canvas) · Recherche §2
 **Tests (zuerst rot):** Playwright mit eigenem Test-Screenshot: Taktstriche und Anschlagspalten je Takt = Sollwerte; ausgelassener Anschlag → Meldung (K11)
 **Aufgaben:**
 - [x] 1. Tab-Liniensystem und Taktstriche im Bild finden (#19)
 - [x] 2. Spalten der Tab-Ziffern (Anschläge) je Takt finden (#20)
-- [ ] 3. Ergebnis durch Taktprüfung und Bildabgleich, Unsicheres markieren (#18)
+- [x] 3. Ergebnis durch Taktprüfung und Bildabgleich, Unsicheres markieren (#18)
 **Fertig, wenn:** K11 erfüllt; Tests grün
 
 ## Phase 3: Mehrere Screenshots + Korrigieren · Meilenstein 3 · ✅ erledigt v1.15, 2026-12-06
@@ -69,6 +69,7 @@
 | K5 | 5 |
 
 ## Änderungen
+- 2026-12-06 v1.18 #18: Abgleich live statt einmalig beim Ausrichten, damit Korrekturen die Markierung sofort aufheben. Zusätzlich (Wunsch Alex) Transponieren, nur Klang.
 - 2026-12-06 v1.17 Phase 5: Note wird über eine unsichtbare Trefffläche je Anschlag angetippt (auch ohne Bearbeiten-Modus). Zählsilben in 16tel-Raster nur so fein wie nötig (Viertel = „2 +“, punktierte Achtel = „1 e +“). Nebenbei Fehler der Systemerkennung bei Blättern ohne Notenzeile behoben.
 - 2026-12-06 v1.16 Phase 4: ♩-Zahl aus der Auslesung, Tempo-Regler relativ dazu. Nicht aufgehende Takte werden bei der Wiedergabe abgelehnt statt falsch gespielt.
 - 2026-12-06 v1.15 Phase 3: Layout A (Seitenleiste) gewählt. Speichern im Artefakt braucht die Fähigkeit `downloads` (Downloads sind dort sonst gesperrt, Recherche §5 bestätigt). Gespeicherte Stücke enthalten die Bilder als data-URL und das Kennzeichen `aligned`, damit Handkorrekturen nicht überschrieben werden.
