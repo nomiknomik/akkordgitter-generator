@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const src = readFileSync(new URL('../rhythmus.html', import.meta.url), 'utf8');
 const code = src.slice(src.indexOf('/* LOGIK-ANFANG */'), src.indexOf('/* LOGIK-ENDE */'));
-const L = new Function(code + 'return {ticksOf, barTicks, beatTicks, analyzeBar, normalizePiece, fmt, matchColumns, mergeReadouts, reorderPiece, removeImageFromPiece, editDur, midiOf, swingTick, buildTimeline, durInfo, countSyllables, beatsText, imageCheck};')();
+const L = new Function(code + 'return {ticksOf, barTicks, beatTicks, analyzeBar, normalizePiece, fmt, matchColumns, mergeReadouts, reorderPiece, removeImageFromPiece, editDur, midiOf, swingTick, buildTimeline, durInfo, countSyllables, beatsText, imageCheck, passPercent};')();
 let n = 0; const ok = (name, fn) => { fn(); n++; console.log('✓', name); };
 
 ok('Notenwerte in Ticks', () => {
@@ -138,5 +138,9 @@ ok('Bildabgleich: fehlende und verschobene Anschläge (K11)', () => {
   c = L.imageCheck(b); assert.deepEqual(c.miss, [1]); assert.match(c.msg, /neben den Ziffern/);
   b.notes[1].x = 202; assert.equal(L.imageCheck(b).ok, true);
   assert.equal(L.imageCheck({notes:[]}), null);
+});
+ok('Übe-Tempo: 60 → 100 % in 5-%-Schritten je Durchlauf (R2)', () => {
+  assert.deepEqual([1, 2, 3, 8, 9, 20].map(n => L.passPercent(60, 100, n)), [60, 65, 70, 95, 100, 100]);
+  assert.equal(L.passPercent(100, 80, 5), 100);                 // Ziel unter Start → bleibt
 });
 console.log(`${n} Prüfungen grün`);

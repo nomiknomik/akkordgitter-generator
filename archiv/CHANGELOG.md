@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.20 — 2026-12-06
+- **Rhythmus-Trainer 2, Phase 1** (R1, R2): **Vorzähler** – ein Takt Klicks (Eins betont) in der Taktart des ersten
+  gespielten Takts. **Übe-Tempo** – mit Schleife nach jedem Durchlauf +5 % bis zum Zielwert; Anzeige
+  „Durchlauf n · x %“. Wiedergabe rechnet jetzt je Durchlauf mit eigener Startzeit und Tempo (`player.passes`).
+
 ## v1.19 — 2026-12-06
 - **Rhythmus-Trainer 2, Phase 0: HeroUI-Optik** (PRD `docs/prd/2026-12-06-rhythmus-trainer-2.md`, R8).
   HeroUI v3 (`@heroui/styles`, Apache-2.0) als vorkompiliertes CSS, per `tools/heroui_subset.py` auf die genutzten

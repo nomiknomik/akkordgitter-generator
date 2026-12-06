@@ -158,7 +158,7 @@ await pg.click('#b-play'); await warte(4600); await pg.click('#b-play');
 log = await pg.evaluate(() => state.log);
 const halbe = log.filter(e => e.kind === 'ton' && e.midi.includes(48)).map(e => +(e.t / (vierer * 2)).toFixed(2));
 assert.ok(halbe.length >= 2 && halbe[0] === 0 && halbe[1] === 4, 'Schleife: ' + halbe);
-assert.ok(log.every(e => e.bar === 2), 'nur Takt 2 in der Schleife');
+assert.ok(log.filter(e => e.kind !== 'durchlauf').every(e => e.bar === 2), 'nur Takt 2 in der Schleife');
 // K10: Swing verschiebt die Achtel auf „und“ auf 2/3 des Schlags
 await pg.uncheck('#c-loop'); await pg.check('#c-swing');
 await pg.$eval('#r-tempo', r => { r.value = 100; r.dispatchEvent(new Event('input')); r.dispatchEvent(new Event('change')); });
