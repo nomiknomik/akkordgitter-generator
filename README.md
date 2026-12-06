@@ -18,6 +18,7 @@ Akkordfolge in ein Akkordgitter im Stil der *Gypsy Jazz Chord eBooks*
 - Spieltechniken hörbar: Hammer-on, Pull-off, Slide, Palm-Mute
 - Handy: Blatt zoomen (auch mit zwei Fingern), Erklärung als einblendbares Feld
 - Oberfläche in der Optik von [HeroUI](https://heroui.com) – als eingebettetes CSS, ohne React und ohne Build
+  (seit v1.26 auch die Bedienleiste des Akkordgitters)
 
 Siehe `docs/rhythmus.md`.
 

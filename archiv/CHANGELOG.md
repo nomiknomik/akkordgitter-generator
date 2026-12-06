@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.26 — 2026-12-06
+- **Akkordgitter: Bedienleiste in HeroUI-Optik** – gleiches eingebettetes CSS wie der Rhythmus-Trainer
+  (`tools/heroui_subset.py` schreibt jetzt in beide Seiten). Karten statt Rahmen, Schalter statt Häkchen,
+  HeroUI-Knöpfe und -Felder, Akzent Messing. Alle IDs und das Verhalten unverändert; **Blatt und Druck
+  pixelgleich** (neuer Vorher/Nachher-Test `tests/akkordgitter_ui.test.mjs` gegen `archiv/v1.25/index.html`).
+- **Fehler behoben (seit v1.x):** Auf dem Handy blieb die Leiste beim Scrollen oben kleben und verdeckte das Blatt.
+- **Querverweise**: Akkordgitter → „Rhythmus-Trainer →“, Rhythmus-Trainer → „← Akkordgitter“ (im claude.ai-Artefakt
+  ausgeblendet, dort gibt es die Nachbarseite nicht).
+
 ## v1.25 — 2026-12-06
 - **Rhythmus-Trainer: Ausgleich messen** – „⏱ messen“ spielt 12 Klicks (♩ = 90), du tippst mit; die ersten 4
   zählen nicht, der Median der übrigen Abweichungen (`calibrateOffset`, auf 5 ms gerundet) wird als Ausgleich

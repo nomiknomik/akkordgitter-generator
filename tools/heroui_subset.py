@@ -3,8 +3,9 @@
 die rhythmus.html benutzt, und bettet es zwischen /* HEROUI-ANFANG */ … /* HEROUI-ENDE */ ein.
 
 Aufruf:
-  python3 tools/heroui_subset.py                      # lädt @heroui/styles per `npm pack` (Version unten)
-  python3 tools/heroui_subset.py pfad/heroui.min.css  # vorhandene Datei benutzen
+  python3 tools/heroui_subset.py                         # lädt @heroui/styles per `npm pack`, schreibt in beide Seiten
+  python3 tools/heroui_subset.py pfad/heroui.min.css     # vorhandene Datei benutzen
+  python3 tools/heroui_subset.py --ziel index.html       # nur eine Seite
 
 Behalten wird: @layer properties (Tailwind-Grundwerte), die Theme-Variablen (:root/.dark …),
 Regeln der Bausteine in KOMPONENTEN, benutzte @keyframes/@property. Weggelassen: Preflight (Reset),
@@ -16,7 +17,8 @@ import os, re, subprocess, sys, tarfile, tempfile
 VERSION = '3.2.8'
 KOMPONENTEN = ['button', 'button-group', 'chip', 'card', 'switch', 'input', 'kbd', 'separator', 'surface',
                'alert', 'label', 'description', 'toolbar', 'close-button', 'meter']
-HTML = os.path.join(os.path.dirname(__file__), '..', 'rhythmus.html')
+ROOT = os.path.join(os.path.dirname(__file__), '..')
+ZIELE = ['rhythmus.html', 'index.html']   # Seiten mit den Marken HEROUI-ANFANG/ENDE
 
 
 def laden(pfad):
@@ -201,7 +203,11 @@ def keyframes_kuerzen(bl):
 
 def main():
     global ALLE
-    css = laden(sys.argv[1] if len(sys.argv) > 1 else None)
+    args = sys.argv[1:]
+    ziele = ZIELE
+    if '--ziel' in args:
+        i = args.index('--ziel'); ziele = [args[i + 1]]; del args[i:i + 2]
+    css = laden(args[0] if args else None)
     css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
     ALLE = set(m for m in KLASSE.findall(css)) & set(re.findall(r'\.([a-z][a-z0-9-]*)__', css) + re.findall(r'\.([a-z][a-z0-9-]*)--', css) + KOMPONENTEN
                                                     + 'accordion autocomplete avatar badge breadcrumbs calendar checkbox color-area combo-box date-field disclosure drawer dropdown list-box menu modal popover radio select slider tabs table tag textfield toast tooltip number-field search-field input-group textarea skeleton spinner progress-bar progress-circle pagination link toggle-button fieldset sheet empty-state scroll-shadow typography'.split())
@@ -212,14 +218,16 @@ def main():
     out = text(bl)
     kopf = (f'/* HeroUI v{VERSION} (@heroui/styles, Apache-2.0, https://heroui.com) – gekürzt per tools/heroui_subset.py auf: '
             + ', '.join(KOMPONENTEN) + '. Nicht von Hand bearbeiten. */\n')
-    html = open(HTML, encoding='utf8').read()
     a, e = '/* HEROUI-ANFANG */', '/* HEROUI-ENDE */'
-    if a not in html:
-        sys.exit('Marken HEROUI-ANFANG/ENDE fehlen in rhythmus.html')
-    i, j = html.index(a) + len(a), html.index(e)
-    html = html[:i] + '\n' + kopf + out + '\n' + html[j:]
-    open(HTML, 'w', encoding='utf8').write(html)
-    print(f'{len(out) / 1024:.1f} KB eingebettet (Original {len(css) / 1024:.0f} KB)')
+    for ziel in ziele:
+        pfad = os.path.join(ROOT, ziel)
+        html = open(pfad, encoding='utf8').read()
+        if a not in html:
+            sys.exit(f'Marken HEROUI-ANFANG/ENDE fehlen in {ziel}')
+        i, j = html.index(a) + len(a), html.index(e)
+        html = html[:i] + '\n' + kopf + out + '\n' + html[j:]
+        open(pfad, 'w', encoding='utf8').write(html)
+        print(f'{ziel}: {len(out) / 1024:.1f} KB eingebettet (Original {len(css) / 1024:.0f} KB)')
 
 
 if __name__ == '__main__':

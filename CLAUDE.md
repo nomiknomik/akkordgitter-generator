@@ -2,7 +2,7 @@
 
 > **Einstiegspunkt für jeden neuen Chat.** Repo: `nomiknomik/akkordgitter-generator`
 > (öffentlich). Dateien per GitHub-API lesen (`github-push`-Skill) oder Repo klonen,
-> dann hier weiterlesen. Aktuelle Version: **v1.25**.
+> dann hier weiterlesen. Aktuelle Version: **v1.26**.
 >
 > Was als Nächstes geplant ist, steht in [`docs/roadmap.md`](docs/roadmap.md).
 
@@ -26,8 +26,9 @@ kommuniziert deutsch, mag knappe Antworten und achtet auf Token-Effizienz.
 |---|---|
 | `index.html` | die komplette App (HTML + CSS + JS in einer Datei) |
 | `rhythmus.html` | **Rhythmus-Trainer** (eigene Seite, Doku `docs/rhythmus.md`, Tests `tests/rhythmus_*`, HeroUI-Optik als eingebettetes CSS) |
-| `tools/heroui_subset.py` | kürzt HeroUI-CSS auf die genutzten Bausteine und bettet es in `rhythmus.html` ein (nicht von Hand pflegen) |
+| `tools/heroui_subset.py` | kürzt HeroUI-CSS auf die genutzten Bausteine und bettet es in `rhythmus.html` und `index.html` ein (nicht von Hand pflegen) |
 | `tools/hook_tests.sh` + `.claude/settings.json` | Claude-Code-Hook: nach jeder Änderung an `rhythmus.html` Syntax + Logiktests |
+| `tests/akkordgitter_ui.test.mjs` | Vorher/Nachher-Test des Akkordgitters gegen die eingefrorene Vorversion: Verhalten gleich, Blatt pixelgleich (PC, Druck, Handy) |
 | `README.md` | Kurzbeschreibung, Feature-Liste |
 | `CLAUDE.md` | diese Datei — Kontext, Architektur, Konventionen |
 | `docs/roadmap.md` | **geplante Arbeitspakete** — hier zuerst schauen |
@@ -103,7 +104,8 @@ Das `<script>` ist in nummerierte Abschnitte gegliedert — beim Bearbeiten
 - **Deutsch** in UI, Kommentaren und Doku.
 - Kein Framework, kein Build, **kein `localStorage`** (in claude.ai-Artefakten
   verboten) — Persistenz über JSON-Export/-Import. Ausnahme nur für die Optik:
-  HeroUI als *vorkompiliertes, eingebettetes CSS* ohne React (`docs/rhythmus.md`, „Optik“).
+  HeroUI als *vorkompiliertes, eingebettetes CSS* ohne React (`docs/rhythmus.md`, „Optik“) – im
+  Akkordgitter nur für die Bedienleiste; das Blatt bleibt eigenes CSS.
 - Die **Textquelle im Eingabefeld ist führend**; Klicks im Gitter schreiben dorthin
   zurück. Nie einen zweiten Zustand danebenlegen.
 - Neue Akkordqualität = **fünf** Stellen: `SHAPES`, `QMAP`, `QSHORT`, `QFAMILY`,

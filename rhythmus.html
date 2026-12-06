@@ -144,7 +144,8 @@ summary{cursor:pointer;font-weight:600}
 <header class="app-head">
   <div class="head-row">
     <h1>Rhythmus-<span>Trainer</span></h1>
-    <span class="chip chip--soft chip--accent chip--sm"><span class="chip__label" id="ver">v1.25</span></span>
+    <span class="chip chip--soft chip--accent chip--sm"><span class="chip__label" id="ver">v1.26</span></span>
+    <a id="l-akk" class="button button--ghost button--sm" href="index.html" title="Zum Akkordgitter" style="margin-left:auto;text-decoration:none">← Akkordgitter</a>
   </div>
   <div class="tb" role="toolbar" aria-label="Notenblatt">
     <label class="button button--secondary button--sm">Bilder hinzufügen<input type="file" id="f-img" accept="image/*" multiple></label>
@@ -1329,6 +1330,8 @@ const SAMPLE_FEHLER = {
 };
 function updateReadButton(){ $('b-read').hidden = !(sample && canImages); $('b-read').disabled = !state.images.length || !!ctl; }
 
+// im claude.ai-Artefakt gibt es die Nachbarseite nicht
+if (window.claude) $('l-akk').hidden = true;
 if (window.claude && typeof window.claude.use === 'function'){
   window.claude.use('sample').then(async s => {
     if (!s) return;
