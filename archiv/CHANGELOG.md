@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.22 — 2026-12-06
+- **Rhythmus-Trainer 2, Phase 3: Takt neu auslesen** (R5). Bei roten/orangen Takten „↻ neu auslesen“ in der
+  Taktliste (und im Bearbeiten-Feld): nur der Bildausschnitt des Takts (Taktstriche + Rand, kleine Ausschnitte
+  bis 3× vergrößert) geht an Claude, zusammen mit der bisherigen Lesart und dem Befund („3 Anschläge im Bild, 2
+  ausgelesen“). Die Antwort ersetzt nur die Noten dieses Takts; Taktstriche, System und Bildspalten bleiben.
+  Nur im claude.ai-Artefakt sichtbar.
+
 ## v1.21 — 2026-12-06
 - **Rhythmus-Trainer 2, Phasen 2 + 4: Selbst prüfen** (R3, R4). Neue Karte „Selbst prüfen“:
   - **Mitklopfen** – nach einem Takt Vorzähler Rhythmus per Leertaste/J/F oder Tippfeld klopfen (Gitarre still,

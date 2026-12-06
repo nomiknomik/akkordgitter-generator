@@ -109,6 +109,49 @@ await ok('R4 Mitspielen: Mikrofon (Chromiums Testgerät mit Pieptönen) wird auf
   await b2.close();
 });
 
+// ---------- Phase 3: Takt neu auslesen (Claude als Attrappe) ----------
+await ok('R5 Takt 3 neu auslesen: nur Ausschnitt geht raus, nur Takt 3 ändert sich', async () => {
+  const pg = await seite(undefined, () => {
+    window.__calls = [];
+    window.claude = {use: async name => name !== 'sample' ? null : {
+      limits: async () => ({images:true}),
+      json: async (prompt, opt) => {
+        const bm = await createImageBitmap(opt.images[0]);
+        window.__calls.push({prompt, w:bm.width, h:bm.height, n:opt.images.length});
+        // Ausschnitt-Koordinaten (0–1000 im Ausschnitt)
+        return {format:'rhythmus/1', bars:[{n:3, x0:120, x1:880, time:[3, 4], notes:[
+          {d:'4', x:205, strings:[{s:6, f:3, k:'n'}]}, {d:'8', x:420, strings:[{s:3, f:0}, {s:2, f:0}]},
+          {d:'8', x:520, strings:[{s:3, f:2}]}, {d:'4', x:675, strings:[{s:3, f:0}, {s:2, f:0}]}]}]};
+      }}};
+  });
+  const vorher = await pg.evaluate(() => JSON.stringify(state.piece.bars.filter((b, i) => i !== 2)));
+  await pg.evaluate(() => { state.piece.bars[2].notes[1].unsure = 'Achtel oder Viertel?'; render(); });
+  assert.equal(await pg.isVisible('#b-read'), true, 'Auslese-Knopf mit Attrappe sichtbar');
+  const knopf = await pg.$$('#bars li:nth-child(3) .reread');
+  assert.equal(knopf.length, 1, 'orange Takt bietet „neu auslesen“ an');
+  assert.equal(await pg.$$eval('#bars li:not(:nth-child(3)) .reread', b => b.length), 0);
+  await knopf[0].click();
+  await pg.waitForFunction(() => window.__calls.length === 1 && !document.querySelector('#b-stop:not([hidden])'));
+  const call = await pg.evaluate(() => window.__calls[0]);
+  assert.equal(call.n, 1);
+  assert.ok(call.prompt.includes('AUSSCHNITT mit genau EINEM Takt (Takt 3, Taktart 3/4'), 'Prompt nennt Takt');
+  assert.ok(call.prompt.includes('Bisherige Lesart (vermutlich fehlerhaft): 4 [6:3] | 4 [3:0 2:0]'), 'Prompt nennt alte Lesart');
+  const im = await pg.evaluate(() => ({w:state.images[0].w, h:state.images[0].h}));
+  const c = await pg.evaluate(() => cropRect(state.piece.bars[2], state.piece.systems[0]));
+  const f = Math.min(3, Math.max(1, 900 / ((c.x1 - c.x0) / 1000 * im.w)));
+  assert.ok(Math.abs(call.w - (c.x1 - c.x0) / 1000 * im.w * f) <= 2, `Ausschnittbreite ${call.w}`);
+  assert.ok(call.w < im.w * f * 0.4, 'nicht das ganze Bild');
+  const neu = await pg.evaluate(() => state.piece.bars[2]);
+  assert.deepEqual(neu.notes.map(n => n.d), ['4', '8', '8', '4']);
+  assert.equal(neu.notes[0].x, Math.round(c.x0 + 0.205 * (c.x1 - c.x0)), 'x zurückgerechnet');
+  assert.ok(neu.notes[0].x > c.x0 && neu.notes[3].x < c.x1);
+  assert.equal(neu.notes.some(n => n.unsure), false);
+  assert.equal(await pg.evaluate(() => JSON.stringify(state.piece.bars.filter((b, i) => i !== 2))), vorher, 'übrige Takte unverändert');
+  assert.match(await pg.textContent('#status'), /Takt 3 neu ausgelesen: 3 Schläge/);
+  assert.equal(await pg.isVisible('#ed-reread'), true, 'auch im Bearbeiten-Feld');
+  await pg.close();
+});
+
 assert.deepEqual(errors, []);
 await browser.close();
 console.log(`${n} Prüfungen grün (UI 2)`);

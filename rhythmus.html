@@ -81,6 +81,7 @@ aside h2{margin:0;font-size:14px;font-weight:600}
 #bars li.bad::before{content:"✗ ";color:var(--danger);font-weight:700}
 #bars li small{display:block;color:var(--muted)}
 #bars li.sel{box-shadow:0 0 0 2px var(--accent)}
+#bars li .reread{margin-top:4px}
 .legend{margin-top:6px;color:var(--muted);font-size:12px}
 .legend svg{vertical-align:middle}
 #imgs li{display:flex;align-items:center;gap:6px;background:var(--surface-secondary);border-radius:var(--field-radius,10px);padding:4px}
@@ -114,7 +115,7 @@ summary{cursor:pointer;font-weight:600}
 <header class="app-head">
   <div class="head-row">
     <h1>Rhythmus-<span>Trainer</span></h1>
-    <span class="chip chip--soft chip--accent chip--sm"><span class="chip__label" id="ver">v1.21</span></span>
+    <span class="chip chip--soft chip--accent chip--sm"><span class="chip__label" id="ver">v1.22</span></span>
   </div>
   <div class="tb" role="toolbar" aria-label="Notenblatt">
     <label class="button button--secondary button--sm">Bilder hinzufügen<input type="file" id="f-img" accept="image/*" multiple></label>
@@ -207,6 +208,7 @@ summary{cursor:pointer;font-weight:600}
           <button id="ed-prev" class="button button--ghost button--sm" title="voriger Anschlag">‹ voriger</button><button id="ed-next" class="button button--ghost button--sm" title="nächster Anschlag">nächster ›</button>
         </div>
         <div class="row"><button id="ed-add" class="button button--secondary button--sm">Anschlag danach einfügen</button><button id="ed-del" class="button button--danger-soft button--sm">Anschlag löschen</button></div>
+        <div class="row" id="ed-reread-row" hidden><button id="ed-reread" class="button button--secondary button--sm" title="Nur den Bildausschnitt dieses Takts noch einmal an Claude schicken">↻ Takt neu auslesen</button></div>
         <div class="row" id="ed-unsure-row"><span class="hint" id="ed-unsure"></span><button id="ed-okay" class="button button--secondary button--sm" title="Am Bild verglichen – Vermerk entfernen">✓ geprüft</button></div>
         <div class="hint">Das ▾ lässt sich auch mit der Maus/dem Finger verschieben. Tasten: <kbd class="kbd">←</kbd> <kbd class="kbd">→</kbd> Anschlag wählen, mit <kbd class="kbd">⇧</kbd> verschieben.</div>
       </div>
@@ -657,6 +659,32 @@ function countSyllables(bar, countMode){
     return {i:e.i, start:e.start, syl:sylAt(e.start, bt, compound), count:syl.join(' '), x:e.x, rest:e.rest, tie:e.tie};
   });
 }
+/* ---------- Einen Takt neu auslesen (Rhythmus-Trainer 2, R5) ---------- */
+/** Bildausschnitt eines Takts (0–1000 bezogen auf das ganze Bild): Taktstriche und System plus Rand. */
+function cropRect(bar, sys, rand = 25){
+  const cl = v => Math.max(0, Math.min(1000, Math.round(v)));
+  return {x0:cl(bar.x0 - rand), x1:cl(bar.x1 + rand), y0:cl(sys.y0 - rand * 1.6), y1:cl(sys.y1 + rand * 2.4)};
+}
+/**
+ * Auslesung eines Ausschnitts (Koordinaten 0–1000 im Ausschnitt) in den Takt übernehmen: nur Noten
+ * (und Taktart, falls gelesen) – Taktstriche, System und Bildspalten bleiben, weil sie aus dem Bild kommen.
+ */
+function mergeBarReading(bar, raw, crop){
+  const rb = raw && Array.isArray(raw.bars) && raw.bars[0];
+  if (!rb || !Array.isArray(rb.notes) || !rb.notes.length) throw new Error('Kein Takt in der Antwort.');
+  const nb = normalizePiece({bars:[{...rb, time:rb.time || bar.time}]}).bars[0];
+  const X = v => Math.round(crop.x0 + v / 1000 * (crop.x1 - crop.x0));
+  return {...bar, time:nb.time, pickup:bar.pickup || nb.pickup,
+    notes:nb.notes.map(n => ({...n, x:Number.isFinite(n.x) ? X(n.x) : NaN}))};
+}
+/** Zusatz zum Auslese-Prompt für einen einzelnen Takt; nennt die bisherige Lesart, damit Claude gezielt prüft. */
+function barPrompt(bar, nr, hinweis){
+  const alt = bar.notes.map(n => (n.rest ? 'Pause ' : '') + n.d + (n.strings.length ? ' [' + n.strings.map(t => t.s + ':' + (t.k === 'x' ? 'X' : t.f)).join(' ') + ']' : '')).join(' | ');
+  return `\n\nDieses Bild ist ein AUSSCHNITT mit genau EINEM Takt (Takt ${nr}, Taktart ${bar.time[0]}/${bar.time[1]}; links und rechts können Reste der Nachbartakte zu sehen sein – nur den Takt zwischen den beiden Taktstrichen in der Mitte auslesen). ` +
+    `Gib genau einen Eintrag in "bars" zurück; Koordinaten beziehen sich auf diesen Ausschnitt. ` +
+    `Bisherige Lesart (vermutlich fehlerhaft): ${alt || 'leer'}.` + (hinweis ? ` Auffällig: ${hinweis}.` : '') +
+    ` Lies Balken, Punkte und Triolen besonders genau.`;
+}
 /* ---------- Selbst prüfen (Rhythmus-Trainer 2, R3/R4) ---------- */
 /**
  * Mitklopfen/Mitspielen bewerten. targets: [{t, bar, i}] Sollzeiten in s (aufsteigend), taps: Ist-Zeiten in s,
@@ -803,6 +831,11 @@ function render(){
     if (chk && !chk.ok) unsure.unshift(chk.msg);
     if (unsure.length){ const sm = document.createElement('small'); sm.textContent = 'unsicher – ' + unsure.join(' · '); li.append(sm); }
     li.onclick = () => { if (!state.edit){ state.edit = true; } select(bi, state.sel && state.sel.b === bi ? state.sel.i : 0); };
+    if ((!a.ok || isWarn) && sample && canImages && state.images.length){
+      const rb = document.createElement('button'); rb.className = 'button button--ghost button--sm reread'; rb.textContent = '↻ neu auslesen';
+      rb.title = 'Nur diesen Takt noch einmal von Claude lesen lassen'; rb.onclick = ev => { ev.stopPropagation(); rereadBar(bi); };
+      li.append(rb);
+    }
     list.append(li);
 
     const sys = p.systems[bar.sys], pg = sys && pages[sys.img];
@@ -1060,6 +1093,7 @@ function renderEditor(){
     'Tab: ' + (n.strings.map(t => `Saite ${t.s}: ${t.k === 'x' ? 'X' : t.k === 'h' ? '<' + t.f + '>' : t.f}`).join(' · ') || '–');
   if (document.activeElement !== $('ed-d')) $('ed-d').value = n.d;
   $('ed-rest').checked = n.rest; $('ed-tie').checked = n.tie;
+  $('ed-reread-row').hidden = !(sample && canImages && state.images.length);
   $('ed-unsure-row').hidden = !n.unsure; $('ed-unsure').textContent = n.unsure ? 'Claude unsicher: ' + n.unsure : '';
   $('ed-prev').disabled = s.i === 0 && s.b === 0;
   $('ed-next').disabled = s.i === bar.notes.length - 1 && s.b === state.piece.bars.length - 1;
@@ -1206,7 +1240,7 @@ if (window.claude && typeof window.claude.use === 'function'){
   window.claude.use('sample').then(async s => {
     if (!s) return;
     const lim = await s.limits().catch(() => null);
-    sample = s; canImages = !!(lim && lim.images); updateReadButton();
+    sample = s; canImages = !!(lim && lim.images); updateReadButton(); if (state.piece) render();
   }).catch(() => {});
   window.claude.use('downloads').then(d => { downloads = d || null; }).catch(() => {});
 }
@@ -1231,6 +1265,38 @@ $('b-read').onclick = async () => {
   } finally { ctl = null; $('b-stop').hidden = true; updateReadButton(); }
 };
 $('b-stop').onclick = () => ctl && ctl.abort();
+
+/** Ausschnitt eines Takts als PNG (klein ausgeschnittene Takte werden vergrößert, damit Balken lesbar bleiben). */
+function cropBlob(im, c){
+  const sx = c.x0 / 1000 * im.w, sy = c.y0 / 1000 * im.h, sw = (c.x1 - c.x0) / 1000 * im.w, sh = (c.y1 - c.y0) / 1000 * im.h;
+  const f = Math.min(3, Math.max(1, 900 / sw)), cv = document.createElement('canvas');
+  cv.width = Math.round(sw * f); cv.height = Math.round(sh * f);
+  const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+  cx.drawImage(im.el, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+  return new Promise(res => cv.toBlob(res, 'image/png'));
+}
+/** R5: nur den Ausschnitt eines (roten/orangen) Takts erneut an Claude – spart Tokens, Rest bleibt unberührt. */
+async function rereadBar(bi){
+  const p = state.piece, bar = p && p.bars[bi]; if (!bar || !sample || ctl) return;
+  const sys = p.systems[bar.sys], im = sys && state.images[sys.img]; if (!im) return;
+  const crop = cropRect(bar, sys), chk = imageCheck(bar), a = analyzeBar(bar, $('s-count').value);
+  const hinweis = [!a.ok ? a.msg : '', chk && !chk.ok ? chk.msg : ''].filter(Boolean).join('; ');
+  ctl = new AbortController(); updateReadButton(); $('b-stop').hidden = false;
+  status(`Claude liest Takt ${bi + 1} neu … (Ausschnitt, meist 10–40 Sekunden)`);
+  try {
+    const blob = await cropBlob(im, crop);
+    const raw = await sample.json(AUSLESE_PROMPT + barPrompt(bar, bi + 1, hinweis), {images:[blob], modelTier:'complex', signal:ctl.signal});
+    p.bars[bi] = mergeBarReading(bar, raw, crop);
+    state.sel = {b:bi, i:0}; state.edit = true;
+    changed();
+    const neu = analyzeBar(p.bars[bi], $('s-count').value), chk2 = imageCheck(p.bars[bi]);
+    status(`Takt ${bi + 1} neu ausgelesen: ${neu.msg}` + (chk2 && !chk2.ok ? ` · ${chk2.msg}` : neu.ok ? ' · passt zum Bild.' : ''), !neu.ok);
+  } catch (e){
+    if (e && e.code === 'cancelled') status('Abgebrochen.');
+    else status(SAMPLE_FEHLER[e && e.code] || ('Neu auslesen fehlgeschlagen' + (e && e.message ? ': ' + e.message : '.')), true);
+  } finally { ctl = null; $('b-stop').hidden = true; updateReadButton(); }
+}
+$('ed-reread').onclick = () => { const s = state.sel; if (s) rereadBar(s.b); };
 
 /* ============================================================
    7. WIEDERGABE (Web Audio): gezupfter Saitenklang (Karplus-Strong), Metronom, Zeiger, Schleife

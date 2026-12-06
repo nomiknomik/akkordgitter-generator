@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const src = readFileSync(new URL('../rhythmus.html', import.meta.url), 'utf8');
 const code = src.slice(src.indexOf('/* LOGIK-ANFANG */'), src.indexOf('/* LOGIK-ENDE */'));
-const L = new Function(code + 'return {ticksOf, barTicks, beatTicks, analyzeBar, normalizePiece, fmt, matchColumns, mergeReadouts, reorderPiece, removeImageFromPiece, editDur, midiOf, swingTick, buildTimeline, durInfo, countSyllables, beatsText, imageCheck, passPercent, scoreTaps, detectOnsets};')();
+const L = new Function(code + 'return {ticksOf, barTicks, beatTicks, analyzeBar, normalizePiece, fmt, matchColumns, mergeReadouts, reorderPiece, removeImageFromPiece, editDur, midiOf, swingTick, buildTimeline, durInfo, countSyllables, beatsText, imageCheck, passPercent, scoreTaps, detectOnsets, cropRect, mergeBarReading, barPrompt};')();
 let n = 0; const ok = (name, fn) => { fn(); n++; console.log('✓', name); };
 
 ok('Notenwerte in Ticks', () => {
@@ -166,5 +166,18 @@ ok('Mikrofon: Anschläge in synthetischer Aufnahme auf ±15 ms gefunden (R4)', (
   assert.equal(ist.length, soll.length, 'gefunden: ' + ist.map(v => v.toFixed(3)));
   ist.forEach((t, i) => assert.ok(Math.abs(t - soll[i]) <= 0.015, `Anschlag ${i + 1}: ${t.toFixed(4)} statt ${soll[i]}`));
   assert.deepEqual(L.detectOnsets(new Float32Array(sr), sr), []);           // Stille → nichts
+});
+ok('Takt neu auslesen: Ausschnitt, Rückrechnung der Koordinaten, Rest bleibt (R5)', () => {
+  const bar = {n:3, sys:0, x0:400, x1:600, time:[4, 4], pickup:false, cols:[430, 480], tol:8,
+    notes:[{d:'2', x:430, rest:false, tie:false, strings:[{s:1, f:0, k:'n'}], unsure:''}]};
+  const c = L.cropRect(bar, {y0:100, y1:300});
+  assert.deepEqual(c, {x0:375, x1:625, y0:60, y1:360});
+  const raw = {bars:[{n:1, x0:100, x1:900, notes:[{d:'4', x:220, strings:[{s:1, f:0}]}, {d:'4', x:420, strings:[{s:2, f:1}]}, {d:'2', rest:true, x:700, strings:[]}]}]};
+  const neu = L.mergeBarReading(bar, raw, c);
+  assert.deepEqual(neu.notes.map(n => n.x), [430, 480, 550]);     // 375 + x/1000·250
+  assert.deepEqual([neu.x0, neu.x1, neu.cols, neu.time], [400, 600, [430, 480], [4, 4]]);
+  assert.equal(L.analyzeBar(neu, 'einzeln').ok, true);
+  assert.throws(() => L.mergeBarReading(bar, {bars:[]}, c), /Kein Takt/);
+  assert.match(L.barPrompt(bar, 3, '2 Anschläge im Bild, 1 ausgelesen'), /Takt 3, Taktart 4\/4.*Bisherige Lesart.*2 \[1:0\].*Auffällig: 2 Anschläge/s);
 });
 console.log(`${n} Prüfungen grün`);
