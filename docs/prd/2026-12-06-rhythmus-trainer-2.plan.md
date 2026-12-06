@@ -15,3 +15,5 @@ Je Phase: Tests zuerst, CHANGELOG, Doku `docs/rhythmus.md`, Commit + Push. Der H
 `rhythmus.html` Syntax und Logiktests.
 
 ## Änderungen
+- v1.21: Phase 4 (Mikrofon) mit Phase 2 zusammengelegt – gleiche Bewertung, gleiche Karte. Folgende Versionen rücken auf: Phase 3 → v1.22, Phase 5 → v1.23, Phase 6 → v1.24.
+- v1.20: Übe-Tempo rechnet je Durchlauf mit eigener Startzeit (`player.passes`) statt Versatz – sonst springt die Zeitachse beim Tempowechsel.

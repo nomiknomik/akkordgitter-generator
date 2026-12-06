@@ -56,6 +56,59 @@ await ok('R2 Übe-Tempo: Schleife Takt 3, 60 → 70 %, je Durchlauf +5 %', async
   await pg.close();
 });
 
+// ---------- Phase 2: Mitklopfen ----------
+await ok('R3 Mitklopfen: Takt 1 bei ♩=120, Abweichungen und Stufen im Blatt', async () => {
+  const pg = await seite();
+  await pg.fill('#n-bpm', '120'); await pg.press('#n-bpm', 'Enter');
+  await pg.check('#c-loop'); await pg.fill('#n-from', '1'); await pg.fill('#n-to', '1');
+  assert.equal(await pg.isVisible('#pruef'), true);
+  await pg.click('#b-tap');
+  assert.equal(await pg.isVisible('#tap-pad'), true);
+  // Sollzeiten (Viertel = 0,5 s, nach 4 Vorzähler-Schlägen): 8. 16 4 8 8 4 → 0 .375 .5 1 1.25 1.5
+  await pg.evaluate(() => {
+    const plan = [[0, 0.02], [0.5, 0.1], [1, -0.02], [1.25, 0], [1.5, 0.2]];   // zweiter Anschlag fehlt
+    for (const [soll, abw] of plan){
+      const when = player.t0 + 2 + soll + abw - player.ac.currentTime;
+      setTimeout(() => tap({timeStamp:0}), when * 1000);
+    }
+    setTimeout(() => tap({timeStamp:0}), (player.t0 + 2 + 0.75 - player.ac.currentTime) * 1000);   // zusätzlicher Klopfer
+  });
+  await pg.waitForFunction(() => !player.playing, null, {timeout:8000});
+  const P = await pg.evaluate(() => state.pruef);
+  assert.deepEqual(P.res.map(r => r.stufe), ['gut', 'fehlt', 'knapp', 'gut', 'gut', 'daneben']);
+  P.res.forEach((r, k) => { if (r.ms != null) assert.ok(Math.abs(r.ms - [20, null, 100, -20, 0, 200][k]) <= 25, `Anschlag ${k + 1}: ${r.ms} ms`); });
+  assert.equal(P.extra, 1);
+  assert.equal(await pg.$$eval('g[data-bar="1"] .tap-res', g => g.map(x => x.dataset.stufe).join()), 'gut,fehlt,knapp,gut,gut,daneben');
+  assert.equal(await pg.isVisible('#pr-result'), true);
+  assert.match(await pg.textContent('#pr-text'), /67 % im Rhythmus/);
+  assert.equal(await pg.isVisible('#tap-pad'), false);
+  await pg.screenshot({path:path.join(process.env.SHOTS || '/tmp', 'r2-pruef.png')});
+  await pg.click('#pr-clear');
+  assert.equal(await pg.$$eval('.tap-res', g => g.length), 0);
+  // Leertaste klopft im Test, Esc bricht ab
+  await pg.click('#b-tap'); await pg.keyboard.press('Space'); await pg.keyboard.press('Escape');
+  assert.equal(await pg.evaluate(() => player.playing), false);
+  await pg.close();
+});
+
+await ok('R4 Mitspielen: Mikrofon (Chromiums Testgerät mit Pieptönen) wird aufgenommen und ausgewertet', async () => {
+  const b2 = await chromium.launch({args:['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream']});
+  const pg = await b2.newPage(); pg.on('pageerror', e => errors.push(e.message));
+  await pg.goto('file://' + path.join(root, 'rhythmus.html'));
+  await pg.setInputFiles('#f-img', svg); await pg.setInputFiles('#f-json', json); await pg.waitForSelector('circle.beat');
+  await pg.fill('#n-bpm', '120'); await pg.press('#n-bpm', 'Enter');
+  await pg.check('#c-loop'); await pg.fill('#n-from', '1'); await pg.fill('#n-to', '1');
+  await pg.click('#b-mic');
+  await pg.waitForFunction(() => player.playing && player.test, null, {timeout:5000});
+  assert.match(await pg.textContent('#tap-pad'), /Aufnahme läuft/);
+  await pg.waitForFunction(() => !player.playing, null, {timeout:8000});
+  const r = await pg.evaluate(() => ({p:state.pruef, chunks:mic.chunks.length, offen:!!mic.stream}));
+  assert.ok(r.chunks > 20, 'Aufnahme leer');
+  assert.equal(r.offen, false, 'Mikrofon wieder geschlossen');
+  assert.equal(r.p.mode, 'mikro'); assert.equal(r.p.res.length, 6);
+  await b2.close();
+});
+
 assert.deepEqual(errors, []);
 await browser.close();
 console.log(`${n} Prüfungen grün (UI 2)`);

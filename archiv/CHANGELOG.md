@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.21 — 2026-12-06
+- **Rhythmus-Trainer 2, Phasen 2 + 4: Selbst prüfen** (R3, R4). Neue Karte „Selbst prüfen“:
+  - **Mitklopfen** – nach einem Takt Vorzähler Rhythmus per Leertaste/J/F oder Tippfeld klopfen (Gitarre still,
+    Metronom bleibt). **Mitspielen** – dasselbe über das Mikrofon; Anschläge werden aus der Aufnahme erkannt
+    (`detectOnsets`: Lautstärkesprung ≥ 9 dB in 3-ms-Schritten, 70 ms Sperrzeit).
+  - Bewertung `scoreTaps`: je Anschlag Abweichung in ms, Stufen tempoabhängig (gut ≤ 1/32, knapp ≤ 1/16, sonst
+    daneben, fehlt), zusätzliche Anschläge, Trefferquote, Hang zu früh/spät. Ergebnis als farbige Marken im Blatt.
+  - Ausgleich in ms für Geräteverzögerung; Zeitpunkt aus dem Ereignis-Zeitstempel, nicht dem Verarbeitungszeitpunkt.
+  Phase 4 (Mikrofon) mit Phase 2 zusammengelegt, weil beide dieselbe Bewertung nutzen.
+
 ## v1.20 — 2026-12-06
 - **Rhythmus-Trainer 2, Phase 1** (R1, R2): **Vorzähler** – ein Takt Klicks (Eins betont) in der Taktart des ersten
   gespielten Takts. **Übe-Tempo** – mit Schleife nach jedem Durchlauf +5 % bis zum Zielwert; Anzeige

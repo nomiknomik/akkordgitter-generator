@@ -101,6 +101,12 @@ rect.hit,text.syl{cursor:pointer}
 #gl-tab td{padding:3px 6px;white-space:nowrap;border-top:1px solid var(--separator,var(--border));vertical-align:middle}
 #gl-tab svg{background:#fff;border-radius:4px;display:block}
 summary{cursor:pointer;font-weight:600}
+#tap-pad{margin:10px 16px 0;padding:18px;text-align:center;font-weight:600;font-size:15px;cursor:pointer;user-select:none;touch-action:manipulation;
+  border:2px dashed var(--accent);color:var(--accent);transition:background-color 60ms}
+#tap-pad.hit{background:var(--accent-soft)}
+#tap-pad.rec{border-color:var(--danger);color:var(--danger-soft-foreground)}
+#pr-text{font-size:13px;margin:6px 0}
+#pruef .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
 .kbd{font-size:11px}
 </style>
 </head>
@@ -108,7 +114,7 @@ summary{cursor:pointer;font-weight:600}
 <header class="app-head">
   <div class="head-row">
     <h1>Rhythmus-<span>Trainer</span></h1>
-    <span class="chip chip--soft chip--accent chip--sm"><span class="chip__label" id="ver">v1.20</span></span>
+    <span class="chip chip--soft chip--accent chip--sm"><span class="chip__label" id="ver">v1.21</span></span>
   </div>
   <div class="tb" role="toolbar" aria-label="Notenblatt">
     <label class="button button--secondary button--sm">Bilder hinzufügen<input type="file" id="f-img" accept="image/*" multiple></label>
@@ -141,6 +147,7 @@ summary{cursor:pointer;font-weight:600}
   <label class="switch switch--sm" title="Einen Takt einzählen, bevor das Stück beginnt"><input type="checkbox" id="c-countin"><span class="switch__control"><span class="switch__thumb"></span></span><span class="switch__content">Vorzähler</span></label>
   <span class="grp" title="Mit Schleife: nach jedem Durchlauf 5 % schneller, bis zum Ziel"><label class="switch switch--sm"><input type="checkbox" id="c-steigern"><span class="switch__control"><span class="switch__thumb"></span></span><span class="switch__content">Übe-Tempo</span></label> bis <input type="number" id="n-ziel" class="input input--secondary" min="50" max="150" step="5" value="100" aria-label="Zieltempo in Prozent"> % <span id="t-pass" class="chip chip--soft chip--sm" hidden><span class="chip__label"></span></span></span>
 </div>
+<div id="tap-pad" class="card card--secondary" hidden role="button" tabindex="0" aria-label="Hier im Rhythmus tippen">Hier im Rhythmus tippen – oder Leertaste · <kbd class="kbd">Esc</kbd> bricht ab</div>
 <div id="status" role="status">Screenshots hinzufügen (auch mehrere, oder mit Strg+V einfügen), dann auslesen lassen – oder ein gespeichertes Stück laden.</div>
 <main>
   <div id="sheet"><div class="empty">Noch kein Notenblatt geladen.</div></div>
@@ -156,6 +163,20 @@ summary{cursor:pointer;font-weight:600}
         <svg width="18" height="18"><circle cx="9" cy="9" r="7" fill="#d4ac33"/></svg> Schlag fällt auf einen Anschlag<br>
         <svg width="18" height="18"><circle cx="9" cy="9" r="7" fill="#fff" stroke="#d4ac33" stroke-width="2" stroke-dasharray="3 2"/></svg> Schlag liegt in einem gehaltenen Ton<br>
         <svg width="18" height="18"><circle cx="9" cy="9" r="7" fill="#fff" stroke="#888" stroke-width="2"/></svg> Schlag fällt auf eine Pause
+      </div>
+    </section>
+    <section id="pruef" class="card card--default" hidden>
+      <h2>Selbst prüfen</h2>
+      <div class="hint">Nach einem Takt Vorzähler den Rhythmus mitklopfen (Leertaste, Taste J/F oder aufs Feld tippen) – oder auf der Gitarre mitspielen (Mikrofon, am besten mit Kopfhörer). Gilt für die Schleife, sonst das ganze Stück.</div>
+      <div class="row">
+        <button id="b-tap" class="button button--primary button--sm">🥁 Mitklopfen</button>
+        <button id="b-mic" class="button button--secondary button--sm">🎤 Mitspielen</button>
+        <label class="fld" title="Verzögerung von Bildschirm/Tastatur/Mikrofon ausgleichen: positiver Wert, wenn alles zu spät erscheint">Ausgleich <input type="number" id="n-lat" class="input input--secondary" value="0" step="5" min="-300" max="300" aria-label="Ausgleich in Millisekunden"> ms</label>
+      </div>
+      <div id="pr-result" hidden>
+        <div class="row"><span class="chip chip--soft chip--success chip--sm"><span class="chip__label" id="pr-gut"></span></span><span class="chip chip--soft chip--warning chip--sm"><span class="chip__label" id="pr-knapp"></span></span><span class="chip chip--soft chip--danger chip--sm"><span class="chip__label" id="pr-dan"></span></span><span class="chip chip--soft chip--default chip--sm"><span class="chip__label" id="pr-fehlt"></span></span></div>
+        <div id="pr-text"></div>
+        <div class="row"><button id="pr-clear" class="button button--ghost button--sm">Ergebnis ausblenden</button></div>
       </div>
     </section>
     <section id="lehre" class="card card--default" hidden>
@@ -636,6 +657,54 @@ function countSyllables(bar, countMode){
     return {i:e.i, start:e.start, syl:sylAt(e.start, bt, compound), count:syl.join(' '), x:e.x, rest:e.rest, tie:e.tie};
   });
 }
+/* ---------- Selbst prüfen (Rhythmus-Trainer 2, R3/R4) ---------- */
+/**
+ * Mitklopfen/Mitspielen bewerten. targets: [{t, bar, i}] Sollzeiten in s (aufsteigend), taps: Ist-Zeiten in s,
+ * spq: Sekunden je Viertel. Jeder Sollzeit gehört das Fenster bis zur Mitte der Nachbarn (am Rand ± ½ Viertel);
+ * darin zählt der nächstgelegene Klopfer. Stufen tempoabhängig: gut ≤ 1/32-Note, knapp ≤ 1/16, sonst daneben.
+ */
+function scoreTaps(targets, taps, spq){
+  const gut = spq / 8, knapp = spq / 4, used = new Set(), eps = 1e-9;
+  const res = targets.map((g, k) => {
+    const lo = k ? (targets[k - 1].t + g.t) / 2 : g.t - spq / 2;
+    const hi = k < targets.length - 1 ? (g.t + targets[k + 1].t) / 2 : g.t + spq / 2;
+    let best = -1;
+    taps.forEach((t, j) => {
+      if (!used.has(j) && t >= lo && t < hi && (best < 0 || Math.abs(t - g.t) < Math.abs(taps[best] - g.t))) best = j;
+    });
+    if (best < 0) return {...g, tap:null, ms:null, stufe:'fehlt'};
+    used.add(best);
+    const d = taps[best] - g.t, a = Math.abs(d);
+    return {...g, tap:taps[best], ms:Math.round(d * 1000), stufe:a <= gut + eps ? 'gut' : a <= knapp + eps ? 'knapp' : 'daneben'};
+  });
+  const ms = res.filter(r => r.ms != null).map(r => r.ms);
+  const zahl = st => res.filter(r => r.stufe === st).length;
+  return {res, extra:taps.length - used.size, gut:zahl('gut'), knapp:zahl('knapp'), daneben:zahl('daneben'), fehlt:zahl('fehlt'),
+    treffer:targets.length ? Math.round(100 * (zahl('gut') + zahl('knapp')) / targets.length) : 0,
+    mittel:ms.length ? Math.round(ms.reduce((a, b) => a + b, 0) / ms.length) : 0,          // > 0: eher zu spät
+    streuung:ms.length ? Math.round(ms.reduce((a, b) => a + Math.abs(b), 0) / ms.length) : 0,
+    gutMs:Math.round(gut * 1000), knappMs:Math.round(knapp * 1000)};
+}
+/**
+ * Anschläge in einer Mikrofonaufnahme (Mono, Float32) finden: Lautstärke in 3-ms-Schritten (6-ms-Fenster, dB);
+ * Anschlag = Sprung um ≥ 9 dB gegenüber dem Minimum der letzten 30 ms, über dem Rauschboden (+15 dB),
+ * danach 70 ms Sperrzeit. Ergebnis: Zeiten in s ab Aufnahmebeginn.
+ */
+function detectOnsets(x, sr, opt = {}){
+  const hop = Math.max(1, Math.round(sr * 0.003)), win = hop * 2, n = Math.max(0, Math.floor((x.length - win) / hop));
+  const e = new Float32Array(n);
+  for (let k = 0; k < n; k++){ let s = 0; for (let j = 0; j < win; j++){ const v = x[k * hop + j]; s += v * v; } e[k] = 10 * Math.log10(s / win + 1e-12); }
+  const sorted = Array.from(e).sort((a, b) => a - b), floor = n ? sorted[Math.floor(n * 0.2)] : -120;
+  const thr = Math.max(floor + (opt.ueber ?? 15), opt.min ?? -55);
+  const back = Math.max(1, Math.round(0.03 * sr / hop)), refr = Math.round((opt.pause ?? 0.07) * sr / hop), jump = opt.sprung ?? 9;
+  const out = []; let last = -1e9;
+  for (let k = 1; k < n; k++){
+    if (e[k] < thr || k - last < refr) continue;
+    let lo = Infinity; for (let j = Math.max(0, k - back); j < k; j++) lo = Math.min(lo, e[j]);
+    if (e[k] - lo >= jump){ out.push(k * hop / sr); last = k; }
+  }
+  return out;
+}
 /* LOGIK-ENDE */
 
 /* ============================================================
@@ -665,7 +734,7 @@ Regeln:
    3. ZUSTAND + DARSTELLUNG
    ============================================================ */
 // images: [{url, blob, el, w, h, name, structure}] · piece: Stück (rhythmus/1) · sel: {b, i} gewählter Anschlag
-const state = {images:[], piece:null, raw:null, align:null, edit:false, sel:null};
+const state = {images:[], piece:null, raw:null, align:null, edit:false, sel:null, pruef:null};
 const $ = id => document.getElementById(id);
 const SVGNS = 'http://www.w3.org/2000/svg';
 
@@ -718,7 +787,7 @@ function render(){
     return {svg, w:im.w, h:im.h};
   });
   state.pages = pages;
-  const p = state.piece; updateButtons(); renderEditor(); renderLesson();
+  const p = state.piece; updateButtons(); renderEditor(); renderLesson(); renderPruef();
   if (!p) return;
   const cm = $('s-count').value;
   let bad = 0, warn = 0;
@@ -811,6 +880,19 @@ function render(){
         g.append(m);
       });
     }
+    // Selbst prüfen (R3): Abweichung je Anschlag unter dem Tab, farbig nach Stufe
+    if (state.pruef) for (const r of state.pruef.res){
+      if (r.bar !== bi) continue;
+      const n = bar.notes[r.i]; if (!n || !Number.isFinite(n.x)) continue;
+      const col = {gut:'#2e9e4f', knapp:'#d08a00', daneben:'#d23c2c', fehlt:'#8a8a8a'}[r.stufe];
+      const txt = r.ms == null ? '–' : (r.ms > 0 ? '+' : r.ms < 0 ? '−' : '±') + Math.abs(r.ms);
+      const y = yBot + fs * (state.edit ? 2.9 : 1.35) + (sylOn ? fs * 1.3 : 0), w = fs * (txt.length * 0.55 + 0.9);
+      const t = el('g', {'class':'tap-res', 'data-stufe':r.stufe, 'pointer-events':'none'});
+      t.append(el('rect', {x:X(n.x) - w / 2, y:y - fs * 0.95, width:w, height:fs * 1.3, rx:fs * 0.65, fill:col}));
+      t.append(el('text', {x:X(n.x), y:y, 'font-size':fs * 0.85, 'text-anchor':'middle', 'font-weight':700, 'font-family':'Arial', fill:'#fff'}, txt));
+      t.append(el('title', {}, r.stufe === 'fehlt' ? 'kein Anschlag erkannt' : `${r.ms > 0 ? 'zu spät' : r.ms < 0 ? 'zu früh' : 'genau'}: ${Math.abs(r.ms)} ms`));
+      g.append(t);
+    }
     pg.svg.append(g);
   });
   for (const pg of pages){ pg.ph = el('line', {'class':'playhead', stroke:'#e0533a', 'stroke-width':Math.max(2, pg.w * 0.002), visibility:'hidden'}); pg.svg.append(pg.ph); }
@@ -883,7 +965,7 @@ function loadPiece(raw){
   state.piece = normalizePiece(raw);
   pieceLoaded();
   $('s-count').value = state.piece.countMode;
-  state.sel = null;
+  state.sel = null; state.pruef = null;
   realign();
   state.images.forEach(im => { im.unread = false; });
   render();
@@ -1258,7 +1340,11 @@ function scheduler(){
       if ($('c-metro').checked) click(tb, b.n === 1);
       state.log.push({t:tb - player.t0, kind:'schlag', n:b.n, bar:b.bar + 1});
       player.iB++;
-    } else { scheduleEvent(e, te, e.bar + 1); player.iE++; }
+    } else {
+      if (player.test){ if (e.kind === 'ton') player.test.targets.push({t:te - player.t0, bar:e.bar, i:e.i}); }   // still: selbst spielen
+      else scheduleEvent(e, te, e.bar + 1);
+      player.iE++;
+    }
   }
 }
 function drawPlayhead(){
@@ -1292,14 +1378,14 @@ function ensureAudio(){
   if (!player.playing){ player.master = player.ac.createGain(); player.master.gain.value = 0.9; player.master.connect(player.ac.destination); }
   return true;
 }
-/** Wiedergabe ab Takt fromBar; mit onlyBar nur genau diesen Takt einmal (Lehrmodus). */
-function play(fromBar, onlyBar){
+/** Wiedergabe ab Takt fromBar; mit onlyBar nur genau diesen Takt einmal (Lehrmodus); test = 'taste'|'mikro' (Selbst prüfen). */
+function play(fromBar, onlyBar, test){
   const p = state.piece; if (!p) return;
   const n = p.bars.length;
   let from = 0, to = n - 1;
-  player.only = onlyBar != null; player.loop = !player.only && $('c-loop').checked;
+  player.only = onlyBar != null; player.loop = !player.only && !test && $('c-loop').checked;
   if (player.only){ from = to = onlyBar; }
-  else if (player.loop){
+  else if (player.loop || (test && $('c-loop').checked)){
     from = Math.min(n, Math.max(1, Number($('n-from').value) || 1)) - 1;
     to = Math.min(n, Math.max(from + 1, Number($('n-to').value) || from + 1)) - 1;
   }
@@ -1312,9 +1398,9 @@ function play(fromBar, onlyBar){
   if (!ensureAudio()) return;
   const spt = 60 / bpm() / TICKS_PER_QUARTER, pct = Number($('r-tempo').value);
   // Vorzähler (R1): ein Takt Klicks in der Taktart des ersten gespielten Takts, dann beginnt das Stück
-  const first = p.bars[from], bt = beatTicks(first.time, $('s-count').value), nVor = $('c-countin').checked && !player.only ? Math.round(barTicks(first.time) / bt) : 0;
+  const first = p.bars[from], bt = beatTicks(first.time, $('s-count').value), nVor = (test || $('c-countin').checked) && !player.only ? Math.round(barTicks(first.time) / bt) : 0;
   const t0 = player.ac.currentTime + 0.15, start = t0 + nVor * bt * spt;
-  Object.assign(player, {tl, spt, start, t0, iE:0, iB:0, strings:{}, playing:true, from, pct, pct0:pct, passes:[{start, spt, pct}]});
+  Object.assign(player, {tl, spt, start, t0, iE:0, iB:0, strings:{}, playing:true, from, pct, pct0:pct, passes:[{start, spt, pct}], test:test ? {mode:test, targets:[], taps:[], spq:spt * TICKS_PER_QUARTER} : null});
   state.log = [];
   for (let k = 0; k < nVor; k++){
     const w = t0 + k * bt * spt; click(w, k === 0);
@@ -1326,7 +1412,8 @@ function play(fromBar, onlyBar){
 }
 function stop(){
   if (!player.playing) return;
-  player.playing = false; clearInterval(player.timer); cancelAnimationFrame(player.raf);
+  player.playing = false;
+  if (player.test) finishTest(); clearInterval(player.timer); cancelAnimationFrame(player.raf);
   const m = player.master; if (m){ m.gain.setTargetAtTime(0, player.ac.currentTime, 0.02); setTimeout(() => m.disconnect(), 300); }
   for (const pg of state.pages || []) pg.ph && pg.ph.setAttribute('visibility', 'hidden');
   document.querySelectorAll('circle.beat.now').forEach(c => c.classList.remove('now'));
@@ -1351,8 +1438,100 @@ $('c-loop').onchange = restartIfPlaying;
 $('c-steigern').onchange = restartIfPlaying;
 $('n-from').onchange = $('n-to').onchange = () => { if ($('c-loop').checked) restartIfPlaying(); };
 document.addEventListener('keydown', e => {
+  if (player.playing && player.test){
+    if (e.code === 'Escape'){ e.preventDefault(); stop(); return; }
+    if (player.test.mode === 'taste' && ['Space', 'Enter', 'KeyJ', 'KeyF'].includes(e.code) && !e.repeat){ e.preventDefault(); tap(e); }
+    return;
+  }
   if (e.code === 'Space' && !(e.target && /INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName)) && state.piece){ e.preventDefault(); $('b-play').click(); }
 });
+
+/* ============================================================
+   8. SELBST PRÜFEN: Mitklopfen (Taste/Tippen) und Mitspielen (Mikrofon) – R3, R4
+   ============================================================ */
+const mic = {stream:null, node:null, src:null, chunks:[], t0:0, sr:44100};
+/** Zeit eines Eingabe-Ereignisses in Audiozeit (Ereignis-Zeitstempel statt Verarbeitungszeitpunkt). */
+function eventAudioTime(ev){
+  const ac = player.ac, now = ac.currentTime;
+  const lag = ev && ev.timeStamp ? Math.max(0, (performance.now() - ev.timeStamp) / 1000) : 0;
+  return now - Math.min(lag, 0.1);
+}
+function latenz(){ return (Number($('n-lat').value) || 0) / 1000; }
+function tap(ev){
+  if (!player.playing || !player.test) return;
+  player.test.taps.push(eventAudioTime(ev) - player.t0 - latenz());
+  const pad = $('tap-pad'); pad.classList.add('hit'); setTimeout(() => pad.classList.remove('hit'), 80);
+}
+$('tap-pad').addEventListener('pointerdown', e => { e.preventDefault(); tap(e); });
+
+async function startTest(mode){
+  if (!state.piece) return;
+  if (player.playing) stop();
+  if (!ensureAudio()) return;
+  if (mode === 'mikro' && !(await micStart())) return;
+  state.pruef = null;
+  play(null, null, mode);
+  if (!player.playing){ micStop(); return; }
+  if (mode === 'mikro') mic.t0 = player.t0;
+  const pad = $('tap-pad'); pad.hidden = false; pad.classList.toggle('rec', mode === 'mikro');
+  pad.firstChild.textContent = mode === 'mikro' ? '🎤 Aufnahme läuft – jetzt mitspielen · ' : 'Hier im Rhythmus tippen – oder Leertaste · ';
+  if (mode === 'taste') pad.focus({preventScroll:true});
+  render();
+}
+/** Mikrofon öffnen und Rohdaten mitschreiben (ScriptProcessor: läuft überall, liefert jede Probe). */
+async function micStart(){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ status('Dieser Browser gibt kein Mikrofon frei.', true); return false; }
+  try {
+    mic.stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
+  } catch (e){ status('Mikrofon nicht freigegeben' + (e && e.name ? ` (${e.name})` : '') + '.', true); return false; }
+  const ac = player.ac;
+  mic.src = ac.createMediaStreamSource(mic.stream); mic.node = ac.createScriptProcessor(1024, 1, 1);
+  mic.chunks = []; mic.sr = ac.sampleRate; mic.first = null;
+  mic.node.onaudioprocess = e => {
+    if (mic.first == null) mic.first = ac.currentTime - e.inputBuffer.duration;   // Audiozeit der ersten Probe (Näherung)
+    mic.chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+  };
+  const stumm = ac.createGain(); stumm.gain.value = 0;
+  mic.src.connect(mic.node); mic.node.connect(stumm); stumm.connect(ac.destination);
+  return true;
+}
+function micStop(){
+  if (mic.node){ mic.node.onaudioprocess = null; try { mic.src.disconnect(); mic.node.disconnect(); } catch (e){} }
+  if (mic.stream) mic.stream.getTracks().forEach(t => t.stop());
+  mic.node = mic.src = mic.stream = null;
+}
+/** Aufnahme → Anschlagszeiten relativ zum Stückbeginn (t0). */
+function micOnsets(){
+  const len = mic.chunks.reduce((a, c) => a + c.length, 0), x = new Float32Array(len);
+  let o = 0; for (const c of mic.chunks){ x.set(c, o); o += c.length; }
+  const base = (mic.first ?? mic.t0) - mic.t0;
+  return detectOnsets(x, mic.sr).map(t => t + base - latenz());
+}
+function finishTest(){
+  const T = player.test; player.test = null;
+  $('tap-pad').hidden = true;
+  if (T.mode === 'mikro'){ T.taps = micOnsets(); micStop(); }
+  // nur Sollzeiten, die bis zum Abbruch erreicht wurden, zählen
+  const ende = player.ac.currentTime - player.t0;
+  const targets = T.targets.filter(g => g.t <= ende + 0.05);
+  if (!targets.length){ status('Abgebrochen, bevor der erste Ton kam.'); render(); return; }
+  state.pruef = {mode:T.mode, ...scoreTaps(targets, T.taps.filter(t => t > -0.5), T.spq)};
+  render();
+  const P = state.pruef;
+  status(`${T.mode === 'mikro' ? 'Mitspielen' : 'Mitklopfen'}: ${P.treffer} % im Rhythmus (${P.gut} gut, ${P.knapp} knapp, ${P.daneben} daneben, ${P.fehlt} fehlen).`);
+}
+function renderPruef(){
+  $('pruef').hidden = !state.piece;
+  const P = state.pruef; $('pr-result').hidden = !P; if (!P) return;
+  $('pr-gut').textContent = `${P.gut} gut`; $('pr-knapp').textContent = `${P.knapp} knapp`;
+  $('pr-dan').textContent = `${P.daneben} daneben`; $('pr-fehlt').textContent = `${P.fehlt} fehlen`;
+  const tend = Math.abs(P.mittel) < 10 ? 'kein Hang zu früh oder spät' : P.mittel > 0 ? `im Mittel ${P.mittel} ms zu spät` : `im Mittel ${-P.mittel} ms zu früh`;
+  $('pr-text').textContent = `${P.treffer} % im Rhythmus · ${tend} · Abweichung im Schnitt ${P.streuung} ms` +
+    (P.extra ? ` · ${P.extra} Anschlag/Anschläge zu viel` : '') + `. Gut = bis ${P.gutMs} ms (1/32), knapp = bis ${P.knappMs} ms (1/16) bei diesem Tempo.`;
+}
+$('b-tap').onclick = () => startTest('taste');
+$('b-mic').onclick = () => startTest('mikro');
+$('pr-clear').onclick = () => { state.pruef = null; render(); };
 
 render();
 </script>
