@@ -160,3 +160,33 @@ zieht die App den tatsächlichen Wert nur zur Anzeige nach, ohne Neuberechnung.
 → *Lehre:* Vor einer Rechen-Erweiterung erst prüfen, in welcher Einheit
 (Zeit vs. Position) die bestehende Kalibrierung überhaupt rechnet — das erspart
 hier eine ganze Interpolationsschicht, die der Wunsch zunächst nahelegte.
+
+
+## Rhythmus-Trainer 2 (v1.19–v1.24)
+
+**HeroUI ohne React.** Gewünscht war die Optik von HeroUI v3 – das setzt React 19, Tailwind 4 und einen Build
+voraus, was der Grundregel „eine Datei, kein Build, offline“ widerspricht. Lösung: `@heroui/styles` liefert das
+vorkompilierte CSS mit BEM-Klassen, die ohne React funktionieren; `tools/heroui_subset.py` kürzt es von 456 auf
+68 KB. Drei Fehler beim ersten Einbau: eigenes CSS ohne `@layer` überstimmt jede HeroUI-Regel (Ebenen-Vorrang
+schlägt Spezifität), fehlender Preflight ließ Browser-Rahmen an allen Knöpfen stehen, `.card{display:flex}` hob
+`[hidden]` auf (ein Test schlug an).
+→ *Lehre:* Bei eingebettetem Fremd-CSS mit `@layer` eigene Resets ebenfalls in eine Ebene legen und nach dem Einbau
+sofort Screenshots ansehen – die Tests prüfen Verhalten, nicht Aussehen.
+
+**Übe-Tempo braucht Durchläufe statt Versatz.** Die Wiedergabe rechnete `start + (tick + loopOff) · spt` – ändert
+sich `spt` mitten im Stück, springt die Zeitachse. Jetzt beginnt jeder Schleifendurchlauf mit eigener Startzeit und
+eigenem Tempo (`player.passes`), Marke und Zählzeit suchen den passenden Durchlauf.
+
+**Mitklopfen und Mikrofon teilen eine Bewertung** (`scoreTaps`); Phase 4 wurde deshalb mit Phase 2 zusammengelegt.
+Stufen hängen vom Tempo ab (1/32 bzw. 1/16 Note), sonst wäre langsames Üben ungerecht streng.
+Der erste Test der Anschlagserkennung schlug fehl: zwei gleich hohe Töne im Abstand von 150 ms löschten sich im
+synthetischen Signal teilweise aus. Auf der Gitarre dämpft ein neuer Anschlag die Saite – das Testsignal nutzt
+jetzt wechselnde Tonhöhen.
+→ *Lehre:* Synthetische Testsignale müssen die Physik des Instruments grob nachbilden, sonst prüft man ein
+Artefakt des Tests.
+
+**Takt neu auslesen** schickt nur den Ausschnitt und nennt die bisherige Lesart samt Befund – Claude prüft gezielt,
+statt neu zu raten; die Antwort ersetzt nur Noten, nicht die aus dem Bild bestimmten Taktstriche.
+
+**Zwischentests per Hook**: `.claude/settings.json` ruft nach jeder Änderung an `rhythmus.html` `tools/hook_tests.sh`
+(Syntax + Logiktests); Fehler gehen als Exit 2 an Claude zurück.

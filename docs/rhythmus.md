@@ -2,7 +2,7 @@
 
 Zeigt in einem Notenblatt-Screenshot (Notenzeile + Tab) die Zählzeiten 1-2-3-4 genau über den Noten und
 prüft jeden Takt rechnerisch. Vorhaben: [`docs/prd/2026-12-06-rhythmus-trainer.md`](prd/2026-12-06-rhythmus-trainer.md),
-Plan und Recherche daneben. Stand: **Phase 3** (mehrere Screenshots, Korrigieren, Speichern).
+Plan und Recherche daneben; Ausbau in [`2026-12-06-rhythmus-trainer-2.md`](prd/2026-12-06-rhythmus-trainer-2.md). Stand: **v1.24**.
 
 ## Bedienung
 Als claude.ai-Artefakt (mit Auslesen): https://claude.ai/artifact/4uzUM3hnkV5Cr9Qp7DzeVT
@@ -32,6 +32,21 @@ Als claude.ai-Artefakt (mit Auslesen): https://claude.ai/artifact/4uzUM3hnkV5Cr9
    **Takt anspielen** (einmal, mit Metronom). Nochmals antippen hebt die Wahl auf. **Zählsilben** schreibt
    1 e + a (Triolen: trip let, 6/8 gruppiert: 1 + a) unter jeden Anschlag; Pausen in Klammern.
    „Notenwerte erklärt“ zeigt alle Werte mit Bild, Dauer und Zählweise.
+9. **Üben** (v1.20): **Vorzähler** zählt einen Takt ein. **Übe-Tempo** (mit Schleife): nach jedem Durchlauf +5 %
+   bis zum Zielwert („Durchlauf 3 · 70 %“ läuft mit).
+10. **Selbst prüfen** (v1.21, Karte rechts): **🥁 Mitklopfen** – nach einem Takt Vorzähler den Rhythmus mit
+   Leertaste, J/F oder dem Tippfeld klopfen; die Gitarre schweigt, das Metronom läuft. **🎤 Mitspielen** – dasselbe
+   über das Mikrofon (Kopfhörer, sonst hört das Mikrofon das Metronom). Danach steht unter jedem Anschlag die
+   Abweichung in ms: grün = gut (≤ 1/32-Note), gelb = knapp (≤ 1/16), rot = daneben, grau = fehlt. Die Grenzen
+   hängen vom Tempo ab (♩ = 120: 63 / 125 ms). Dazu Trefferquote, Hang zu früh/spät, zusätzliche Anschläge.
+   **Ausgleich** (ms) gleicht eine feste Verzögerung von Tastatur, Bildschirm oder Mikrofon aus. Esc bricht ab.
+11. **Takt neu auslesen** (v1.22, nur im Artefakt): bei roten/orangen Takten „↻ neu auslesen“ – nur der
+   Ausschnitt des Takts geht mit der bisherigen Lesart an Claude; nur dieser Takt wird ersetzt.
+12. **Handy** (v1.23): − / % / + über dem Blatt, Strg+Mausrad oder zwei Finger zoomen (50–300 %). Die
+   Erklärung einer Note erscheint unten als Feld (▾ einklappen, ✕ schließen). „⚙ mehr“ öffnet die Abspiel-Einstellungen.
+13. **Spieltechniken** (v1.24): Hammer-on (H) und Pull-off (P) klingen ohne neuen Anschlag leiser und weicher,
+   Slide (S) gleitet vom vorigen Ton derselben Saite, Palm-Mute (PM) ist kurz und dumpf. Kürzel stehen lila über
+   dem Tab; im Bearbeiten-Feld unter „Technik“ änderbar, im Lehrfeld erklärt.
 
 Marken: ● gefüllt = Schlag fällt auf einen Anschlag · ◌ gestrichelt = Schlag liegt in einem gehaltenen Ton ·
 ○ grau = Schlag fällt auf eine Pause.
@@ -53,6 +68,7 @@ Marken: ● gefüllt = Schlag fällt auf einen Anschlag · ◌ gestrichelt = Sch
 | `d` | Abstand bis zum nächsten Anschlag als Notenwert: `1 2 4 8 16 32`, `.` je Punkt, `t` = Triole, Summen mit `+` (`8+16`) |
 | `strings[]` | `s` Saite 1–6 (1 = hohe e), `f` Bund, `k` `n` normal · `x` gedämpft · `h` Flageolett |
 | `unsure` | Grund, wenn die Auslesung unsicher ist – erscheint in der Taktliste |
+| `tech` | Spieltechnik an der Zielnote: `h` Hammer-on · `p` Pull-off · `s` Slide · `m` Palm-Mute (v1.24, optional) |
 | `aligned` | nur in gespeicherten Stücken: Positionen sind fertig (nicht erneut ausrichten) |
 | `images[]` | nur in gespeicherten Stücken: `{name, data}` mit dem Bild als data-URL; `systems[].img` zeigt darauf |
 
@@ -68,14 +84,19 @@ Gegengeprüft an „Just the two of us“ (Arr. Kenneth Tan), Takt 2: `16 8 16 |
 ## Testen
 ```bash
 node tests/rhythmus_logik.test.mjs     # Rechenlogik (Abschnitt LOGIK-ANFANG…LOGIK-ENDE)
-node tests/rhythmus_ui.test.mjs        # Oberfläche mit Playwright
+node tests/rhythmus_ui.test.mjs        # Oberfläche mit Playwright (PRD 1)
+node tests/rhythmus_ui2.test.mjs       # Üben, Prüfen, Neu auslesen, Handy, Techniken (PRD 2, R1–R7)
+python3 tools/heroui_subset.py         # HeroUI-CSS neu kürzen und einbetten (nach Versionswechsel oder neuem Baustein)
 python3 tools/rhythmus_testblatt.py    # erzeugt stuecke/uebung-1.svg/.json neu
 ```
 `stuecke/` enthält nur **selbst gesetzte** Übungen. Fremde Notenblätter gehören nicht ins öffentliche Repo.
 
 ## Grenzen
 - Klang ist synthetisch (Karplus-Strong) und nur am echten Gerät zu beurteilen; Bindebögen klingen als gehaltener Ton, Hammer-on/Slide nicht eigens.
-- Auf dem Handy ist das Blatt klein – Korrigieren besser am PC (Zoom ggf. später).
+- Korrigieren geht auf dem Handy, ist aber am PC bequemer (Ziehen der ▾ braucht Platz).
+- **Mitspielen** geht nur außerhalb von claude.ai (GitHub Pages, lokal): der Artefakt-Rahmen sperrt das Mikrofon, der Knopf ist dort deaktiviert.
+- Mitspielen erkennt nur **Zeitpunkte**, keine Tonhöhen; Strums mit lang gezogenem Abschlag können als zwei Anschläge zählen.
+  Klang, Mikrofon und Tippverzögerung lassen sich nur am echten Gerät beurteilen.
 - Claudes Positionsangaben sind nur Schätzungen. Die App bestimmt das **Taktraster aus dem Bild**: Tab-Systeme,
   Taktstriche, Ziffernspalten (`findStructure`). Stimmt die Zahl der Taktfelder mit der Zahl der ausgelesenen
   Takte überein, ordnet sie der Reihe nach zu – System und Taktstriche kommen dann aus dem Bild, nicht aus der
@@ -88,3 +109,15 @@ python3 tools/rhythmus_testblatt.py    # erzeugt stuecke/uebung-1.svg/.json neu
   Vermerk weg. Was Claude als Notenwert liest, kann die App nur über die Taktsumme (rot) prüfen.
 - **Auslesung kopieren** gibt Claudes Rohfassung als JSON aus – zum Speichern oder zur Fehlersuche.
 - Claude bekommt das Bild auf ca. 1,2 Megapixel verkleinert; sehr dichte Seiten besser zeilenweise ausschneiden.
+
+## Optik: HeroUI ohne React
+`rhythmus.html` nutzt die Bausteine von **HeroUI v3** (`@heroui/styles`, Apache-2.0) als reines CSS: Klassen wie
+`button button--primary`, `card`, `chip`, `switch`, `input` funktionieren ohne React. `tools/heroui_subset.py` lädt
+das vorkompilierte `heroui.min.css` (456 KB) per `npm pack`, behält nur Theme-Variablen und die benutzten Bausteine
+(Liste `KOMPONENTEN`, ~68 KB) und schreibt sie zwischen `/* HEROUI-ANFANG */` und `/* HEROUI-ENDE */`.
+Nicht von Hand bearbeiten. Fallen:
+- Eigenes CSS ohne `@layer` schlägt **jede** HeroUI-Regel (Ebenen-Vorrang vor Spezifität). Resets daher in `@layer base`.
+- HeroUI erwartet Tailwinds Preflight (`border:0 solid`); ein kleiner Ausschnitt steht in `@layer base`.
+- Zustände kommen bei HeroUI von React Aria (`data-selected`); der Switch nutzt hier ein echtes Checkbox-Feld und
+  `:has(>input:checked)`.
+- `.card` setzt `display:flex` und hebt damit `[hidden]` auf → `[hidden]{display:none!important}`.

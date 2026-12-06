@@ -1,5 +1,48 @@
 # Changelog
 
+## v1.24 — 2026-12-06
+- **Rhythmus-Trainer 2, Phase 6: Spieltechniken** (R7). Neues Notenfeld `tech` (`h`/`p`/`s`/`m`), Auslese-Prompt
+  Regel 11. Hammer-on/Pull-off ohne Abschlag, halb so laut und weicher; Slide gleitet in 70 ms vom vorigen Ton
+  derselben Saite; Palm-Mute kurz (160 ms) und dumpf (Tiefpass 900 Hz). Kürzel über dem Tab, Knöpfe „Technik“ im
+  Bearbeiten-Feld, Erklärung im Lehrfeld. PRD „Rhythmus-Trainer 2“ abgeschlossen.
+
+## v1.23 — 2026-12-06
+- **Rhythmus-Trainer 2, Phase 5: Handy** (R6). **Zoom** 50–300 % über Knöpfe über dem Blatt, Strg+Mausrad und
+  zwei Finger; der Punkt unter den Fingern bleibt stehen, Marken bleiben auf den Noten (SVG skaliert mit dem Bild).
+  **Lehrfeld** auf schmalen Bildschirmen als Feld am unteren Rand, ein-/ausklappbar und schließbar (überall).
+  **Abspielleiste** auf dem Handy kompakt: ▶ und „⚙ mehr“; Kopfleiste seitlich wischbar statt fünf Zeilen hoch.
+
+## v1.22 — 2026-12-06
+- **Rhythmus-Trainer 2, Phase 3: Takt neu auslesen** (R5). Bei roten/orangen Takten „↻ neu auslesen“ in der
+  Taktliste (und im Bearbeiten-Feld): nur der Bildausschnitt des Takts (Taktstriche + Rand, kleine Ausschnitte
+  bis 3× vergrößert) geht an Claude, zusammen mit der bisherigen Lesart und dem Befund („3 Anschläge im Bild, 2
+  ausgelesen“). Die Antwort ersetzt nur die Noten dieses Takts; Taktstriche, System und Bildspalten bleiben.
+  Nur im claude.ai-Artefakt sichtbar.
+
+## v1.21 — 2026-12-06
+- **Rhythmus-Trainer 2, Phasen 2 + 4: Selbst prüfen** (R3, R4). Neue Karte „Selbst prüfen“:
+  - **Mitklopfen** – nach einem Takt Vorzähler Rhythmus per Leertaste/J/F oder Tippfeld klopfen (Gitarre still,
+    Metronom bleibt). **Mitspielen** – dasselbe über das Mikrofon; Anschläge werden aus der Aufnahme erkannt
+    (`detectOnsets`: Lautstärkesprung ≥ 9 dB in 3-ms-Schritten, 70 ms Sperrzeit).
+  - Bewertung `scoreTaps`: je Anschlag Abweichung in ms, Stufen tempoabhängig (gut ≤ 1/32, knapp ≤ 1/16, sonst
+    daneben, fehlt), zusätzliche Anschläge, Trefferquote, Hang zu früh/spät. Ergebnis als farbige Marken im Blatt.
+  - Ausgleich in ms für Geräteverzögerung; Zeitpunkt aus dem Ereignis-Zeitstempel, nicht dem Verarbeitungszeitpunkt.
+  Phase 4 (Mikrofon) mit Phase 2 zusammengelegt, weil beide dieselbe Bewertung nutzen.
+
+## v1.20 — 2026-12-06
+- **Rhythmus-Trainer 2, Phase 1** (R1, R2): **Vorzähler** – ein Takt Klicks (Eins betont) in der Taktart des ersten
+  gespielten Takts. **Übe-Tempo** – mit Schleife nach jedem Durchlauf +5 % bis zum Zielwert; Anzeige
+  „Durchlauf n · x %“. Wiedergabe rechnet jetzt je Durchlauf mit eigener Startzeit und Tempo (`player.passes`).
+
+## v1.19 — 2026-12-06
+- **Rhythmus-Trainer 2, Phase 0: HeroUI-Optik** (PRD `docs/prd/2026-12-06-rhythmus-trainer-2.md`, R8).
+  HeroUI v3 (`@heroui/styles`, Apache-2.0) als vorkompiliertes CSS, per `tools/heroui_subset.py` auf die genutzten
+  Bausteine gekürzt (68 statt 456 KB) und eingebettet – kein React, kein Build, offline. Dunkles Thema, Akzent Messing.
+  Knöpfe, Schalter (Switch mit echtem Checkbox-Feld), Felder, Karten in der Seitenleiste, Abspielleiste fest oben.
+  Vorversion eingefroren: `archiv/v1.18/rhythmus.html`.
+- Claude-Code-Hook `.claude/settings.json` → `tools/hook_tests.sh`: nach jeder Änderung an `rhythmus.html`
+  Syntaxprüfung und Logiktests.
+
 ## v1.18 — 2026-12-06
 - **Rhythmus-Trainer #18 Bildabgleich (K11, Phase 2 abgeschlossen):** Ziffernspalten im Bild und ausgelesene
   Anschläge werden je Takt live verglichen; Abweichungen und von Claude als unsicher gemeldete Stellen werden im

@@ -1,127 +1,197 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" class="dark" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rhythmus-Trainer</title>
+<style id="heroui">
+/* HEROUI-ANFANG */
+/* HeroUI v3.2.8 (@heroui/styles, Apache-2.0, https://heroui.com) – gekürzt per tools/heroui_subset.py auf: button, button-group, chip, card, switch, input, kbd, separator, surface, alert, label, description, toolbar, close-button, meter. Nicht von Hand bearbeiten. */
+@layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:block))) or ((-moz-orient:inline) and (not (color:rgb(from red r g b)))){*,:before,:after,::backdrop{--tw-border-style:solid;--tw-shadow:0 0 #0000;--tw-shadow-color:initial;--tw-shadow-alpha:100%;--tw-inset-shadow:0 0 #0000;--tw-inset-shadow-color:initial;--tw-inset-shadow-alpha:100%;--tw-ring-color:initial;--tw-ring-shadow:0 0 #0000;--tw-inset-ring-color:initial;--tw-inset-ring-shadow:0 0 #0000;--tw-ring-inset:initial;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-offset-shadow:0 0 #0000;--tw-outline-style:solid;--tw-blur:initial;--tw-brightness:initial;--tw-contrast:initial;--tw-grayscale:initial;--tw-hue-rotate:initial;--tw-invert:initial;--tw-opacity:initial;--tw-saturate:initial;--tw-sepia:initial;--tw-drop-shadow:initial;--tw-drop-shadow-color:initial;--tw-drop-shadow-alpha:100%;--tw-drop-shadow-size:initial;--tw-animation-delay:0s;--tw-animation-direction:normal;--tw-animation-duration:initial;--tw-animation-fill-mode:none;--tw-animation-iteration-count:1;--tw-enter-blur:0;--tw-enter-opacity:1;--tw-enter-rotate:0;--tw-enter-scale:1;--tw-enter-translate-x:0;--tw-enter-translate-y:0;--tw-exit-blur:0;--tw-exit-opacity:1;--tw-exit-rotate:0;--tw-exit-scale:1;--tw-exit-translate-x:0;--tw-exit-translate-y:0;--tw-font-weight:initial;--tw-content:"";--tw-duration:initial;--tw-leading:initial;--tw-translate-x:0;--tw-translate-y:0;--tw-translate-z:0;--tw-scale-x:1;--tw-scale-y:1;--tw-scale-z:1;--tw-ordinal:initial;--tw-slashed-zero:initial;--tw-numeric-figure:initial;--tw-numeric-spacing:initial;--tw-numeric-fraction:initial;--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-rotate-x:initial;--tw-rotate-y:initial;--tw-rotate-z:initial;--tw-skew-x:initial;--tw-skew-y:initial;--tw-ease:initial;--tw-gradient-position:initial;--tw-gradient-from:#0000;--tw-gradient-via:#0000;--tw-gradient-to:#0000;--tw-gradient-stops:initial;--tw-gradient-via-stops:initial;--tw-gradient-from-position:0%;--tw-gradient-via-position:50%;--tw-gradient-to-position:100%;--tw-space-y-reverse:0;--tw-tracking:initial;--tw-backdrop-blur:initial;--tw-backdrop-brightness:initial;--tw-backdrop-contrast:initial;--tw-backdrop-grayscale:initial;--tw-backdrop-hue-rotate:initial;--tw-backdrop-invert:initial;--tw-backdrop-opacity:initial;--tw-backdrop-saturate:initial;--tw-backdrop-sepia:initial;--tw-space-x-reverse:0}}}@layer theme{:root,:host{--font-sans:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";--color-black:#000;--color-white:#fff;--spacing:.25rem;--text-xs:.75rem;--text-xs--line-height:calc(1 / .75);--text-sm:.875rem;--text-sm--line-height:calc(1.25 / .875);--text-base:1rem;--text-base--line-height:calc(1.5 / 1);--font-weight-medium:500;--radius-3xl:calc(var(--radius) * 3);--ease-out:cubic-bezier(0, 0, .2, 1);--color-field:var(--field-background,var(--default));--color-field-hover:var(--field-hover);--border-width-field:var(--field-border-width,var(--border-width));--ease-smooth:ease;--ease-out-quart:cubic-bezier(.165, .84, .44, 1);--ease-out-fluid:cubic-bezier(.32, .72, 0, 1)}@layer theme{@layer base{:root,:host{--white:oklch(100% 0 0);--snow:oklch(99.11% 0 0);--eclipse:oklch(21.03% .0059 285.89);--spacing:.25rem;--border-width:1px;--field-border-width:0px;--disabled-opacity:.5;--ring-offset-width:2px;--cursor-interactive:pointer;--cursor-disabled:not-allowed;--radius:.5rem;--field-radius:calc(var(--radius) * 1.5);--accent:oklch(62.04% .195 253.83);--accent-foreground:var(--snow);--success:oklch(73.29% .1935 150.81);--success-foreground:var(--eclipse);--field-border:transparent}:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){color-scheme:light;--background:oklch(97.02% 0 0);--foreground:var(--eclipse);--surface:var(--white);--surface-foreground:var(--foreground);--surface-secondary:oklch(95.24% .0013 286.37);--surface-secondary-foreground:var(--foreground);--surface-tertiary:oklch(93.73% .0013 286.37);--surface-tertiary-foreground:var(--foreground);--muted:oklch(55.17% .0138 285.94)}:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--default:oklch(94% .001 286.375);--default-foreground:var(--eclipse);--field-background:var(--white);--field-foreground:oklch(21.03% .0059 285.89);--field-placeholder:var(--muted);--warning:oklch(78.19% .1585 72.33);--warning-foreground:var(--eclipse);--danger:oklch(65.32% .2328 25.74);--danger-foreground:var(--snow);--border:oklch(90% .004 286.32);--separator:oklch(92% .004 286.32);--focus:var(--accent)}:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--default-hover:var(--default)}@supports (color:color-mix(in lab, red, red)){:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--default-hover:color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%)}}:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--accent-hover:var(--accent)}@supports (color:color-mix(in lab, red, red)){:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--accent-hover:color-mix(in oklab, var(--accent) 90%, var(--accent-foreground) 10%)}}:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--danger-hover:var(--danger)}@supports (color:color-mix(in lab, red, red)){:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--danger-hover:color-mix(in oklab, var(--danger) 90%, var(--danger-foreground) 10%)}}:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--field-hover:var(--field-background,var(--default))}@supports (color:color-mix(in lab, red, red)){:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--field-hover:color-mix(in oklab, var(--field-background,var(--default)) 90%, var(--field-foreground,var(--foreground)) 2%)}}:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--field-focus:var(--field-background,var(--default));--field-border-hover:var(--field-border,var(--border))}@supports (color:color-mix(in lab, red, red)){:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--field-border-hover:color-mix(in oklab, var(--field-border,var(--border)) 88%, var(--field-foreground,var(--foreground)) 10%)}}:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--field-border-focus:var(--field-border,var(--border))}@supports (color:color-mix(in lab, red, red)){:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--field-border-focus:color-mix(in oklab, var(--field-border,var(--border)) 74%, var(--field-foreground,var(--foreground)) 22%)}}:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--default-soft:var(--default)}@supports (color:color-mix(in lab, red, red)){:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--default-soft:color-mix(in oklab, var(--default) 50%, transparent)}}:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--default-soft-foreground:var(--default-foreground)}:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--accent-soft:var(--accent)}@supports (color:color-mix(in lab, red, red)){:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--accent-soft:color-mix(in oklab, var(--accent) 15%, transparent)}}:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--accent-soft-foreground:var(--accent)}@supports (color:color-mix(in lab, red, red)){:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--accent-soft-foreground:color-mix(in oklab, var(--accent) 70%, var(--foreground) 30%)}}:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--danger-soft:var(--danger)}@supports (color:color-mix(in lab, red, red)){:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--danger-soft:color-mix(in oklab, var(--danger) 15%, transparent)}}:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--danger-soft-foreground:var(--danger)}@supports (color:color-mix(in lab, red, red)){:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--danger-soft-foreground:color-mix(in oklab, var(--danger) 70%, var(--foreground) 40%)}}:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--danger-soft-hover:var(--danger)}@supports (color:color-mix(in lab, red, red)){:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--danger-soft-hover:color-mix(in oklab, var(--danger) 20%, transparent)}}:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--warning-soft:var(--warning)}@supports (color:color-mix(in lab, red, red)){:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--warning-soft:color-mix(in oklab, var(--warning) 15%, transparent)}}:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--warning-soft-foreground:var(--warning)}@supports (color:color-mix(in lab, red, red)){:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--warning-soft-foreground:color-mix(in oklab, var(--warning) 80%, var(--foreground) 70%)}}:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--success-soft:var(--success)}@supports (color:color-mix(in lab, red, red)){:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--success-soft:color-mix(in oklab, var(--success) 15%, transparent)}}:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--success-soft-foreground:var(--success)}@supports (color:color-mix(in lab, red, red)){:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--success-soft-foreground:color-mix(in oklab, var(--success) 80%, var(--foreground) 60%)}}:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--separator-secondary:var(--surface)}@supports (color:color-mix(in lab, red, red)){:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--separator-secondary:color-mix(in oklab, var(--surface) 85%, var(--surface-foreground) 15%)}}:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--separator-tertiary:var(--surface)}@supports (color:color-mix(in lab, red, red)){:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--separator-tertiary:color-mix(in oklab, var(--surface) 81%, var(--surface-foreground) 19%)}}:root,.light,.default,[data-theme=light],[data-theme=default],:host(.light),:host(.default),:host([data-theme=light]),:host([data-theme=default]){--surface-shadow:0 2px 4px 0 #0000000a, 0 1px 2px 0 #0000000f, 0 0 1px 0 #0000000f;--overlay-shadow:0 2px 8px 0 #0000000f, 0 -6px 12px 0 #00000008, 0 14px 28px 0 #00000014;--field-shadow:0 2px 4px 0 #0000000a, 0 1px 2px 0 #0000000f, 0 0 1px 0 #0000000f}.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){color-scheme:dark;--background:oklch(12% .005 285.823);--foreground:var(--snow);--surface:oklch(21.03% .0059 285.89);--surface-foreground:var(--foreground);--surface-secondary:oklch(25.7% .0037 286.14);--surface-secondary-foreground:var(--foreground);--surface-tertiary:oklch(27.21% .0024 247.91);--surface-tertiary-foreground:var(--foreground);--muted:oklch(70.5% .015 286.067)}.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--default:oklch(27.4% .006 286.033);--default-foreground:var(--snow);--field-background:oklch(21.03% .0059 285.89);--field-foreground:var(--foreground);--field-placeholder:var(--muted);--warning:oklch(82.03% .1388 76.34);--warning-foreground:var(--eclipse);--danger:oklch(59.4% .1967 24.63);--danger-foreground:var(--snow);--border:oklch(28% .006 286.033);--separator:oklch(25% .006 286.033);--focus:var(--accent);--surface-shadow:0 0 0 0 transparent inset;--overlay-shadow:0 0 1px 0 #ffffff4d inset;--field-shadow:0 0 0 0 transparent inset}.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--default-hover:var(--default)}@supports (color:color-mix(in lab, red, red)){.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--default-hover:color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%)}}.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--accent-hover:var(--accent)}@supports (color:color-mix(in lab, red, red)){.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--accent-hover:color-mix(in oklab, var(--accent) 90%, var(--accent-foreground) 10%)}}.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--danger-hover:var(--danger)}@supports (color:color-mix(in lab, red, red)){.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--danger-hover:color-mix(in oklab, var(--danger) 90%, var(--danger-foreground) 10%)}}.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--field-hover:var(--field-background,var(--default))}@supports (color:color-mix(in lab, red, red)){.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--field-hover:color-mix(in oklab, var(--field-background,var(--default)) 90%, var(--field-foreground,var(--foreground)) 2%)}}.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--field-focus:var(--field-background,var(--default));--field-border-hover:var(--field-border,var(--border))}@supports (color:color-mix(in lab, red, red)){.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--field-border-hover:color-mix(in oklab, var(--field-border,var(--border)) 88%, var(--field-foreground,var(--foreground)) 10%)}}.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--field-border-focus:var(--field-border,var(--border))}@supports (color:color-mix(in lab, red, red)){.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--field-border-focus:color-mix(in oklab, var(--field-border,var(--border)) 74%, var(--field-foreground,var(--foreground)) 22%)}}.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--default-soft:var(--default)}@supports (color:color-mix(in lab, red, red)){.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--default-soft:color-mix(in oklab, var(--default) 50%, transparent)}}.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--default-soft-foreground:var(--default-foreground)}.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--accent-soft:var(--accent)}@supports (color:color-mix(in lab, red, red)){.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--accent-soft:color-mix(in oklab, var(--accent) 12%, transparent)}}.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--accent-soft-foreground:var(--accent)}@supports (color:color-mix(in lab, red, red)){.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--accent-soft-foreground:color-mix(in oklab, var(--accent) 80%, var(--foreground) 30%)}}.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--danger-soft:var(--danger)}@supports (color:color-mix(in lab, red, red)){.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--danger-soft:color-mix(in oklab, var(--danger) 15%, transparent)}}.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--danger-soft-foreground:var(--danger)}@supports (color:color-mix(in lab, red, red)){.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--danger-soft-foreground:color-mix(in oklab, var(--danger) 80%, var(--foreground) 30%)}}.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--danger-soft-hover:var(--danger)}@supports (color:color-mix(in lab, red, red)){.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--danger-soft-hover:color-mix(in oklab, var(--danger) 20%, transparent)}}.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--warning-soft:var(--warning)}@supports (color:color-mix(in lab, red, red)){.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--warning-soft:color-mix(in oklab, var(--warning) 12%, transparent)}}.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--warning-soft-foreground:var(--warning)}@supports (color:color-mix(in lab, red, red)){.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--warning-soft-foreground:color-mix(in oklab, var(--warning) 80%, var(--foreground) 30%)}}.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--success-soft:var(--success)}@supports (color:color-mix(in lab, red, red)){.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--success-soft:color-mix(in oklab, var(--success) 12%, transparent)}}.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--success-soft-foreground:var(--success)}@supports (color:color-mix(in lab, red, red)){.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--success-soft-foreground:color-mix(in oklab, var(--success) 80%, var(--foreground) 30%)}}.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--separator-secondary:var(--surface)}@supports (color:color-mix(in lab, red, red)){.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--separator-secondary:color-mix(in oklab, var(--surface) 85%, var(--surface-foreground) 15%)}}.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--separator-tertiary:var(--surface)}@supports (color:color-mix(in lab, red, red)){.dark,[data-theme=dark],:host(.dark),:host([data-theme=dark]){--separator-tertiary:color-mix(in oklab, var(--surface) 81%, var(--surface-foreground) 19%)}}}}}@layer base{@keyframes heroui-overlay-fade-in{0%{opacity:0}}@keyframes heroui-overlay-fade-out{to{opacity:0}}@keyframes heroui-overlay-exit{0%{opacity:1;transform:translate(0)scale(1)}to{opacity:0;transform:translate(0)scale(.95)}}@keyframes heroui-overlay-enter-90{0%{opacity:0;transform:translate(0)scale(.9)}}@keyframes heroui-overlay-enter-90-y{0%{opacity:0;transform:translateY(.25rem)scale(.9)}}@keyframes heroui-overlay-enter-90-ny{0%{opacity:0;transform:translateY(-.25rem)scale(.9)}}@keyframes heroui-overlay-enter-90-x{0%{opacity:0;transform:translate(.25rem)scale(.9)}}@keyframes heroui-overlay-enter-90-nx{0%{opacity:0;transform:translate(-.25rem)scale(.9)}}@keyframes heroui-overlay-enter-95{0%{opacity:0;transform:translate(0)scale(.95)}}@keyframes heroui-overlay-enter-95-y{0%{opacity:0;transform:translateY(.25rem)scale(.95)}}@keyframes heroui-overlay-enter-95-ny{0%{opacity:0;transform:translateY(-.25rem)scale(.95)}}@keyframes heroui-overlay-enter-95-x{0%{opacity:0;transform:translate(.25rem)scale(.95)}}@keyframes heroui-overlay-enter-95-nx{0%{opacity:0;transform:translate(-.25rem)scale(.95)}}@keyframes heroui-overlay-enter-105{0%{opacity:0;transform:translate(0)scale(1.05)}}@keyframes heroui-overlay-enter-105-y{0%{opacity:0;transform:translateY(.25rem)scale(1.05)}}@keyframes heroui-overlay-enter-105-ny{0%{opacity:0;transform:translateY(-.25rem)scale(1.05)}}@keyframes heroui-overlay-enter-100-y{0%{opacity:0;transform:translateY(.25rem)scale(1)}}@keyframes heroui-overlay-enter-100-ny{0%{opacity:0;transform:translateY(-.25rem)scale(1)}}@keyframes heroui-overlay-enter-100{0%{opacity:0;transform:translate(0)scale(1)}}:root{view-transition-name:none;--z-index-overlay:100000;--z-index-toast:calc(var(--z-index-overlay) + 1)}}@layer components{.close-button{isolation:isolate;height:calc(var(--spacing) * 6);width:calc(var(--spacing) * 6);transform-origin:50%;border-radius:calc(var(--radius) * 1.5);padding:var(--spacing);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:var(--cursor-interactive);transition:transform .25s var(--ease-out-quart), color .15s var(--ease-out), background-color .1s var(--ease-out), box-shadow .15s var(--ease-out);transform:translateZ(0) var(--tw-rotate-x, ) var(--tw-rotate-y, ) var(--tw-rotate-z, ) var(--tw-skew-x, ) var(--tw-skew-y, );flex-shrink:0;justify-content:center;align-items:center;display:inline-flex;position:relative}.close-button:is([data-reduce-motion=true],[data-reduce-motion=true] *),.close-button:is([data-reduce-motion=true],[data-reduce-motion=true] *):before,.close-button:is([data-reduce-motion=true],[data-reduce-motion=true] *):after{transition-property:none}@media (prefers-reduced-motion:reduce){.close-button:not(:is([data-reduce-motion=true],[data-reduce-motion=true] *)),.close-button:not(:is([data-reduce-motion=true],[data-reduce-motion=true] *)):before,.close-button:not(:is([data-reduce-motion=true],[data-reduce-motion=true] *)):after{transition-property:none}}.close-button:focus-visible:not([data-focused]),.close-button[data-focus-visible=true]{--tw-ring-shadow:var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);--tw-ring-color:var(--focus);--tw-ring-offset-width:var(--ring-offset-width);--tw-ring-offset-shadow:var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-offset-color:var(--background);--tw-outline-style:none;outline-style:none}.close-button:disabled,.close-button[aria-disabled=true]{opacity:var(--disabled-opacity);cursor:var(--cursor-disabled);pointer-events:none}.close-button[data-pending=true]{pointer-events:none}.close-button svg{pointer-events:none;width:calc(var(--spacing) * 4);height:calc(var(--spacing) * 4);margin-inline:calc(var(--spacing) * -.5);margin-block:calc(var(--spacing) * .5);flex-shrink:0;align-self:center}.close-button--default{background-color:var(--default);color:var(--muted)}@media (hover:hover){.close-button--default:hover,.close-button--default[data-hovered=true]{background-color:var(--default-hover)}}.close-button--default:active,.close-button--default[data-pressed=true]{transform:scale(.93)}.description{font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height));text-wrap:wrap;overflow-wrap:break-word;color:var(--muted)}.switch>.field-error,.switch>[data-slot=field-error]{height:auto;min-height:0;color:var(--muted);opacity:1;margin:0;padding:0;transition:none}.label{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height));--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium);color:var(--foreground)}:is(.label--required,[data-required=true]:not([role=group]):not([role=radiogroup]):not([role=checkboxgroup])>.label,[data-required=true]:not([data-slot=radio]):not([data-slot=checkbox])>.label):after{color:var(--danger);--tw-content:"*";content:var(--tw-content);margin-inline-start:calc(var(--spacing) * .5)}.label--disabled,[data-disabled=true] .label{opacity:var(--disabled-opacity);cursor:var(--cursor-disabled);pointer-events:none}.label--invalid,[data-invalid=true] .label,[aria-invalid=true] .label{color:var(--danger)}.button{isolation:isolate;height:calc(var(--spacing) * 10);transform-origin:50%;justify-content:center;align-items:center;gap:calc(var(--spacing) * 2);border-radius:calc(var(--radius) * 3);width:fit-content;padding-inline:calc(var(--spacing) * 4);font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height));--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium);white-space:nowrap;--tw-outline-style:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;outline-style:none;display:inline-flex;position:relative}@media (min-width:48rem){.button{height:calc(var(--spacing) * 9)}}.button{transition:transform .25s var(--ease-smooth), background-color .1s var(--ease-out), box-shadow .1s var(--ease-out);transform:translateZ(0) var(--tw-rotate-x, ) var(--tw-rotate-y, ) var(--tw-rotate-z, ) var(--tw-skew-x, ) var(--tw-skew-y, )}.button:is([data-reduce-motion=true],[data-reduce-motion=true] *),.button:is([data-reduce-motion=true],[data-reduce-motion=true] *):before,.button:is([data-reduce-motion=true],[data-reduce-motion=true] *):after{transition-property:none}@media (prefers-reduced-motion:reduce){.button:not(:is([data-reduce-motion=true],[data-reduce-motion=true] *)),.button:not(:is([data-reduce-motion=true],[data-reduce-motion=true] *)):before,.button:not(:is([data-reduce-motion=true],[data-reduce-motion=true] *)):after{transition-property:none}}.button{cursor:var(--cursor-interactive);--button-bg:transparent;--button-bg-hover:var(--button-bg);--button-bg-pressed:var(--button-bg-hover);--button-fg:currentColor;background-color:var(--button-bg);color:var(--button-fg)}.button:focus-visible:not([data-focused]),.button[data-focus-visible=true]{--tw-ring-shadow:var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);--tw-ring-color:var(--focus);--tw-ring-offset-width:var(--ring-offset-width);--tw-ring-offset-shadow:var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-offset-color:var(--background);--tw-outline-style:none;outline-style:none}.button:disabled,.button[aria-disabled=true]{opacity:var(--disabled-opacity);cursor:var(--cursor-disabled);pointer-events:none}.button[data-pending=true]{pointer-events:none}.button:active,.button[data-pressed=true]{will-change:transform;background-color:var(--button-bg-pressed);transform:scale(.97)}@media (hover:hover){.button:hover,.button[data-hovered=true]{background-color:var(--button-bg-hover)}}.button svg:not([data-slot=spinner] svg,[data-slot=link-icon] svg){pointer-events:none;margin-inline:calc(var(--spacing) * -.5);margin-block:calc(var(--spacing) * .5);width:calc(var(--spacing) * 5);height:calc(var(--spacing) * 5);flex-shrink:0;align-self:center}@media (min-width:40rem){.button svg:not([data-slot=spinner] svg,[data-slot=link-icon] svg){margin-block:var(--spacing);width:calc(var(--spacing) * 4);height:calc(var(--spacing) * 4)}}.button--sm{height:calc(var(--spacing) * 9);padding-inline:calc(var(--spacing) * 3)}@media (min-width:48rem){.button--sm{height:calc(var(--spacing) * 8)}}.button--sm svg:not([data-slot=spinner] svg,[data-slot=link-icon] svg){width:calc(var(--spacing) * 4);height:calc(var(--spacing) * 4)}.button--sm:active,.button--sm[data-pressed=true]{transform:scale(.98)}.button--lg{height:calc(var(--spacing) * 11);font-size:var(--text-base);line-height:var(--tw-leading,var(--text-base--line-height))}@media (min-width:48rem){.button--lg{height:calc(var(--spacing) * 10)}}.button--lg:active,.button--lg[data-pressed=true]{transform:scale(.96)}.button--primary{--button-bg:var(--accent);--button-bg-hover:var(--accent-hover);--button-bg-pressed:var(--accent-hover);--button-fg:var(--accent-foreground)}.button--secondary{--button-bg:var(--default);--button-bg-hover:var(--default-hover);--button-bg-pressed:var(--default-hover);--button-fg:var(--accent-soft-foreground)}.button--tertiary{--button-bg:var(--default);--button-bg-hover:var(--default-hover);--button-bg-pressed:var(--default-hover)}.button--ghost,.button--outline{--button-bg:transparent;--button-bg-hover:var(--default);--button-bg-pressed:var(--default);--button-fg:var(--default-foreground)}.button--outline{border-style:var(--tw-border-style);border-width:1px;border-color:var(--border);--button-bg-hover:var(--default)}@supports (color:color-mix(in lab, red, red)){.button--outline{--button-bg-hover:color-mix(in srgb, var(--default) 60%, transparent)}}.button--danger{--button-bg:var(--danger);--button-bg-hover:var(--danger-hover);--button-bg-pressed:var(--danger-hover);--button-fg:var(--danger-foreground)}.button--danger-soft{--button-bg:var(--danger-soft);--button-bg-hover:var(--danger-soft-hover);--button-bg-pressed:var(--danger-soft-hover);--button-fg:var(--danger-soft-foreground)}.button--icon-only{width:calc(var(--spacing) * 10);padding:0}@media (min-width:48rem){.button--icon-only{width:calc(var(--spacing) * 9)}}.button--icon-only.button--sm{width:calc(var(--spacing) * 9)}@media (min-width:48rem){.button--icon-only.button--sm{width:calc(var(--spacing) * 8)}}.button--icon-only.button--lg{width:calc(var(--spacing) * 11)}@media (min-width:48rem){.button--icon-only.button--lg{width:calc(var(--spacing) * 10)}}.button--full-width{width:100%}.button-group{justify-content:center;align-items:center;gap:0;height:auto;display:inline-flex}.button-group--horizontal{flex-direction:row}.button-group--vertical{flex-direction:column}.button-group .button{border-radius:0}.button-group--horizontal .button:first-child{border-start-start-radius:calc(var(--radius) * 3);border-end-start-radius:calc(var(--radius) * 3)}.button-group--horizontal .button:last-child{border-start-end-radius:calc(var(--radius) * 3);border-end-end-radius:calc(var(--radius) * 3)}.button-group--horizontal .button:first-child:last-child{border-radius:calc(var(--radius) * 3)}.button-group--vertical .button:first-child{border-top-left-radius:calc(var(--radius) * 3);border-top-right-radius:calc(var(--radius) * 3)}.button-group--vertical .button:last-child{border-bottom-right-radius:calc(var(--radius) * 3);border-bottom-left-radius:calc(var(--radius) * 3)}.button-group--vertical .button:first-child:last-child{border-radius:calc(var(--radius) * 3)}.button-group .button:active,.button-group .button[data-pressed=true]{transform:none}.button-group .button:focus-visible:not([data-focused]),.button-group .button[data-focus-visible=true]{z-index:10}.button-group__separator{border-radius:calc(var(--radius) * .5);opacity:.15;pointer-events:none;transition:opacity .15s var(--ease-smooth);background-color:currentColor;position:absolute}.button-group__separator:is([data-reduce-motion=true],[data-reduce-motion=true] *),.button-group__separator:is([data-reduce-motion=true],[data-reduce-motion=true] *):before,.button-group__separator:is([data-reduce-motion=true],[data-reduce-motion=true] *):after{transition-property:none}@media (prefers-reduced-motion:reduce){.button-group__separator:not(:is([data-reduce-motion=true],[data-reduce-motion=true] *)),.button-group__separator:not(:is([data-reduce-motion=true],[data-reduce-motion=true] *)):before,.button-group__separator:not(:is([data-reduce-motion=true],[data-reduce-motion=true] *)):after{transition-property:none}}.button-group--horizontal .button-group__separator{inset-inline-start:-1px;width:1px;height:50%;top:25%}.button-group--vertical .button-group__separator{inset-inline-start:25%;width:50%;height:1px;top:-1px}.button-group--horizontal .button--outline:first-child{border-inline-end-style:var(--tw-border-style);border-inline-end-width:0}.button-group--horizontal .button--outline:last-child{border-inline-start-style:var(--tw-border-style);border-inline-start-width:0}.button-group--horizontal .button--outline:not(:first-child):not(:last-child){border-inline-style:var(--tw-border-style);border-inline-width:0}.button-group--vertical .button--outline:first-child{border-bottom-style:var(--tw-border-style);border-bottom-width:0}.button-group--vertical .button--outline:last-child{border-top-style:var(--tw-border-style);border-top-width:0}.button-group--vertical .button--outline:not(:first-child):not(:last-child){border-block-style:var(--tw-border-style);border-block-width:0}.button-group--full-width{width:100%}.toolbar{align-items:center;gap:calc(var(--spacing) * 2);grid-auto-flow:column;width:fit-content;display:grid}.toolbar .separator--vertical{align-self:center;height:50%}.toolbar .separator--horizontal{justify-content:center;justify-self:center;width:50%}.toolbar--vertical{grid-auto-flow:row;justify-content:flex-start;align-items:flex-start}.toolbar--vertical .button-group{justify-content:flex-start}.toolbar--attached{border-radius:calc(var(--radius) * 3);background-color:var(--surface);padding:var(--spacing);--tw-shadow:var(--overlay-shadow);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)}.switch{align-items:flex-start;gap:var(--spacing);-webkit-tap-highlight-color:transparent;cursor:var(--cursor-interactive);--switch-control-bg:var(--default);--switch-control-bg-hover:var(--switch-control-bg);flex-direction:column;display:flex}@supports (color:color-mix(in lab, red, red)){.switch{--switch-control-bg-hover:color-mix(in oklab, var(--switch-control-bg), transparent 20%)}}.switch{--switch-control-bg-pressed:var(--switch-control-bg-hover);--switch-control-bg-checked:var(--accent);--switch-control-bg-checked-hover:var(--accent-hover)}.switch[data-disabled=true],.switch[data-disabled=true] [data-slot=description],.switch[data-disabled=true] [data-slot=field-error]{opacity:var(--disabled-opacity);cursor:var(--cursor-disabled);pointer-events:none}.switch[data-disabled=true] .switch__thumb{background-color:var(--default-foreground)}@supports (color:color-mix(in lab, red, red)){.switch[data-disabled=true] .switch__thumb{background-color:color-mix(in oklab, var(--default-foreground) 20%, transparent)}}.switch>[data-slot=description]{width:100%;min-width:0;padding-inline-start:3.25rem}.switch>[data-slot=field-error]{width:100%;min-width:0;font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height));color:var(--muted);padding-inline-start:3.25rem}.switch.switch--sm>[data-slot=description],.switch.switch--sm>[data-slot=field-error]{padding-inline-start:2.75rem}.switch.switch--lg>[data-slot=description],.switch.switch--lg>[data-slot=field-error]{padding-inline-start:3.75rem}:is(.switch:disabled[aria-checked=true],.switch:disabled[data-selected=true],.switch[data-disabled=true][aria-checked=true],.switch[data-disabled=true][data-selected=true],.switch[aria-disabled=true][aria-checked=true],.switch[aria-disabled=true][data-selected=true]) .switch__thumb{opacity:.4}.switch__control{border-radius:calc(var(--radius) * 1.5);background-color:var(--switch-control-bg);width:2.5rem;height:1.25rem;transition:background-color .25s var(--ease-smooth), box-shadow .15s var(--ease-out);flex-shrink:0;align-items:center;display:flex;position:relative;overflow:hidden}.switch__control:is([data-reduce-motion=true],[data-reduce-motion=true] *),.switch__control:is([data-reduce-motion=true],[data-reduce-motion=true] *):before,.switch__control:is([data-reduce-motion=true],[data-reduce-motion=true] *):after{transition-property:none}@media (prefers-reduced-motion:reduce){.switch__control:not(:is([data-reduce-motion=true],[data-reduce-motion=true] *)),.switch__control:not(:is([data-reduce-motion=true],[data-reduce-motion=true] *)):before,.switch__control:not(:is([data-reduce-motion=true],[data-reduce-motion=true] *)):after{transition-property:none}}.switch:focus-visible .switch__control,.switch:has([data-slot=switch-content][data-focus-visible=true]) .switch__control,.switch [data-slot=switch-content][data-focus-visible=true] .switch__control{--tw-ring-shadow:var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);--tw-ring-color:var(--focus);--tw-ring-offset-width:var(--ring-offset-width);--tw-ring-offset-shadow:var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-offset-color:var(--background);--tw-outline-style:none;outline-style:none}.switch:hover .switch__control,.switch:has([data-slot=switch-content][data-hovered=true]) .switch__control,.switch [data-slot=switch-content][data-hovered=true] .switch__control{background-color:var(--switch-control-bg-hover)}.switch:active .switch__control,.switch:has([data-slot=switch-content][data-pressed=true]) .switch__control,.switch [data-slot=switch-content][data-pressed=true] .switch__control{background-color:var(--switch-control-bg-pressed)}:is(.switch:active .switch__control,.switch:has([data-slot=switch-content][data-pressed=true]) .switch__control,.switch [data-slot=switch-content][data-pressed=true] .switch__control):is([data-reduce-motion=true],[data-reduce-motion=true] *),:is(.switch:active .switch__control,.switch:has([data-slot=switch-content][data-pressed=true]) .switch__control,.switch [data-slot=switch-content][data-pressed=true] .switch__control):is([data-reduce-motion=true],[data-reduce-motion=true] *):before,:is(.switch:active .switch__control,.switch:has([data-slot=switch-content][data-pressed=true]) .switch__control,.switch [data-slot=switch-content][data-pressed=true] .switch__control):is([data-reduce-motion=true],[data-reduce-motion=true] *):after{transform:none}@media (prefers-reduced-motion:reduce){:is(.switch:active .switch__control,.switch:has([data-slot=switch-content][data-pressed=true]) .switch__control,.switch [data-slot=switch-content][data-pressed=true] .switch__control):not(:is([data-reduce-motion=true],[data-reduce-motion=true] *)),:is(.switch:active .switch__control,.switch:has([data-slot=switch-content][data-pressed=true]) .switch__control,.switch [data-slot=switch-content][data-pressed=true] .switch__control):not(:is([data-reduce-motion=true],[data-reduce-motion=true] *)):before,:is(.switch:active .switch__control,.switch:has([data-slot=switch-content][data-pressed=true]) .switch__control,.switch [data-slot=switch-content][data-pressed=true] .switch__control):not(:is([data-reduce-motion=true],[data-reduce-motion=true] *)):after{transform:none}}.switch[aria-checked=true] .switch__control,.switch[data-selected=true] .switch__control{background-color:var(--switch-control-bg-checked)}.switch[aria-checked=true]:hover .switch__control,.switch[data-selected=true]:hover .switch__control,.switch[aria-checked=true][data-hovered=true] .switch__control,.switch[data-selected=true][data-hovered=true] .switch__control,.switch:has([data-slot=switch-content][data-hovered=true])[data-selected=true] .switch__control,.switch[aria-checked=true]:active .switch__control,.switch[data-selected=true]:active .switch__control,.switch[aria-checked=true][data-pressed=true] .switch__control,.switch[data-selected=true][data-pressed=true] .switch__control,.switch:has([data-slot=switch-content][data-pressed=true])[data-selected=true] .switch__control{background-color:var(--switch-control-bg-checked-hover)}.switch__content{cursor:inherit;align-items:center;gap:calc(var(--spacing) * 3);font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height));--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium);color:var(--foreground);--tw-outline-style:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;outline-style:none;display:inline-flex;position:relative}.switch--sm .switch__control{border-radius:calc(var(--radius) * 1);width:2rem;height:1rem}.switch--lg .switch__control{width:3rem;height:1.5rem}.switch__thumb{transform-origin:50%;transform:translateZ(0) var(--tw-rotate-x, ) var(--tw-rotate-y, ) var(--tw-rotate-z, ) var(--tw-skew-x, ) var(--tw-skew-y, );border-radius:calc(var(--radius) * 1);background-color:var(--color-white);color:var(--color-black);--tw-shadow:var(--field-shadow);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);--switch-thumb-offset:calc(100% - 1.375rem - var(--spacing));width:1.375rem;height:1rem;transition:inset-inline-start .3s var(--ease-out-fluid), background-color .2s var(--ease-out);margin-inline-start:calc(var(--spacing) * .5);display:flex;position:relative;inset-inline-start:0}.switch__thumb:is([data-reduce-motion=true],[data-reduce-motion=true] *),.switch__thumb:is([data-reduce-motion=true],[data-reduce-motion=true] *):before,.switch__thumb:is([data-reduce-motion=true],[data-reduce-motion=true] *):after{transition-property:none}@media (prefers-reduced-motion:reduce){.switch__thumb:not(:is([data-reduce-motion=true],[data-reduce-motion=true] *)),.switch__thumb:not(:is([data-reduce-motion=true],[data-reduce-motion=true] *)):before,.switch__thumb:not(:is([data-reduce-motion=true],[data-reduce-motion=true] *)):after{transition-property:none}}.switch[aria-checked=true] .switch__thumb,.switch[data-selected=true] .switch__thumb{background-color:var(--accent-foreground);color:var(--accent);inset-inline-start:var(--switch-thumb-offset);box-shadow:0 0 5px #00000005,0 2px 10px #0000000f,0 0 1px #0000004d}.switch--sm .switch__thumb{border-radius:calc(var(--radius) * .75);--switch-thumb-offset:calc(100% - 1.03125rem - var(--spacing));width:1.03125rem;height:.75rem}.switch--lg .switch__thumb{border-radius:calc(var(--radius) * 1.5);--switch-thumb-offset:calc(100% - 1.71875rem - var(--spacing));width:1.71875rem;height:1.25rem}.switch__thumb>*{justify-content:center;align-items:center;width:100%;height:100%;display:flex}.switch [data-slot=label]{-webkit-user-select:none;user-select:none}.switch__content [data-slot=label]{cursor:var(--cursor-interactive)}.switch [data-slot=description]{cursor:default;-webkit-user-select:none;user-select:none}.chip{align-items:center;gap:calc(var(--spacing) * .5);border-radius:calc(var(--radius) * 2);width:fit-content;padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * .5);font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height));--tw-leading:calc(var(--spacing) * 5);line-height:calc(var(--spacing) * 5);--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium);--chip-bg:var(--default);--chip-fg:currentColor;background-color:var(--chip-bg);color:var(--chip-fg);flex-shrink:0;display:inline-flex}.chip__label{padding-inline:calc(var(--spacing) * .5)}.chip--accent{--chip-fg:var(--accent-soft-foreground)}.chip--danger{--chip-fg:var(--danger-soft-foreground)}.chip--default{--chip-fg:var(--default-foreground)}.chip--success{--chip-fg:var(--success-soft-foreground)}.chip--warning{--chip-fg:var(--warning-soft-foreground)}.chip--tertiary{--chip-bg:transparent}.chip--sm{padding-inline:var(--spacing);font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height));padding-block:0}.chip--lg{padding-inline:calc(var(--spacing) * 3);padding-block:var(--spacing);font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height));--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium)}.chip--primary.chip--accent{--chip-bg:var(--accent);--chip-fg:var(--accent-foreground)}.chip--primary.chip--success{--chip-bg:var(--success);--chip-fg:var(--success-foreground)}.chip--primary.chip--warning{--chip-bg:var(--warning);--chip-fg:var(--warning-foreground)}.chip--primary.chip--danger{--chip-bg:var(--danger);--chip-fg:var(--danger-foreground)}.chip--accent.chip--soft{--chip-bg:var(--accent-soft);--chip-fg:var(--accent-soft-foreground)}.chip--success.chip--soft{--chip-bg:var(--success-soft);--chip-fg:var(--success-soft-foreground)}.chip--warning.chip--soft{--chip-bg:var(--warning-soft);--chip-fg:var(--warning-soft-foreground)}.chip--danger.chip--soft{--chip-bg:var(--danger-soft);--chip-fg:var(--danger-soft-foreground)}.chip--default.chip--soft{--chip-bg:var(--default-soft);--chip-fg:var(--default-soft-foreground)}.alert{justify-content:flex-start;align-items:flex-start;gap:calc(var(--spacing) * 4);background-color:var(--surface);width:100%;padding-inline:calc(var(--spacing) * 4);padding-block:calc(var(--spacing) * 3);--tw-shadow:var(--surface-shadow);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);border-radius:min(32px, var(--radius-3xl));flex-direction:row;display:flex}.alert__content{flex-direction:column;flex-grow:1;align-items:flex-start;height:100%;display:flex}.alert__indicator{padding:var(--spacing);-webkit-user-select:none;user-select:none;justify-content:center;align-items:center;display:flex}.alert__indicator [data-slot=alert-default-icon]{box-sizing:content-box;width:calc(var(--spacing) * 4);height:calc(var(--spacing) * 4)}.alert__title{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height));--tw-leading:calc(var(--spacing) * 6);line-height:calc(var(--spacing) * 6);--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium)}.alert__description{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height));color:var(--muted)}.alert--default .alert__indicator,.alert--default .alert__title{color:var(--foreground)}.alert--accent .alert__indicator,.alert--accent .alert__title{color:var(--accent-soft-foreground)}.alert--success .alert__indicator,.alert--success .alert__title{color:var(--success-soft-foreground)}.alert--warning .alert__indicator,.alert--warning .alert__title{color:var(--warning-soft-foreground)}.alert--danger .alert__indicator,.alert--danger .alert__title{color:var(--danger-soft-foreground)}.meter{gap:var(--spacing);--meter-fill:var(--accent);grid-template-columns:1fr auto;grid-template-areas:"label output""track track";width:100%;display:grid}.meter [data-slot=label]{width:fit-content;font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height));--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium);grid-area:label}.meter .meter__output{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height));--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium);--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, );grid-area:output}.meter .meter__track{border-radius:calc(var(--radius) * .5);background-color:var(--default);height:calc(var(--spacing) * 2);grid-area:track;position:relative;overflow:hidden}.meter .meter__fill{border-radius:calc(var(--radius) * .5);background-color:var(--meter-fill);height:100%;transition:width .3s var(--ease-out);inset-inline-start:calc(var(--spacing) * 0);position:absolute;top:0}.meter .meter__fill:is([data-reduce-motion=true],[data-reduce-motion=true] *),.meter .meter__fill:is([data-reduce-motion=true],[data-reduce-motion=true] *):before,.meter .meter__fill:is([data-reduce-motion=true],[data-reduce-motion=true] *):after{transition-property:none}@media (prefers-reduced-motion:reduce){.meter .meter__fill:not(:is([data-reduce-motion=true],[data-reduce-motion=true] *)),.meter .meter__fill:not(:is([data-reduce-motion=true],[data-reduce-motion=true] *)):before,.meter .meter__fill:not(:is([data-reduce-motion=true],[data-reduce-motion=true] *)):after{transition-property:none}}.meter:disabled,.meter[data-disabled=true],.meter[aria-disabled=true]{opacity:var(--disabled-opacity);cursor:var(--cursor-disabled);pointer-events:none}:is(.meter:disabled,.meter[data-disabled=true],.meter[aria-disabled=true]) [data-slot=label]{opacity:1}.meter--sm .meter__track{height:var(--spacing);border-radius:calc(var(--radius) * .25)}.meter--sm .meter__fill{border-radius:calc(var(--radius) * .25)}.meter--lg .meter__track{height:calc(var(--spacing) * 3);border-radius:calc(var(--radius) * .75)}.meter--lg .meter__fill{border-radius:calc(var(--radius) * .75)}.meter--default{--meter-fill:var(--default-foreground)}.meter--accent{--meter-fill:var(--accent)}.meter--success{--meter-fill:var(--success)}.meter--warning{--meter-fill:var(--warning)}.meter--danger{--meter-fill:var(--danger)}@keyframes progress-bar-indeterminate{0%{transform:translateX(calc(var(--progress-bar-sweep-direction,1) * -100%))}to{transform:translateX(calc(var(--progress-bar-sweep-direction,1) * 350%))}}@keyframes progress-circle-spin{0%{transform:rotate(0)}to{transform:rotate(360deg)}}@keyframes toast-indicator-fade{0%{opacity:0}}@keyframes toast-indicator-scale{0%{scale:.92}}@keyframes slot-value-in{0%{opacity:0;transform:translateY(8px)scale(.8)}to{opacity:1;transform:translateY(0)scale(1)}}.input{border-radius:var(--field-radius,calc(var(--radius) * 1.5));border-style:var(--tw-border-style);background-color:var(--field-background,var(--default));padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2);font-size:var(--text-base);line-height:var(--tw-leading,var(--text-base--line-height));color:var(--field-foreground,var(--foreground));--tw-shadow:var(--field-shadow);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);--tw-outline-style:none;border-width:1px;outline-style:none}.input::placeholder{color:var(--field-placeholder,var(--muted))}@media (min-width:40rem){.input{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}}.input{border-width:var(--border-width-field);border-color:var(--field-border);--input-bg:var(--color-field);--input-bg-hover:var(--color-field-hover);--input-bg-focus:var(--field-focus);--input-autofill-shadow:0 0 0 1000px var(--input-bg) inset, var(--tw-inset-shadow,0 0 #0000), var(--tw-inset-ring-shadow,0 0 #0000), var(--tw-ring-offset-shadow,0 0 #0000), var(--tw-ring-shadow,0 0 #0000), var(--tw-shadow,0 0 #0000);transition:background-color .15s var(--ease-smooth), border-color .15s var(--ease-smooth), box-shadow .15s var(--ease-out)}.input:is([data-reduce-motion=true],[data-reduce-motion=true] *),.input:is([data-reduce-motion=true],[data-reduce-motion=true] *):before,.input:is([data-reduce-motion=true],[data-reduce-motion=true] *):after{transition-property:none}@media (prefers-reduced-motion:reduce){.input:not(:is([data-reduce-motion=true],[data-reduce-motion=true] *)),.input:not(:is([data-reduce-motion=true],[data-reduce-motion=true] *)):before,.input:not(:is([data-reduce-motion=true],[data-reduce-motion=true] *)):after{transition-property:none}}@media (hover:hover){.input:hover:not(:focus):not(:focus-visible),.input[data-hovered=true]:not([data-focused=true]):not([data-focus-visible=true]){background-color:var(--field-hover);--input-bg:var(--input-bg-hover);border-color:var(--field-border-hover)}}.input:focus,.input[data-focused=true]{--tw-ring-shadow:var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);--tw-ring-color:var(--focus);--tw-ring-offset-width:0px;--tw-ring-offset-shadow:var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-outline-style:none;border-color:var(--field-border-focus);--input-bg:var(--input-bg-focus);background-color:var(--input-bg);outline-style:none}.input[data-invalid=true]{outline-style:var(--tw-outline-style);outline-width:1px;outline-color:var(--danger);--tw-outline-style:solid;--tw-ring-offset-width:3px;outline-style:solid}.input[data-invalid=true]:focus,.input[data-invalid=true]:focus-visible,.input[data-invalid=true][data-focused=true],.input[data-invalid=true][data-focus-visible=true],.input[data-invalid=true]:focus-within,.input[data-invalid=true][data-focus-within=true]{--tw-ring-shadow:var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);--tw-ring-color:var(--danger);--tw-ring-offset-width:0px;--tw-ring-offset-shadow:var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color)}.input[data-invalid=true]{--input-bg:var(--input-bg-focus);background-color:var(--input-bg)}.input:disabled,.input[data-disabled=true],.input[aria-disabled=true]{opacity:var(--disabled-opacity);cursor:var(--cursor-disabled);pointer-events:none}.input:-webkit-autofill{background-color:var(--input-bg);box-shadow:var(--input-autofill-shadow);-webkit-box-shadow:var(--input-autofill-shadow);-webkit-text-fill-color:var(--field-foreground);caret-color:var(--field-foreground);transition:background-color 9999s ease-in-out 0s, border-color .15s var(--ease-smooth)}@media (prefers-reduced-motion:reduce){.input:-webkit-autofill{transition:background-color 9999s ease-in-out}}.input:-webkit-autofill:hover{background-color:var(--input-bg);box-shadow:var(--input-autofill-shadow);-webkit-box-shadow:var(--input-autofill-shadow);-webkit-text-fill-color:var(--field-foreground);caret-color:var(--field-foreground);transition:background-color 9999s ease-in-out 0s, border-color .15s var(--ease-smooth)}@media (prefers-reduced-motion:reduce){.input:-webkit-autofill:hover{transition:background-color 9999s ease-in-out}}.input:-webkit-autofill:focus{background-color:var(--input-bg);box-shadow:var(--input-autofill-shadow);-webkit-box-shadow:var(--input-autofill-shadow);-webkit-text-fill-color:var(--field-foreground);caret-color:var(--field-foreground);transition:background-color 9999s ease-in-out 0s, border-color .15s var(--ease-smooth)}@media (prefers-reduced-motion:reduce){.input:-webkit-autofill:focus{transition:background-color 9999s ease-in-out}}.input:-webkit-autofill:active{background-color:var(--input-bg);box-shadow:var(--input-autofill-shadow);-webkit-box-shadow:var(--input-autofill-shadow);-webkit-text-fill-color:var(--field-foreground);caret-color:var(--field-foreground);transition:background-color 9999s ease-in-out 0s, border-color .15s var(--ease-smooth)}@media (prefers-reduced-motion:reduce){.input:-webkit-autofill:active{transition:background-color 9999s ease-in-out}}.input:autofill{background-color:var(--input-bg);box-shadow:var(--input-autofill-shadow);-webkit-box-shadow:var(--input-autofill-shadow);-webkit-text-fill-color:var(--field-foreground);caret-color:var(--field-foreground);transition:background-color 9999s ease-in-out 0s, border-color .15s var(--ease-smooth)}@media (prefers-reduced-motion:reduce){.input:autofill{transition:background-color 9999s ease-in-out}}.input:autofill:hover{background-color:var(--input-bg);box-shadow:var(--input-autofill-shadow);-webkit-box-shadow:var(--input-autofill-shadow);-webkit-text-fill-color:var(--field-foreground);caret-color:var(--field-foreground);transition:background-color 9999s ease-in-out 0s, border-color .15s var(--ease-smooth)}@media (prefers-reduced-motion:reduce){.input:autofill:hover{transition:background-color 9999s ease-in-out}}.input:autofill:focus{background-color:var(--input-bg);box-shadow:var(--input-autofill-shadow);-webkit-box-shadow:var(--input-autofill-shadow);-webkit-text-fill-color:var(--field-foreground);caret-color:var(--field-foreground);transition:background-color 9999s ease-in-out 0s, border-color .15s var(--ease-smooth)}@media (prefers-reduced-motion:reduce){.input:autofill:focus{transition:background-color 9999s ease-in-out}}.input:autofill:active{background-color:var(--input-bg);box-shadow:var(--input-autofill-shadow);-webkit-box-shadow:var(--input-autofill-shadow);-webkit-text-fill-color:var(--field-foreground);caret-color:var(--field-foreground);transition:background-color 9999s ease-in-out 0s, border-color .15s var(--ease-smooth)}@media (prefers-reduced-motion:reduce){.input:autofill:active{transition:background-color 9999s ease-in-out}}.input--secondary{--tw-shadow:0 0 #0000;box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);background-color:var(--input-bg);--input-bg:var(--default);--input-bg-hover:var(--default-hover);--input-bg-focus:var(--default)}@media (hover:hover){.input--secondary:hover:not(:focus):not(:focus-visible),.input--secondary[data-hovered=true]:not([data-focus-visible=true]):not([data-focused=true]){--input-bg:var(--input-bg-hover);background-color:var(--input-bg)}}.input--secondary:focus,.input--secondary[data-focused=true]{--input-bg:var(--input-bg-focus);background-color:var(--input-bg)}.input--secondary[data-invalid=true]{outline-style:var(--tw-outline-style);outline-width:1px;outline-color:var(--danger);--tw-outline-style:solid;--tw-ring-offset-width:3px;outline-style:solid}.input--secondary[data-invalid=true]:focus,.input--secondary[data-invalid=true]:focus-visible,.input--secondary[data-invalid=true][data-focused=true],.input--secondary[data-invalid=true][data-focus-visible=true],.input--secondary[data-invalid=true]:focus-within,.input--secondary[data-invalid=true][data-focus-within=true]{--tw-ring-shadow:var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);--tw-ring-color:var(--danger);--tw-ring-offset-width:0px;--tw-ring-offset-shadow:var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color)}.input--secondary[data-invalid=true]{--input-bg:var(--input-bg-focus);background-color:var(--input-bg)}.input--full-width{width:100%}.card{gap:calc(var(--spacing) * 3);padding:calc(var(--spacing) * 4);--tw-shadow:var(--surface-shadow);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);border-radius:min(32px, var(--radius-3xl));flex-direction:column;display:flex;position:relative;overflow:visible}.card__header{flex-direction:column;display:flex}.card__title{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height));--tw-leading:calc(var(--spacing) * 6);line-height:calc(var(--spacing) * 6);--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium);color:var(--foreground)}.card__description{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height));--tw-leading:calc(var(--spacing) * 5);line-height:calc(var(--spacing) * 5);color:var(--muted)}.card__content{gap:var(--spacing);flex-direction:column;flex:1;display:flex}.card__footer{flex-direction:row;align-items:center;display:flex}.card--transparent{--tw-border-style:none;--tw-shadow:0 0 #0000;box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);background-color:#0000;border-style:none}.card--default{background-color:var(--surface)}.card--secondary{background-color:var(--surface-secondary)}.card--tertiary{background-color:var(--surface-tertiary)}.separator{border-radius:calc(var(--radius) * .5);border-top-style:var(--tw-border-style);border-top-width:0;border-bottom-style:var(--tw-border-style);background-color:var(--separator);border-bottom-width:0;flex-shrink:0;width:100%;height:1px}.separator--horizontal{width:100%;height:1px}.separator--vertical{height:auto;min-height:calc(var(--spacing) * 2);align-self:stretch;width:1px}.separator--default{background-color:var(--separator)}.separator--secondary{background-color:var(--separator-secondary)}.separator--tertiary{background-color:var(--separator-tertiary)}.surface{color:var(--foreground);position:relative}.surface--transparent{background-color:#0000}.surface--default{background-color:var(--surface);color:var(--surface-foreground)}.surface--secondary{background-color:var(--surface-secondary);color:var(--surface-secondary-foreground)}.surface--tertiary{background-color:var(--surface-tertiary);color:var(--surface-tertiary-foreground)}@keyframes heroui-drawer-enter-bottom{0%{translate:0 100%}}@keyframes heroui-drawer-enter-top{0%{translate:0 -100%}}@keyframes heroui-drawer-enter-left{0%{translate:-100%}}@keyframes heroui-drawer-enter-right{0%{translate:100%}}@keyframes heroui-sheet-backdrop{0%{opacity:0}to{opacity:1}}@keyframes heroui-sheet-scale-back{to{transform:translateZ(-120px)}}.kbd{height:calc(var(--spacing) * 6);align-items:center;display:inline-flex}:where(.kbd>:not(:last-child)){--tw-space-x-reverse:0;margin-inline-start:calc(calc(var(--spacing) * .5) * var(--tw-space-x-reverse));margin-inline-end:calc(calc(var(--spacing) * .5) * calc(1 - var(--tw-space-x-reverse)))}.kbd{border-radius:calc(var(--radius) * 1);background-color:var(--default);padding-inline:calc(var(--spacing) * 2);text-align:center;font-family:var(--font-sans);font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height));--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium);white-space:nowrap;color:var(--muted)}:where(.kbd:where(:dir(rtl),[dir=rtl],[dir=rtl] *)>:not(:last-child)){--tw-space-x-reverse:1}.kbd{word-spacing:-.25rem}.kbd__abbr{justify-content:center;align-items:center;width:100%;height:100%;text-decoration:none;display:flex}.kbd__content{justify-content:center;align-items:center;display:flex}.kbd--light{background-color:#0000}@property --scroll-shadow-start-fade{syntax:"<length>";inherits:false;initial-value:0}@property --scroll-shadow-end-fade{syntax:"<length>";inherits:false;initial-value:0}@keyframes scroll-shadow-start-fade{0%{--scroll-shadow-start-fade:0px}to{--scroll-shadow-start-fade:var(--scroll-shadow-size)}}@keyframes scroll-shadow-end-fade{0%{--scroll-shadow-end-fade:var(--scroll-shadow-size)}to{--scroll-shadow-end-fade:0px}}}@property --tw-animation-delay{syntax:"*";inherits:false;initial-value:0s}@property --tw-animation-direction{syntax:"*";inherits:false;initial-value:normal}@property --tw-animation-duration{syntax:"*";inherits:false}@property --tw-animation-fill-mode{syntax:"*";inherits:false;initial-value:none}@property --tw-animation-iteration-count{syntax:"*";inherits:false;initial-value:1}@property --tw-enter-blur{syntax:"*";inherits:false;initial-value:0}@property --tw-enter-opacity{syntax:"*";inherits:false;initial-value:1}@property --tw-enter-rotate{syntax:"*";inherits:false;initial-value:0}@property --tw-enter-scale{syntax:"*";inherits:false;initial-value:1}@property --tw-enter-translate-x{syntax:"*";inherits:false;initial-value:0}@property --tw-enter-translate-y{syntax:"*";inherits:false;initial-value:0}@property --tw-exit-blur{syntax:"*";inherits:false;initial-value:0}@property --tw-exit-opacity{syntax:"*";inherits:false;initial-value:1}@property --tw-exit-rotate{syntax:"*";inherits:false;initial-value:0}@property --tw-exit-scale{syntax:"*";inherits:false;initial-value:1}@property --tw-exit-translate-x{syntax:"*";inherits:false;initial-value:0}@property --tw-exit-translate-y{syntax:"*";inherits:false;initial-value:0}@property --tw-border-style{syntax:"*";inherits:false;initial-value:solid}@property --tw-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-shadow-color{syntax:"*";inherits:false}@property --tw-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-inset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-shadow-color{syntax:"*";inherits:false}@property --tw-inset-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-ring-color{syntax:"*";inherits:false}@property --tw-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-ring-color{syntax:"*";inherits:false}@property --tw-inset-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-ring-inset{syntax:"*";inherits:false}@property --tw-ring-offset-width{syntax:"<length>";inherits:false;initial-value:0}@property --tw-ring-offset-color{syntax:"*";inherits:false;initial-value:#fff}@property --tw-ring-offset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-outline-style{syntax:"*";inherits:false;initial-value:solid}@property --tw-blur{syntax:"*";inherits:false}@property --tw-brightness{syntax:"*";inherits:false}@property --tw-contrast{syntax:"*";inherits:false}@property --tw-grayscale{syntax:"*";inherits:false}@property --tw-hue-rotate{syntax:"*";inherits:false}@property --tw-invert{syntax:"*";inherits:false}@property --tw-opacity{syntax:"*";inherits:false}@property --tw-saturate{syntax:"*";inherits:false}@property --tw-sepia{syntax:"*";inherits:false}@property --tw-drop-shadow{syntax:"*";inherits:false}@property --tw-drop-shadow-color{syntax:"*";inherits:false}@property --tw-drop-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-drop-shadow-size{syntax:"*";inherits:false}@property --tw-font-weight{syntax:"*";inherits:false}@property --tw-content{syntax:"*";inherits:false;initial-value:""}@property --tw-duration{syntax:"*";inherits:false}@property --tw-leading{syntax:"*";inherits:false}@property --tw-translate-x{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-y{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-z{syntax:"*";inherits:false;initial-value:0}@property --tw-scale-x{syntax:"*";inherits:false;initial-value:1}@property --tw-scale-y{syntax:"*";inherits:false;initial-value:1}@property --tw-scale-z{syntax:"*";inherits:false;initial-value:1}@property --tw-ordinal{syntax:"*";inherits:false}@property --tw-slashed-zero{syntax:"*";inherits:false}@property --tw-numeric-figure{syntax:"*";inherits:false}@property --tw-numeric-spacing{syntax:"*";inherits:false}@property --tw-numeric-fraction{syntax:"*";inherits:false}@property --tw-border-spacing-x{syntax:"<length>";inherits:false;initial-value:0}@property --tw-border-spacing-y{syntax:"<length>";inherits:false;initial-value:0}@property --tw-rotate-x{syntax:"*";inherits:false}@property --tw-rotate-y{syntax:"*";inherits:false}@property --tw-rotate-z{syntax:"*";inherits:false}@property --tw-skew-x{syntax:"*";inherits:false}@property --tw-skew-y{syntax:"*";inherits:false}@property --tw-ease{syntax:"*";inherits:false}@property --tw-gradient-position{syntax:"*";inherits:false}@property --tw-gradient-from{syntax:"<color>";inherits:false;initial-value:#0000}@property --tw-gradient-via{syntax:"<color>";inherits:false;initial-value:#0000}@property --tw-gradient-to{syntax:"<color>";inherits:false;initial-value:#0000}@property --tw-gradient-stops{syntax:"*";inherits:false}@property --tw-gradient-via-stops{syntax:"*";inherits:false}@property --tw-gradient-from-position{syntax:"<length-percentage>";inherits:false;initial-value:0%}@property --tw-gradient-via-position{syntax:"<length-percentage>";inherits:false;initial-value:50%}@property --tw-gradient-to-position{syntax:"<length-percentage>";inherits:false;initial-value:100%}@property --tw-space-y-reverse{syntax:"*";inherits:false;initial-value:0}@property --tw-tracking{syntax:"*";inherits:false}@property --tw-backdrop-blur{syntax:"*";inherits:false}@property --tw-backdrop-brightness{syntax:"*";inherits:false}@property --tw-backdrop-contrast{syntax:"*";inherits:false}@property --tw-backdrop-grayscale{syntax:"*";inherits:false}@property --tw-backdrop-hue-rotate{syntax:"*";inherits:false}@property --tw-backdrop-invert{syntax:"*";inherits:false}@property --tw-backdrop-opacity{syntax:"*";inherits:false}@property --tw-backdrop-saturate{syntax:"*";inherits:false}@property --tw-backdrop-sepia{syntax:"*";inherits:false}@property --tw-space-x-reverse{syntax:"*";inherits:false;initial-value:0}@keyframes spin{to{transform:rotate(360deg)}}
+/* HEROUI-ENDE */
+</style>
 <style>
 /* ============================================================
-   RHYTHMUS-TRAINER · Phase 1 (Schläge aufs Bild)
+   RHYTHMUS-TRAINER · eigenes Layout über HeroUI-Tokens (v1.19)
    Doku: docs/rhythmus.md · PRD/Plan: docs/prd/2026-12-06-rhythmus-trainer*
+   Bausteine (button, card, chip, switch, input, kbd, separator, alert) kommen aus dem
+   eingebetteten HeroUI-CSS oben; hier nur Anordnung, Thema und App-eigene Teile.
    ============================================================ */
-:root{
-  --ink:#2f3540; --ink-2:#3a4150; --ink-3:#525b6b; --field:#262c35;
-  --brass:#d4ac33; --paper:#faf8f3; --muted:#b3bbc8; --text:#f2f4f7;
-  --bad:#c0392b; --good:#3f9a52;
-  --font-ui:"Inter","Helvetica Neue",Arial,sans-serif;
+:root,.dark{
+  /* HeroUI-Akzent auf das Messing des Akkordgitters gestimmt */
+  --accent:oklch(0.79 0.135 87); --accent-foreground:oklch(0.21 0.006 285.9);
+  --paper:#faf8f3; --brass:#d4ac33;
+  --bad:var(--danger); --good:var(--success); --warn:var(--warning);
 }
-*{box-sizing:border-box}
+/* kleiner Ausschnitt aus Tailwinds Preflight, auf den sich die HeroUI-Bausteine verlassen */
+@layer base{
+  *,::before,::after{box-sizing:border-box;border:0 solid}
+  button,select,input{color:inherit;background:transparent}
+}
+[hidden]{display:none!important}
 html,body{margin:0}
-body{background:var(--ink);color:var(--text);font:14px/1.45 var(--font-ui)}
-header{padding:12px 16px;background:var(--ink-2);border-bottom:1px solid var(--ink-3)}
-h1{margin:0 0 8px;font:600 20px/1.2 Georgia,serif;color:var(--brass)}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-button,.btn,select{font:inherit;color:var(--text);background:var(--field);border:1px solid var(--ink-3);
-  border-radius:6px;padding:7px 12px;cursor:pointer;min-height:36px}
-button:hover,.btn:hover{border-color:var(--brass)}
-button.primary{background:var(--brass);color:#1d1d1d;border-color:var(--brass);font-weight:600}
-button:disabled{opacity:.5;cursor:default}
-.btn input{display:none}
-#player{margin-top:8px}
-#player input[type=range]{width:140px;accent-color:var(--brass)}
-#player input[type=number]{font:inherit;width:64px;color:var(--text);background:var(--field);border:1px solid var(--ink-3);border-radius:6px;padding:6px}
-#player .grp{display:flex;align-items:center;gap:6px}
-#player select{padding:6px 8px}
+body{background:var(--background);color:var(--foreground);font:14px/1.45 var(--font-sans,"Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}
+.app-head{padding:14px 16px 10px;display:flex;flex-direction:column;gap:10px}
+.head-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1{margin:0;font:650 20px/1.2 var(--font-sans,system-ui);letter-spacing:-.01em}
+h1 span{color:var(--accent)}
+.tb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tb .sep{width:1px;align-self:stretch;background:var(--separator,var(--border));margin:2px 4px}
+.button input[type=file]{display:none}
+label.button{cursor:pointer}
+.button.on{--button-bg:var(--accent-soft);--button-bg-hover:var(--accent-soft);--button-fg:var(--accent-soft-foreground);box-shadow:inset 0 0 0 1px var(--accent)}
+.fld{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}
+.input{min-height:32px;padding:4px 8px}
+select.input{padding-right:6px;cursor:pointer}
+input[type=number].input{width:66px}
+/* Switch mit echtem Checkbox-Feld (statt React-Aria): unsichtbar über der Spur, Zustand per :has() */
+.switch{position:relative;flex-direction:row;align-items:center}
+.switch>input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
+.switch:has(>input:checked) .switch__control{background-color:var(--switch-control-bg-checked)}
+.switch:has(>input:checked) .switch__thumb{inset-inline-start:var(--switch-thumb-offset)}
+.switch:has(>input:focus-visible) .switch__control{outline:2px solid var(--focus,var(--accent));outline-offset:2px}
+.switch__content{font-weight:500}
+/* Abspielleiste */
+#player{position:sticky;top:0;z-index:5;margin:0 16px;padding:8px 12px;flex-direction:row;flex-wrap:wrap;gap:10px 14px;align-items:center}
+#player input[type=range]{width:130px;accent-color:var(--accent)}
+#player .grp{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}
+#b-play{min-width:128px}
 .hint{color:var(--muted);font-size:12px}
-#b-play{min-width:120px}
-circle.beat.now{fill:#e0533a;stroke:#7a1f10}
-#status{margin-top:8px;color:var(--muted);min-height:1.4em;white-space:pre-wrap}
-#status.err{color:#ff8a7a}
-main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;padding:16px}
-@media (max-width:820px){main{grid-template-columns:1fr}}
-#sheet{background:var(--paper);border-radius:6px;min-height:200px;position:relative;overflow:auto}
+#status{margin:10px 16px 0;padding:8px 12px;border-radius:var(--field-radius,12px);background:var(--surface);color:var(--muted);min-height:1.4em;white-space:pre-wrap;font-size:13px}
+#status.err{background:var(--danger-soft);color:var(--danger-soft-foreground)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;padding:16px}
+#pl-more{display:contents}
+#pl-toggle{display:none}
+#sheet-wrap{position:relative;min-width:0;align-self:start}
+#zoombar{flex-direction:row;gap:2px;padding:3px;width:fit-content;margin:0 0 8px auto}
+#zoombar .button{min-width:32px}
+#sheet{touch-action:pan-x pan-y}
+.le-top{display:flex;align-items:center;gap:4px}
+.le-top h2{flex:1}
+#lehre.zu .le-body{display:none}
+@media (max-width:820px){
+  main{grid-template-columns:1fr;padding:10px}
+  #player{margin:0 10px}
+  #pl-toggle{display:inline-flex;margin-left:auto}
+  .app-head{padding:10px 10px 6px}
+  .app-head .tb{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;mask-image:linear-gradient(90deg,#000 88%,transparent)}
+  .app-head .tb>*{flex:none}
+  #pl-more{display:none}
+  #player.offen #pl-more{display:flex;flex-wrap:wrap;gap:10px 14px;width:100%}
+  #status{margin:8px 10px 0}
+  /* Lehrfeld als einblendbares Feld am unteren Rand (R6) */
+  #lehre{position:fixed;left:8px;right:8px;bottom:8px;z-index:30;max-height:55vh;overflow:auto;
+    box-shadow:0 -6px 24px rgba(0,0,0,.55);border:1px solid var(--accent)}
+  #lehre.zu{max-height:none}
+  #lehre.zu .le-head #le-pic{display:none}
+}
+#sheet{background:var(--paper);border-radius:calc(var(--radius) * 2);min-height:120px;position:relative;overflow:auto;box-shadow:var(--surface-shadow)}
 #sheet .empty{color:#666;padding:40px 20px;text-align:center}
 .page{position:relative;margin:0 auto}
 .page img{display:block;width:100%;height:auto}
 .page svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-aside{background:var(--ink-2);border:1px solid var(--ink-3);border-radius:6px;padding:12px}
-aside h2{margin:0 0 8px;font-size:15px}
-#bars{list-style:none;margin:0;padding:0}
-#bars li{padding:6px 8px;border-radius:4px;margin-bottom:4px;background:var(--field)}
-#bars li.ok::before{content:"✓ ";color:var(--good);font-weight:700}
-#bars li.bad{outline:1px solid var(--bad)}
-#bars li.warn{outline:1px solid #e67e22}
-#bars li.warn::before{content:"? ";color:#e67e22}
-#bars li.bad::before{content:"✗ ";color:#ff8a7a;font-weight:700}
+circle.beat.now{fill:#e0533a;stroke:#7a1f10}
+aside{display:flex;flex-direction:column;gap:12px;min-width:0}
+aside .card{padding:12px 14px;gap:8px}
+aside h2{margin:0;font-size:14px;font-weight:600}
+#bars,#imgs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+#bars li{padding:6px 10px;border-radius:var(--field-radius,10px);background:var(--surface-secondary);cursor:pointer;transition:background-color .1s}
+#bars li:hover{background:var(--surface-tertiary)}
+#bars li.ok::before{content:"✓ ";color:var(--success);font-weight:700}
+#bars li.bad{box-shadow:inset 0 0 0 1px var(--danger);background:var(--danger-soft)}
+#bars li.warn{box-shadow:inset 0 0 0 1px var(--warning);background:var(--warning-soft)}
+#bars li.warn::before{content:"? ";color:var(--warning)}
+#bars li.bad::before{content:"✗ ";color:var(--danger);font-weight:700}
 #bars li small{display:block;color:var(--muted)}
-.legend{margin-top:12px;color:var(--muted);font-size:12px}
-aside section+section{margin-top:16px;padding-top:12px;border-top:1px solid var(--ink-3)}
-#imgs{list-style:none;margin:0;padding:0}
-#imgs li{display:flex;align-items:center;gap:6px;margin-bottom:6px;background:var(--field);border-radius:4px;padding:4px}
-#imgs img{width:64px;height:40px;object-fit:cover;object-position:top;background:#fff;border-radius:2px}
-#imgs span{flex:1;font-size:12px;color:var(--muted)}
-#imgs button{min-height:32px;min-width:32px;padding:2px 6px}
-#bars li{cursor:pointer}
-#bars li.sel{box-shadow:0 0 0 2px var(--brass)}
-button.on{background:var(--brass);color:#1d1d1d;border-color:var(--brass)}
-#editor .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
-#editor .row button{min-width:40px}
-#editor input[type=text]{font:inherit;width:90px;color:var(--text);background:var(--field);border:1px solid var(--ink-3);border-radius:6px;padding:6px 8px}
-#editor .hint{color:var(--muted);font-size:12px}
+#bars li.sel{box-shadow:0 0 0 2px var(--accent)}
+#bars li .reread{margin-top:4px}
+.legend{margin-top:6px;color:var(--muted);font-size:12px}
+.legend svg{vertical-align:middle}
+#imgs li{display:flex;align-items:center;gap:6px;background:var(--surface-secondary);border-radius:var(--field-radius,10px);padding:4px}
+#imgs img{width:64px;height:40px;object-fit:cover;object-position:top;background:#fff;border-radius:6px}
+#imgs span{flex:1;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+#editor .row,#lehre .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+#ed-durs .button{min-width:38px}
+#editor input[type=text]{width:96px}
 .note-mark{cursor:grab;touch-action:none}
 .note-mark.sel{cursor:grabbing}
-.legend svg{vertical-align:middle}
 rect.hit,text.syl{cursor:pointer}
 .le-head{display:flex;gap:10px;align-items:center}
-#le-pic{background:#fff;border-radius:4px;flex:none}
-.le-name{font-weight:700;font-size:16px;color:var(--brass)}
+#le-pic{background:#fff;border-radius:6px;flex:none}
+.le-name{font-weight:700;font-size:16px;color:var(--accent)}
 #le-text{margin:8px 0;padding-left:18px}
 #le-text li{margin-bottom:4px}
 #gl-tab{border-collapse:collapse;margin-top:8px;font-size:12px}
-#gl-tab td{padding:3px 6px;white-space:nowrap;border-top:1px solid var(--ink-3);vertical-align:middle}
-#gl-tab svg{background:#fff;border-radius:3px;display:block}
+#gl-tab td{padding:3px 6px;white-space:nowrap;border-top:1px solid var(--separator,var(--border));vertical-align:middle}
+#gl-tab svg{background:#fff;border-radius:4px;display:block}
 summary{cursor:pointer;font-weight:600}
+#tap-pad{margin:10px 16px 0;padding:18px;text-align:center;font-weight:600;font-size:15px;cursor:pointer;user-select:none;touch-action:manipulation;
+  border:2px dashed var(--accent);color:var(--accent);transition:background-color 60ms}
+#tap-pad.hit{background:var(--accent-soft)}
+#tap-pad.rec{border-color:var(--danger);color:var(--danger-soft-foreground)}
+#pr-text{font-size:13px;margin:6px 0}
+#pruef .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.kbd{font-size:11px}
 </style>
 </head>
 <body>
-<header>
-  <h1>Rhythmus-Trainer</h1>
-  <div class="bar">
-    <label class="btn">Bilder hinzufügen<input type="file" id="f-img" accept="image/*" multiple></label>
-    <button id="b-read" class="primary" hidden>Mit Claude auslesen</button>
-    <button id="b-stop" hidden>Stopp</button>
-    <label class="btn">Stück laden<input type="file" id="f-json" accept=".json,application/json"></label>
-    <button id="b-save" disabled>Stück speichern</button>
-    <button id="b-edit" disabled title="Anschläge antippen und Notenwert/Lage korrigieren">Bearbeiten</button>
-    <label>Zählweise 6/8:
-      <select id="s-count">
+<header class="app-head">
+  <div class="head-row">
+    <h1>Rhythmus-<span>Trainer</span></h1>
+    <span class="chip chip--soft chip--accent chip--sm"><span class="chip__label" id="ver">v1.24</span></span>
+  </div>
+  <div class="tb" role="toolbar" aria-label="Notenblatt">
+    <label class="button button--secondary button--sm">Bilder hinzufügen<input type="file" id="f-img" accept="image/*" multiple></label>
+    <button id="b-read" class="button button--primary button--sm" hidden>Mit Claude auslesen</button>
+    <button id="b-stop" class="button button--danger-soft button--sm" hidden>Stopp</button>
+    <label class="button button--secondary button--sm">Stück laden<input type="file" id="f-json" accept=".json,application/json"></label>
+    <button id="b-save" class="button button--secondary button--sm" disabled>Stück speichern</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button id="b-edit" class="button button--secondary button--sm" disabled title="Anschläge antippen und Notenwert/Lage korrigieren">Bearbeiten</button>
+    <label class="fld">Zählweise 6/8
+      <select id="s-count" class="input input--secondary">
         <option value="einzeln">1 2 3 4 5 6</option>
         <option value="gruppiert">1 und 2</option>
       </select>
     </label>
-    <label title="Zählsilben 1 e + a unter jedem Anschlag"><input type="checkbox" id="c-syl"> Zählsilben</label>
-    <button id="b-prompt" title="Für das Auslesen im Chat mit Claude">Prompt für den Chat kopieren</button>
-    <button id="b-copy" title="Claudes Auslesung als JSON in die Zwischenablage – zum Weitergeben" disabled>Auslesung kopieren</button>
+    <label class="switch switch--sm" title="Zählsilben 1 e + a unter jedem Anschlag"><input type="checkbox" id="c-syl"><span class="switch__control"><span class="switch__thumb"></span></span><span class="switch__content">Zählsilben</span></label>
+    <span class="sep" aria-hidden="true"></span>
+    <button id="b-prompt" class="button button--ghost button--sm" title="Für das Auslesen im Chat mit Claude">Prompt für den Chat kopieren</button>
+    <button id="b-copy" class="button button--ghost button--sm" title="Claudes Auslesung als JSON in die Zwischenablage – zum Weitergeben" disabled>Auslesung kopieren</button>
   </div>
-  <div class="bar" id="player">
-    <button id="b-play" class="primary" disabled>▶ Abspielen</button>
-    <span class="grp">♩ = <input type="number" id="n-bpm" min="20" max="300" value="80" aria-label="Grundtempo"></span>
-    <span class="grp">Tempo <input type="range" id="r-tempo" min="50" max="120" step="5" value="100" aria-label="Tempo in Prozent"> <span id="t-tempo">100 %</span></span>
-    <label class="grp"><input type="checkbox" id="c-metro" checked> Metronom</label>
-    <label class="grp"><input type="checkbox" id="c-swing"> Swing</label>
-    <span class="grp" title="Nur der Klang wird höher/tiefer – das Notenbild bleibt">Transponieren <select id="s-trans" aria-label="Transponieren in Halbtönen"></select> <span id="t-trans" class="hint"></span></span>
-    <span class="grp"><label><input type="checkbox" id="c-loop"> Schleife</label> Takt <input type="number" id="n-from" min="1" value="1" aria-label="Schleife von Takt"> bis <input type="number" id="n-to" min="1" value="1" aria-label="Schleife bis Takt"></span>
-  </div>
-  <div id="status">Screenshots hinzufügen (auch mehrere, oder mit Strg+V einfügen), dann auslesen lassen – oder ein gespeichertes Stück laden.</div>
 </header>
+<div class="card card--default tb" id="player">
+  <button id="b-play" class="button button--primary button--sm" disabled>▶ Abspielen</button>
+  <button id="pl-toggle" class="button button--ghost button--sm" aria-expanded="false" aria-controls="pl-more" title="weitere Einstellungen">⚙ mehr</button>
+  <div id="pl-more">
+  <span class="grp">♩ = <input type="number" id="n-bpm" class="input input--secondary" min="20" max="300" value="80" aria-label="Grundtempo"></span>
+  <span class="grp">Tempo <input type="range" id="r-tempo" min="50" max="120" step="5" value="100" aria-label="Tempo in Prozent"> <span id="t-tempo">100 %</span></span>
+  <label class="switch switch--sm"><input type="checkbox" id="c-metro" checked><span class="switch__control"><span class="switch__thumb"></span></span><span class="switch__content">Metronom</span></label>
+  <label class="switch switch--sm"><input type="checkbox" id="c-swing"><span class="switch__control"><span class="switch__thumb"></span></span><span class="switch__content">Swing</span></label>
+  <span class="grp" title="Nur der Klang wird höher/tiefer – das Notenbild bleibt">Transponieren <select id="s-trans" class="input input--secondary" aria-label="Transponieren in Halbtönen"></select> <span id="t-trans" class="hint"></span></span>
+  <span class="grp"><label class="switch switch--sm"><input type="checkbox" id="c-loop"><span class="switch__control"><span class="switch__thumb"></span></span><span class="switch__content">Schleife</span></label> Takt <input type="number" id="n-from" class="input input--secondary" min="1" value="1" aria-label="Schleife von Takt"> bis <input type="number" id="n-to" class="input input--secondary" min="1" value="1" aria-label="Schleife bis Takt"></span>
+  <label class="switch switch--sm" title="Einen Takt einzählen, bevor das Stück beginnt"><input type="checkbox" id="c-countin"><span class="switch__control"><span class="switch__thumb"></span></span><span class="switch__content">Vorzähler</span></label>
+  <span class="grp" title="Mit Schleife: nach jedem Durchlauf 5 % schneller, bis zum Ziel"><label class="switch switch--sm"><input type="checkbox" id="c-steigern"><span class="switch__control"><span class="switch__thumb"></span></span><span class="switch__content">Übe-Tempo</span></label> bis <input type="number" id="n-ziel" class="input input--secondary" min="50" max="150" step="5" value="100" aria-label="Zieltempo in Prozent"> % <span id="t-pass" class="chip chip--soft chip--sm" hidden><span class="chip__label"></span></span></span>
+  </div>
+</div>
+<div id="tap-pad" class="card card--secondary" hidden role="button" tabindex="0" aria-label="Hier im Rhythmus tippen">Hier im Rhythmus tippen – oder Leertaste · <kbd class="kbd">Esc</kbd> bricht ab</div>
+<div id="status" role="status">Screenshots hinzufügen (auch mehrere, oder mit Strg+V einfügen), dann auslesen lassen – oder ein gespeichertes Stück laden.</div>
 <main>
-  <div id="sheet"><div class="empty">Noch kein Notenblatt geladen.</div></div>
+  <div id="sheet-wrap">
+    <div id="zoombar" class="card card--secondary" role="toolbar" aria-label="Zoom">
+      <button id="z-out" class="button button--ghost button--sm button--icon-only" title="verkleinern" aria-label="verkleinern">−</button>
+      <button id="z-fit" class="button button--ghost button--sm" title="auf Breite einpassen"><span id="z-val">100 %</span></button>
+      <button id="z-in" class="button button--ghost button--sm button--icon-only" title="vergrößern" aria-label="vergrößern">+</button>
+    </div>
+    <div id="sheet"><div class="empty">Noch kein Notenblatt geladen.</div></div>
+  </div>
   <aside>
-    <section>
+    <section class="card card--default">
       <h2>Bilder</h2>
       <ul id="imgs"></ul>
     </section>
-    <section>
+    <section class="card card--default">
       <h2>Takte</h2>
       <ul id="bars"></ul>
       <div class="legend">
@@ -130,39 +200,59 @@ summary{cursor:pointer;font-weight:600}
         <svg width="18" height="18"><circle cx="9" cy="9" r="7" fill="#fff" stroke="#888" stroke-width="2"/></svg> Schlag fällt auf eine Pause
       </div>
     </section>
-    <section id="lehre" hidden>
-      <h2>Notenwert</h2>
+    <section id="pruef" class="card card--default" hidden>
+      <h2>Selbst prüfen</h2>
+      <div class="hint">Nach einem Takt Vorzähler den Rhythmus mitklopfen (Leertaste, Taste J/F oder aufs Feld tippen) – oder auf der Gitarre mitspielen (Mikrofon, am besten mit Kopfhörer). Gilt für die Schleife, sonst das ganze Stück.</div>
+      <div class="row">
+        <button id="b-tap" class="button button--primary button--sm">🥁 Mitklopfen</button>
+        <button id="b-mic" class="button button--secondary button--sm">🎤 Mitspielen</button>
+        <label class="fld" title="Verzögerung von Bildschirm/Tastatur/Mikrofon ausgleichen: positiver Wert, wenn alles zu spät erscheint">Ausgleich <input type="number" id="n-lat" class="input input--secondary" value="0" step="5" min="-300" max="300" aria-label="Ausgleich in Millisekunden"> ms</label>
+      </div>
+      <div id="pr-result" hidden>
+        <div class="row"><span class="chip chip--soft chip--success chip--sm"><span class="chip__label" id="pr-gut"></span></span><span class="chip chip--soft chip--warning chip--sm"><span class="chip__label" id="pr-knapp"></span></span><span class="chip chip--soft chip--danger chip--sm"><span class="chip__label" id="pr-dan"></span></span><span class="chip chip--soft chip--default chip--sm"><span class="chip__label" id="pr-fehlt"></span></span></div>
+        <div id="pr-text"></div>
+        <div class="row"><button id="pr-clear" class="button button--ghost button--sm">Ergebnis ausblenden</button></div>
+      </div>
+    </section>
+    <section id="lehre" class="card card--default" hidden>
+      <div class="le-top"><h2>Notenwert</h2>
+        <button id="le-fold" class="button button--ghost button--sm button--icon-only" title="ein-/ausklappen" aria-label="ein- oder ausklappen" aria-expanded="true">▾</button>
+        <button id="le-close" class="button button--ghost button--sm button--icon-only" title="schließen" aria-label="schließen">✕</button></div>
       <div class="le-head">
         <svg id="le-pic" width="56" height="64" viewBox="0 0 56 64" aria-hidden="true"></svg>
         <div><div id="le-name" class="le-name"></div><div id="le-beats"></div><div>gezählt: <b id="le-count"></b></div></div>
       </div>
-      <ul id="le-text"></ul>
-      <div class="row"><button id="le-note">♪ Ton anspielen</button> <button id="le-bar">▶ Takt anspielen</button></div>
+      <div class="le-body"><ul id="le-text"></ul>
+      <div class="row"><button id="le-note" class="button button--secondary button--sm">♪ Ton anspielen</button> <button id="le-bar" class="button button--secondary button--sm">▶ Takt anspielen</button></div></div>
     </section>
-    <section id="editor" hidden>
+    <section id="editor" class="card card--default" hidden>
       <h2 id="ed-title">Bearbeiten</h2>
       <div id="ed-empty" class="hint">Einen Anschlag (▾ unter dem Tab) oder einen Takt in der Liste antippen.</div>
       <div id="ed-body" hidden>
         <div class="hint" id="ed-strings"></div>
-        <div class="row">Notenwert <input type="text" id="ed-d" aria-label="Notenwert"></div>
+        <div class="row"><span class="fld">Notenwert</span> <input type="text" id="ed-d" class="input input--secondary" aria-label="Notenwert"></div>
         <div class="row" id="ed-durs">
-          <button data-a="1">1</button><button data-a="2">½</button><button data-a="4">¼</button><button data-a="8">⅛</button><button data-a="16">16</button><button data-a="32">32</button>
-          <button data-a="dot" title="Punkt (weiterschalten)">·</button><button data-a="trip" title="Triole">3</button>
+          <button class="button button--secondary button--sm" data-a="1">1</button><button class="button button--secondary button--sm" data-a="2">½</button><button class="button button--secondary button--sm" data-a="4">¼</button><button class="button button--secondary button--sm" data-a="8">⅛</button><button class="button button--secondary button--sm" data-a="16">16</button><button class="button button--secondary button--sm" data-a="32">32</button>
+          <button class="button button--secondary button--sm" data-a="dot" title="Punkt (weiterschalten)">·</button><button class="button button--secondary button--sm" data-a="trip" title="Triole">3</button>
+        </div>
+        <div class="row" id="ed-tech"><span class="fld">Technik</span>
+          <button class="button button--secondary button--sm" data-t="">–</button><button class="button button--secondary button--sm" data-t="h" title="Hammer-on">H</button><button class="button button--secondary button--sm" data-t="p" title="Pull-off">P</button><button class="button button--secondary button--sm" data-t="s" title="Slide">S</button><button class="button button--secondary button--sm" data-t="m" title="Palm-Mute">PM</button>
         </div>
         <div class="row">
-          <label><input type="checkbox" id="ed-rest"> Pause</label>
-          <label><input type="checkbox" id="ed-tie"> Haltebogen</label>
+          <label class="switch switch--sm"><input type="checkbox" id="ed-rest"><span class="switch__control"><span class="switch__thumb"></span></span><span class="switch__content">Pause</span></label>
+          <label class="switch switch--sm"><input type="checkbox" id="ed-tie"><span class="switch__control"><span class="switch__thumb"></span></span><span class="switch__content">Haltebogen</span></label>
         </div>
         <div class="row">
-          <button id="ed-left" title="nach links schieben">←</button><button id="ed-right" title="nach rechts schieben">→</button>
-          <button id="ed-prev" title="voriger Anschlag">‹ voriger</button><button id="ed-next" title="nächster Anschlag">nächster ›</button>
+          <button id="ed-left" class="button button--secondary button--sm" title="nach links schieben">←</button><button id="ed-right" class="button button--secondary button--sm" title="nach rechts schieben">→</button>
+          <button id="ed-prev" class="button button--ghost button--sm" title="voriger Anschlag">‹ voriger</button><button id="ed-next" class="button button--ghost button--sm" title="nächster Anschlag">nächster ›</button>
         </div>
-        <div class="row"><button id="ed-add">Anschlag danach einfügen</button><button id="ed-del">Anschlag löschen</button></div>
-        <div class="row" id="ed-unsure-row"><span class="hint" id="ed-unsure"></span><button id="ed-okay" title="Am Bild verglichen – Vermerk entfernen">✓ geprüft</button></div>
-        <div class="hint">Das ▾ lässt sich auch mit der Maus/dem Finger verschieben.</div>
+        <div class="row"><button id="ed-add" class="button button--secondary button--sm">Anschlag danach einfügen</button><button id="ed-del" class="button button--danger-soft button--sm">Anschlag löschen</button></div>
+        <div class="row" id="ed-reread-row" hidden><button id="ed-reread" class="button button--secondary button--sm" title="Nur den Bildausschnitt dieses Takts noch einmal an Claude schicken">↻ Takt neu auslesen</button></div>
+        <div class="row" id="ed-unsure-row"><span class="hint" id="ed-unsure"></span><button id="ed-okay" class="button button--secondary button--sm" title="Am Bild verglichen – Vermerk entfernen">✓ geprüft</button></div>
+        <div class="hint">Das ▾ lässt sich auch mit der Maus/dem Finger verschieben. Tasten: <kbd class="kbd">←</kbd> <kbd class="kbd">→</kbd> Anschlag wählen, mit <kbd class="kbd">⇧</kbd> verschieben.</div>
       </div>
     </section>
-    <section>
+    <section class="card card--default">
       <details id="glossar"><summary>Notenwerte erklärt</summary>
         <table id="gl-tab"></table>
         <div class="hint">Gezählt in 4/4 ab Schlag 1. Im Tab zeigen Hälse und Balken unter den Ziffern den Rhythmus.
@@ -253,6 +343,13 @@ function analyzeBar(bar, countMode){
   return {expected, actual, ok, msg, beats, events, xAt};
 }
 
+/** Spieltechniken (R7): Kürzel → Name und Erklärung. */
+const TECHNIK = {
+  h:{name:'Hammer-on', kurz:'H', text:'Hammer-on (H): nicht neu anschlagen – ein Finger der Greifhand „hämmert“ auf den höheren Bund, die Saite klingt weiter.'},
+  p:{name:'Pull-off', kurz:'P', text:'Pull-off (P): nicht neu anschlagen – der Finger wird seitlich von der Saite gezogen und zupft sie dabei an; der tiefere Ton klingt.'},
+  s:{name:'Slide', kurz:'S', text:'Slide (S, Schrägstrich): mit gedrücktem Finger vom vorigen Ton zum neuen rutschen, ohne neu anzuschlagen.'},
+  m:{name:'Palm-Mute', kurz:'PM', text:'Palm-Mute (P.M.): Handballen der Anschlagshand leicht auf die Saiten am Steg legen – kurzer, gedämpfter Ton.'}
+};
 /** Liest ein Stück (Format rhythmus/1) tolerant ein; wirft bei Unbrauchbarem. */
 function normalizePiece(raw){
   if (!raw || !Array.isArray(raw.bars) || !raw.bars.length) throw new Error('Keine Takte gefunden.');
@@ -269,7 +366,8 @@ function normalizePiece(raw){
       notes: (Array.isArray(b.notes) ? b.notes : []).map(n => ({
         d: String(n.d ?? ''), x: n.x == null ? NaN : num(n.x, NaN), rest: !!n.rest, tie: !!n.tie,
         strings: (Array.isArray(n.strings) ? n.strings : []).map(s => ({s:num(s.s, 0), f:num(s.f, 0), k:['x','h'].includes(s.k) ? s.k : 'n'})),
-        unsure: n.unsure ? String(n.unsure) : ''
+        unsure: n.unsure ? String(n.unsure) : '',
+        tech: TECHNIK[n.tech] ? n.tech : ''
       })),
       ...(Array.isArray(b.cols) ? {cols:b.cols.map(Number).filter(Number.isFinite), tol:num(b.tol, 10)} : {}),
       ...(Array.isArray(b.tab) && b.tab.length === 2 ? {tab:b.tab.map(Number)} : {})
@@ -518,6 +616,8 @@ function midiOf(st, capo){
   const up = st.k === 'h' ? (FLAGEOLETT[st.f] ?? st.f) : st.f;
   return OPEN_MIDI[st.s - 1] + up + (capo || 0);
 }
+/** Übe-Tempo: Prozent für Durchlauf n (1, 2, …) – Start + 5 % je Durchlauf, höchstens Ziel (R2). */
+function passPercent(startPct, zielPct, n){ return zielPct > startPct ? Math.min(zielPct, startPct + 5 * (n - 1)) : startPct; }
 /** Swing: die Achtel auf „und“ (Mitte des Viertels) rückt auf 2/3 – Triolen und Sechzehntel bleiben. */
 function swingTick(tick){
   const q = TICKS_PER_QUARTER, p = ((tick % q) + q) % q;
@@ -540,7 +640,7 @@ function buildTimeline(piece, countMode, opt = {}){
       const n = bar.notes[e.i];
       if (e.tie) continue;
       events.push({tick:t0 + (swing ? swingTick(e.start) : e.start), bar:bi, i:e.i,
-        kind:e.rest ? 'pause' : 'ton', strings:e.rest ? [] : n.strings});
+        kind:e.rest ? 'pause' : 'ton', strings:e.rest ? [] : n.strings, tech:n.tech || ''});
     }
     for (const b of a.beats) beats.push({tick:t0 + b.tick, bar:bi, n:b.n});
     const len = a.ok ? a.actual : a.expected;
@@ -606,6 +706,80 @@ function countSyllables(bar, countMode){
     return {i:e.i, start:e.start, syl:sylAt(e.start, bt, compound), count:syl.join(' '), x:e.x, rest:e.rest, tie:e.tie};
   });
 }
+/* ---------- Einen Takt neu auslesen (Rhythmus-Trainer 2, R5) ---------- */
+/** Bildausschnitt eines Takts (0–1000 bezogen auf das ganze Bild): Taktstriche und System plus Rand. */
+function cropRect(bar, sys, rand = 25){
+  const cl = v => Math.max(0, Math.min(1000, Math.round(v)));
+  return {x0:cl(bar.x0 - rand), x1:cl(bar.x1 + rand), y0:cl(sys.y0 - rand * 1.6), y1:cl(sys.y1 + rand * 2.4)};
+}
+/**
+ * Auslesung eines Ausschnitts (Koordinaten 0–1000 im Ausschnitt) in den Takt übernehmen: nur Noten
+ * (und Taktart, falls gelesen) – Taktstriche, System und Bildspalten bleiben, weil sie aus dem Bild kommen.
+ */
+function mergeBarReading(bar, raw, crop){
+  const rb = raw && Array.isArray(raw.bars) && raw.bars[0];
+  if (!rb || !Array.isArray(rb.notes) || !rb.notes.length) throw new Error('Kein Takt in der Antwort.');
+  const nb = normalizePiece({bars:[{...rb, time:rb.time || bar.time}]}).bars[0];
+  const X = v => Math.round(crop.x0 + v / 1000 * (crop.x1 - crop.x0));
+  return {...bar, time:nb.time, pickup:bar.pickup || nb.pickup,
+    notes:nb.notes.map(n => ({...n, x:Number.isFinite(n.x) ? X(n.x) : NaN}))};
+}
+/** Zusatz zum Auslese-Prompt für einen einzelnen Takt; nennt die bisherige Lesart, damit Claude gezielt prüft. */
+function barPrompt(bar, nr, hinweis){
+  const alt = bar.notes.map(n => (n.rest ? 'Pause ' : '') + n.d + (n.strings.length ? ' [' + n.strings.map(t => t.s + ':' + (t.k === 'x' ? 'X' : t.f)).join(' ') + ']' : '')).join(' | ');
+  return `\n\nDieses Bild ist ein AUSSCHNITT mit genau EINEM Takt (Takt ${nr}, Taktart ${bar.time[0]}/${bar.time[1]}; links und rechts können Reste der Nachbartakte zu sehen sein – nur den Takt zwischen den beiden Taktstrichen in der Mitte auslesen). ` +
+    `Gib genau einen Eintrag in "bars" zurück; Koordinaten beziehen sich auf diesen Ausschnitt. ` +
+    `Bisherige Lesart (vermutlich fehlerhaft): ${alt || 'leer'}.` + (hinweis ? ` Auffällig: ${hinweis}.` : '') +
+    ` Lies Balken, Punkte und Triolen besonders genau.`;
+}
+/* ---------- Selbst prüfen (Rhythmus-Trainer 2, R3/R4) ---------- */
+/**
+ * Mitklopfen/Mitspielen bewerten. targets: [{t, bar, i}] Sollzeiten in s (aufsteigend), taps: Ist-Zeiten in s,
+ * spq: Sekunden je Viertel. Jeder Sollzeit gehört das Fenster bis zur Mitte der Nachbarn (am Rand ± ½ Viertel);
+ * darin zählt der nächstgelegene Klopfer. Stufen tempoabhängig: gut ≤ 1/32-Note, knapp ≤ 1/16, sonst daneben.
+ */
+function scoreTaps(targets, taps, spq){
+  const gut = spq / 8, knapp = spq / 4, used = new Set(), eps = 1e-9;
+  const res = targets.map((g, k) => {
+    const lo = k ? (targets[k - 1].t + g.t) / 2 : g.t - spq / 2;
+    const hi = k < targets.length - 1 ? (g.t + targets[k + 1].t) / 2 : g.t + spq / 2;
+    let best = -1;
+    taps.forEach((t, j) => {
+      if (!used.has(j) && t >= lo && t < hi && (best < 0 || Math.abs(t - g.t) < Math.abs(taps[best] - g.t))) best = j;
+    });
+    if (best < 0) return {...g, tap:null, ms:null, stufe:'fehlt'};
+    used.add(best);
+    const d = taps[best] - g.t, a = Math.abs(d);
+    return {...g, tap:taps[best], ms:Math.round(d * 1000), stufe:a <= gut + eps ? 'gut' : a <= knapp + eps ? 'knapp' : 'daneben'};
+  });
+  const ms = res.filter(r => r.ms != null).map(r => r.ms);
+  const zahl = st => res.filter(r => r.stufe === st).length;
+  return {res, extra:taps.length - used.size, gut:zahl('gut'), knapp:zahl('knapp'), daneben:zahl('daneben'), fehlt:zahl('fehlt'),
+    treffer:targets.length ? Math.round(100 * (zahl('gut') + zahl('knapp')) / targets.length) : 0,
+    mittel:ms.length ? Math.round(ms.reduce((a, b) => a + b, 0) / ms.length) : 0,          // > 0: eher zu spät
+    streuung:ms.length ? Math.round(ms.reduce((a, b) => a + Math.abs(b), 0) / ms.length) : 0,
+    gutMs:Math.round(gut * 1000), knappMs:Math.round(knapp * 1000)};
+}
+/**
+ * Anschläge in einer Mikrofonaufnahme (Mono, Float32) finden: Lautstärke in 3-ms-Schritten (6-ms-Fenster, dB);
+ * Anschlag = Sprung um ≥ 9 dB gegenüber dem Minimum der letzten 30 ms, über dem Rauschboden (+15 dB),
+ * danach 70 ms Sperrzeit. Ergebnis: Zeiten in s ab Aufnahmebeginn.
+ */
+function detectOnsets(x, sr, opt = {}){
+  const hop = Math.max(1, Math.round(sr * 0.003)), win = hop * 2, n = Math.max(0, Math.floor((x.length - win) / hop));
+  const e = new Float32Array(n);
+  for (let k = 0; k < n; k++){ let s = 0; for (let j = 0; j < win; j++){ const v = x[k * hop + j]; s += v * v; } e[k] = 10 * Math.log10(s / win + 1e-12); }
+  const sorted = Array.from(e).sort((a, b) => a - b), floor = n ? sorted[Math.floor(n * 0.2)] : -120;
+  const thr = Math.max(floor + (opt.ueber ?? 15), opt.min ?? -55);
+  const back = Math.max(1, Math.round(0.03 * sr / hop)), refr = Math.round((opt.pause ?? 0.07) * sr / hop), jump = opt.sprung ?? 9;
+  const out = []; let last = -1e9;
+  for (let k = 1; k < n; k++){
+    if (e[k] < thr || k - last < refr) continue;
+    let lo = Infinity; for (let j = Math.max(0, k - back); j < k; j++) lo = Math.min(lo, e[j]);
+    if (e[k] - lo >= jump){ out.push(k * hop / sr); last = k; }
+  }
+  return out;
+}
 /* LOGIK-ENDE */
 
 /* ============================================================
@@ -629,13 +803,14 @@ Regeln:
 7. strings aus dem TAB: s = Saite 1–6 (1 = hohe e-Saite = oberste Tab-Linie, 6 = tiefe E-Saite), f = Bund, k = "n" normal, "x" gedämpft (X im Tab), "h" Flageolett (<12>).
 8. x = waagerechte Mitte der Tab-Ziffern dieses Anschlags (ohne Tab: Mitte des Notenkopfs).
 9. Prüfe jeden Takt: Die Summe der d muss genau die Taktart ergeben (4/4 = 4 Viertel = z. B. "8."+"16"+"4"+"8"+"8"+"4"). Geht sie nicht auf, lies den Takt noch einmal genau. Bleibt ein Zweifel, gib der fraglichen Note "unsure":"kurzer Grund".
-10. tempo = Viertel pro Minute, falls angegeben, sonst 0. capo = Bund des Kapodasters, sonst 0. Nichts erfinden.`;
+10. tempo = Viertel pro Minute, falls angegeben, sonst 0. capo = Bund des Kapodasters, sonst 0. Nichts erfinden.
+11. Spieltechnik an der ZIELNOTE als "tech": "h" Hammer-on (Bogen mit H), "p" Pull-off (Bogen mit P), "s" Slide (Schrägstrich / oder \\ bzw. „sl.“), "m" Palm-Mute (P.M., auch über mehrere Noten – dann an jeder). Ein Bogen mit H/P ist KEIN Haltebogen (tie bleibt false). Ohne Technik "tech" weglassen.`;
 
 /* ============================================================
    3. ZUSTAND + DARSTELLUNG
    ============================================================ */
 // images: [{url, blob, el, w, h, name, structure}] · piece: Stück (rhythmus/1) · sel: {b, i} gewählter Anschlag
-const state = {images:[], piece:null, raw:null, align:null, edit:false, sel:null};
+const state = {images:[], piece:null, raw:null, align:null, edit:false, sel:null, pruef:null, zoom:1};
 const $ = id => document.getElementById(id);
 const SVGNS = 'http://www.w3.org/2000/svg';
 
@@ -664,7 +839,7 @@ function renderImages(){
     const li = document.createElement('li');
     const img = document.createElement('img'); img.src = im.url; img.alt = '';
     const sp = document.createElement('span'); sp.textContent = `Bild ${i + 1}` + (im.name ? ` · ${im.name}` : '');
-    const mk = (t, title, fn, dis) => { const b = document.createElement('button'); b.textContent = t; b.title = title; b.disabled = !!dis; b.onclick = fn; return b; };
+    const mk = (t, title, fn, dis) => { const b = document.createElement('button'); b.className = 'button button--ghost button--sm button--icon-only'; b.textContent = t; b.title = title; b.disabled = !!dis; b.onclick = fn; return b; };
     li.append(img, sp,
       mk('↑', 'nach oben', () => moveImage(i, -1), i === 0),
       mk('↓', 'nach unten', () => moveImage(i, 1), i === state.images.length - 1),
@@ -681,14 +856,14 @@ function render(){
   if (!state.images.length) sheet.innerHTML = '<div class="empty">Noch kein Notenblatt geladen.</div>';
   const pages = state.images.map((im, idx) => {
     const page = document.createElement('div'); page.className = 'page';
-    page.style.maxWidth = im.w + 'px';
+    page.style.maxWidth = im.w * state.zoom + 'px'; page.style.width = state.zoom * 100 + '%';
     const img = document.createElement('img'); img.src = im.url; img.alt = 'Notenblatt ' + (idx + 1);
     const svg = el('svg', {viewBox:`0 0 ${im.w} ${im.h}`, preserveAspectRatio:'none'});
     page.append(img, svg); sheet.append(page);
     return {svg, w:im.w, h:im.h};
   });
   state.pages = pages;
-  const p = state.piece; updateButtons(); renderEditor(); renderLesson();
+  const p = state.piece; updateButtons(); renderEditor(); renderLesson(); renderPruef();
   if (!p) return;
   const cm = $('s-count').value;
   let bad = 0, warn = 0;
@@ -704,6 +879,11 @@ function render(){
     if (chk && !chk.ok) unsure.unshift(chk.msg);
     if (unsure.length){ const sm = document.createElement('small'); sm.textContent = 'unsicher – ' + unsure.join(' · '); li.append(sm); }
     li.onclick = () => { if (!state.edit){ state.edit = true; } select(bi, state.sel && state.sel.b === bi ? state.sel.i : 0); };
+    if ((!a.ok || isWarn) && sample && canImages && state.images.length){
+      const rb = document.createElement('button'); rb.className = 'button button--ghost button--sm reread'; rb.textContent = '↻ neu auslesen';
+      rb.title = 'Nur diesen Takt noch einmal von Claude lesen lassen'; rb.onclick = ev => { ev.stopPropagation(); rereadBar(bi); };
+      li.append(rb);
+    }
     list.append(li);
 
     const sys = p.systems[bar.sys], pg = sys && pages[sys.img];
@@ -781,6 +961,25 @@ function render(){
         g.append(m);
       });
     }
+    // Spieltechnik (R7): Kürzel über dem Anschlag
+    bar.notes.forEach(n => {
+      if (!n.tech || !TECHNIK[n.tech] || !Number.isFinite(n.x)) return;
+      g.append(el('text', {x:X(n.x), y:tabY0 - fs * 0.35, 'font-size':fs * 0.8, 'text-anchor':'middle', 'font-weight':700, 'font-family':'Arial',
+        fill:'#7b3fa0', 'class':'tech', 'data-t':n.tech, 'pointer-events':'none'}, TECHNIK[n.tech].kurz));
+    });
+    // Selbst prüfen (R3): Abweichung je Anschlag unter dem Tab, farbig nach Stufe
+    if (state.pruef) for (const r of state.pruef.res){
+      if (r.bar !== bi) continue;
+      const n = bar.notes[r.i]; if (!n || !Number.isFinite(n.x)) continue;
+      const col = {gut:'#2e9e4f', knapp:'#d08a00', daneben:'#d23c2c', fehlt:'#8a8a8a'}[r.stufe];
+      const txt = r.ms == null ? '–' : (r.ms > 0 ? '+' : r.ms < 0 ? '−' : '±') + Math.abs(r.ms);
+      const y = yBot + fs * (state.edit ? 2.9 : 1.35) + (sylOn ? fs * 1.3 : 0), w = fs * (txt.length * 0.55 + 0.9);
+      const t = el('g', {'class':'tap-res', 'data-stufe':r.stufe, 'pointer-events':'none'});
+      t.append(el('rect', {x:X(n.x) - w / 2, y:y - fs * 0.95, width:w, height:fs * 1.3, rx:fs * 0.65, fill:col}));
+      t.append(el('text', {x:X(n.x), y:y, 'font-size':fs * 0.85, 'text-anchor':'middle', 'font-weight':700, 'font-family':'Arial', fill:'#fff'}, txt));
+      t.append(el('title', {}, r.stufe === 'fehlt' ? 'kein Anschlag erkannt' : `${r.ms > 0 ? 'zu spät' : r.ms < 0 ? 'zu früh' : 'genau'}: ${Math.abs(r.ms)} ms`));
+      g.append(t);
+    }
     pg.svg.append(g);
   });
   for (const pg of pages){ pg.ph = el('line', {'class':'playhead', stroke:'#e0533a', 'stroke-width':Math.max(2, pg.w * 0.002), visibility:'hidden'}); pg.svg.append(pg.ph); }
@@ -853,7 +1052,7 @@ function loadPiece(raw){
   state.piece = normalizePiece(raw);
   pieceLoaded();
   $('s-count').value = state.piece.countMode;
-  state.sel = null;
+  state.sel = null; state.pruef = null;
   realign();
   state.images.forEach(im => { im.unread = false; });
   render();
@@ -945,9 +1144,11 @@ function renderEditor(){
   const bar = state.piece.bars[s.b];
   $('ed-title').textContent = `Takt ${s.b + 1} · Anschlag ${s.i + 1} von ${bar.notes.length}`;
   $('ed-strings').textContent = n.rest ? 'Pause' :
-    'Tab: ' + (n.strings.map(t => `Saite ${t.s}: ${t.k === 'x' ? 'X' : t.k === 'h' ? '<' + t.f + '>' : t.f}`).join(' · ') || '–');
+    'Tab: ' + (n.strings.map(t => `Saite ${t.s}: ${t.k === 'x' ? 'X' : t.k === 'h' ? '<' + t.f + '>' : t.f}`).join(' · ') || '–') + (n.tech ? ' · ' + TECHNIK[n.tech].name : '');
   if (document.activeElement !== $('ed-d')) $('ed-d').value = n.d;
   $('ed-rest').checked = n.rest; $('ed-tie').checked = n.tie;
+  document.querySelectorAll('#ed-tech button').forEach(b => b.classList.toggle('on', b.dataset.t === (n.tech || '')));
+  $('ed-reread-row').hidden = !(sample && canImages && state.images.length);
   $('ed-unsure-row').hidden = !n.unsure; $('ed-unsure').textContent = n.unsure ? 'Claude unsicher: ' + n.unsure : '';
   $('ed-prev').disabled = s.i === 0 && s.b === 0;
   $('ed-next').disabled = s.i === bar.notes.length - 1 && s.b === state.piece.bars.length - 1;
@@ -965,6 +1166,7 @@ $('ed-d').onchange = () => {
 $('ed-okay').onclick = () => { const n = selNote(); if (n){ n.unsure = ''; changed(); } };
 $('ed-rest').onchange = () => { const n = selNote(); if (n){ n.rest = $('ed-rest').checked; changed(); } };
 $('ed-tie').onchange = () => { const n = selNote(); if (n){ n.tie = $('ed-tie').checked; changed(); } };
+document.querySelectorAll('#ed-tech button').forEach(b => b.onclick = () => { const n = selNote(); if (n){ n.tech = b.dataset.t; changed(); } });
 const nudge = dx => { const n = selNote(); if (n && Number.isFinite(n.x)){ n.x = Math.round((n.x + dx) * 10) / 10; changed(); } };
 $('ed-left').onclick = () => nudge(-2); $('ed-right').onclick = () => nudge(2);
 $('ed-prev').onclick = () => { const s = state.sel; if (s.i > 0) select(s.b, s.i - 1); else select(s.b - 1, Infinity); };
@@ -1049,6 +1251,7 @@ function renderLesson(){
   $('le-count').textContent = z ? (n.rest ? `(${z.count})` : z.count) : '–';
   const lines = [...info.text];
   if (n.tie) lines.push('Haltebogen von der vorigen Note: nicht neu anschlagen, der Ton klingt einfach weiter.');
+  if (n.tech && TECHNIK[n.tech]) lines.push(TECHNIK[n.tech].text);
   if (z && !n.rest) lines.push(`Anschlag auf „${z.syl}“ in Takt ${s.b + 1}${z.count.includes(' ') ? `, weiterzählen bis zum nächsten Anschlag: ${z.count}` : ''}.`);
   $('le-text').replaceChildren(...lines.map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
   notePic($('le-pic'), n.d, n.rest);
@@ -1060,7 +1263,7 @@ function playNote(b, i){
   if (player.playing) stop();
   if (!ensureAudio()) return;
   state.log = []; player.strings = {};
-  const now = player.ac.currentTime + 0.03; player.start = now;
+  const now = player.ac.currentTime + 0.03; player.start = player.t0 = now;
   scheduleEvent({kind:'ton', strings:n.strings}, now, b + 1);
 }
 $('le-note').onclick = () => { const s = state.sel; if (s) playNote(s.b, s.i); };
@@ -1094,7 +1297,7 @@ if (window.claude && typeof window.claude.use === 'function'){
   window.claude.use('sample').then(async s => {
     if (!s) return;
     const lim = await s.limits().catch(() => null);
-    sample = s; canImages = !!(lim && lim.images); updateReadButton();
+    sample = s; canImages = !!(lim && lim.images); updateReadButton(); if (state.piece) render();
   }).catch(() => {});
   window.claude.use('downloads').then(d => { downloads = d || null; }).catch(() => {});
 }
@@ -1120,10 +1323,42 @@ $('b-read').onclick = async () => {
 };
 $('b-stop').onclick = () => ctl && ctl.abort();
 
+/** Ausschnitt eines Takts als PNG (klein ausgeschnittene Takte werden vergrößert, damit Balken lesbar bleiben). */
+function cropBlob(im, c){
+  const sx = c.x0 / 1000 * im.w, sy = c.y0 / 1000 * im.h, sw = (c.x1 - c.x0) / 1000 * im.w, sh = (c.y1 - c.y0) / 1000 * im.h;
+  const f = Math.min(3, Math.max(1, 900 / sw)), cv = document.createElement('canvas');
+  cv.width = Math.round(sw * f); cv.height = Math.round(sh * f);
+  const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+  cx.drawImage(im.el, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+  return new Promise(res => cv.toBlob(res, 'image/png'));
+}
+/** R5: nur den Ausschnitt eines (roten/orangen) Takts erneut an Claude – spart Tokens, Rest bleibt unberührt. */
+async function rereadBar(bi){
+  const p = state.piece, bar = p && p.bars[bi]; if (!bar || !sample || ctl) return;
+  const sys = p.systems[bar.sys], im = sys && state.images[sys.img]; if (!im) return;
+  const crop = cropRect(bar, sys), chk = imageCheck(bar), a = analyzeBar(bar, $('s-count').value);
+  const hinweis = [!a.ok ? a.msg : '', chk && !chk.ok ? chk.msg : ''].filter(Boolean).join('; ');
+  ctl = new AbortController(); updateReadButton(); $('b-stop').hidden = false;
+  status(`Claude liest Takt ${bi + 1} neu … (Ausschnitt, meist 10–40 Sekunden)`);
+  try {
+    const blob = await cropBlob(im, crop);
+    const raw = await sample.json(AUSLESE_PROMPT + barPrompt(bar, bi + 1, hinweis), {images:[blob], modelTier:'complex', signal:ctl.signal});
+    p.bars[bi] = mergeBarReading(bar, raw, crop);
+    state.sel = {b:bi, i:0}; state.edit = true;
+    changed();
+    const neu = analyzeBar(p.bars[bi], $('s-count').value), chk2 = imageCheck(p.bars[bi]);
+    status(`Takt ${bi + 1} neu ausgelesen: ${neu.msg}` + (chk2 && !chk2.ok ? ` · ${chk2.msg}` : neu.ok ? ' · passt zum Bild.' : ''), !neu.ok);
+  } catch (e){
+    if (e && e.code === 'cancelled') status('Abgebrochen.');
+    else status(SAMPLE_FEHLER[e && e.code] || ('Neu auslesen fehlgeschlagen' + (e && e.message ? ': ' + e.message : '.')), true);
+  } finally { ctl = null; $('b-stop').hidden = true; updateReadButton(); }
+}
+$('ed-reread').onclick = () => { const s = state.sel; if (s) rereadBar(s.b); };
+
 /* ============================================================
    7. WIEDERGABE (Web Audio): gezupfter Saitenklang (Karplus-Strong), Metronom, Zeiger, Schleife
    ============================================================ */
-const player = {ac:null, master:null, playing:false, tl:null, start:0, spt:0, iE:0, iB:0, loopOff:0, timer:0, raf:0, strings:{}, cache:new Map(), from:0};
+const player = {ac:null, master:null, playing:false, tl:null, start:0, t0:0, spt:0, iE:0, iB:0, timer:0, raf:0, strings:{}, lastMidi:{}, cache:new Map(), from:0, passes:[]};
 state.log = [];                                       // geplante Klänge (für Tests): {t, kind, midi, bar, n}
 
 function pieceLoaded(){
@@ -1167,27 +1402,46 @@ function noiseBuffer(){
   let prev = 0; for (let k = 0; k < len; k++){ prev = prev * 0.6 + (Math.random() * 2 - 1) * 0.4; out[k] = prev * Math.exp(-k / sr * 70); }
   const buf = ac.createBuffer(1, len, sr); buf.copyToChannel(out, 0); player.cache.set('x', buf); return buf;
 }
-function playBuf(buf, when, gain, dest){
-  const src = player.ac.createBufferSource(), g = player.ac.createGain();
-  src.buffer = buf; g.gain.value = gain; src.connect(g).connect(dest || player.master); src.start(when);
+/** Puffer abspielen; opt: lowpass (Hz), slide (Halbtöne Abstand des Starttons, gleitet in slideZeit s zum Ziel), dauer (s, dann abdämpfen). */
+function playBuf(buf, when, gain, dest, opt = {}){
+  const ac = player.ac, src = ac.createBufferSource(), g = ac.createGain();
+  src.buffer = buf; g.gain.value = gain;
+  let kette = src;
+  if (opt.lowpass){ const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = opt.lowpass; kette.connect(f); kette = f; }
+  if (opt.slide){
+    // Saitenpuffer der Zieltonhöhe zunächst auf die Starttonhöhe verstimmt abspielen, dann zur Zieltonhöhe gleiten
+    src.playbackRate.setValueAtTime(2 ** (opt.slide / 12), when);
+    src.playbackRate.linearRampToValueAtTime(1, when + (opt.slideZeit || 0.07));
+  }
+  kette.connect(g).connect(dest || player.master); src.start(when);
+  if (opt.dauer){ g.gain.setValueAtTime(gain, when + opt.dauer * 0.6); g.gain.setTargetAtTime(0, when + opt.dauer * 0.6, opt.dauer * 0.25); }
   return g;
 }
 /** Saite abdämpfen (neuer Anschlag auf derselben Saite, Pause oder „X“). */
 function damp(s, when){ const g = player.strings[s]; if (g){ g.gain.setTargetAtTime(0, when, 0.012); delete player.strings[s]; } }
 
 function scheduleEvent(e, when, barNr){
-  if (e.kind === 'pause'){ for (const s in player.strings) damp(s, when); state.log.push({t:when - player.start, kind:'pause', bar:barNr}); return; }
+  if (e.kind === 'pause'){ for (const s in player.strings) damp(s, when); state.log.push({t:when - player.t0, kind:'pause', bar:barNr}); return; }
   const sorted = [...e.strings].sort((a, b) => b.s - a.s);           // Abschlag: tiefe Saite zuerst
   const midis = [];
+  const tech = e.tech || '', legato = tech === 'h' || tech === 'p' || tech === 's';
+  const info = {};
   sorted.forEach((st, k) => {
-    const t = when + k * 0.012;
+    const t = when + (legato ? 0 : k * 0.012);           // Legato: kein Abschlag über die Saiten
+    const vorher = player.lastMidi[st.s];
     damp(st.s, t);
     if (st.k === 'x'){ playBuf(noiseBuffer(), t, 0.5); return; }
     const m = midiOf(st, (state.piece.capo || 0) + (state.piece.transpose || 0)); if (m == null) return;   // Transposition: nur der Klang
-    midis.push(m);
-    player.strings[st.s] = playBuf(st.k === 'h' ? harmBuffer(m) : pluckBuffer(m), t, 0.55 / Math.sqrt(sorted.length));
+    midis.push(m); player.lastMidi[st.s] = m;
+    let gain = 0.55 / Math.sqrt(sorted.length);
+    const opt = {};
+    if (tech === 'h' || tech === 'p'){ gain *= 0.5; opt.lowpass = 2200; }                  // ohne Plektrum: leiser, weicher
+    if (tech === 's' && vorher != null && vorher !== m){ gain *= 0.6; opt.lowpass = 2600; opt.slide = vorher - m; opt.slideZeit = 0.07; info.von = vorher; }
+    if (tech === 'm'){ gain *= 0.9; opt.lowpass = 900; opt.dauer = 0.16; }                // Palm-Mute: kurz und dumpf
+    player.strings[st.s] = playBuf(st.k === 'h' ? harmBuffer(m) : pluckBuffer(m), t, gain, null, opt);
+    info.gain = Math.round(gain * 1000) / 1000;
   });
-  state.log.push({t:when - player.start, kind:'ton', midi:midis, x:sorted.some(st => st.k === 'x'), bar:barNr});
+  state.log.push({t:when - player.t0, kind:'ton', midi:midis, x:sorted.some(st => st.k === 'x'), bar:barNr, tech, ...info, ...(tech === 'm' ? {dauer:0.16} : {})});
 }
 function click(when, strong){
   const ac = player.ac, o = ac.createOscillator(), g = ac.createGain();
@@ -1195,7 +1449,13 @@ function click(when, strong){
   g.gain.exponentialRampToValueAtTime(strong ? 0.35 : 0.22, when + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, when + 0.05);
   o.connect(g).connect(player.master); o.start(when); o.stop(when + 0.06);
 }
-function tick2sec(t){ return player.start + (t + player.loopOff) * player.spt; }
+function tick2sec(t){ return player.start + t * player.spt; }
+/** Durchlauf, der zur Zeit sec klingt (Startzeit und Sekunden je Tick wechseln mit dem Übe-Tempo). */
+function passAt(sec){ let p = player.passes[0]; for (const q of player.passes) if (q.start <= sec) p = q; return p; }
+function showPass(){
+  const c = $('t-pass'), on = player.playing && player.loop && $('c-steigern').checked;
+  c.hidden = !on; if (on) c.firstChild.textContent = `Durchlauf ${player.passes.length} · ${player.pct} %`;
+}
 
 function scheduler(){
   const tl = player.tl, horizon = player.ac.currentTime + 0.2;
@@ -1203,23 +1463,37 @@ function scheduler(){
     const e = tl.events[player.iE], b = tl.beats[player.iB];
     const te = e ? tick2sec(e.tick) : Infinity, tb = b ? tick2sec(b.tick) : Infinity;
     if (te === Infinity && tb === Infinity){              // Zeitplan zu Ende: Schleife oder Schluss
-      if (player.loop){ player.loopOff += tl.total; player.iE = player.iB = 0; continue; }
+      if (player.loop){                                    // nächster Durchlauf, ggf. schneller (Übe-Tempo)
+        const ende = tick2sec(tl.total);
+        if ($('c-steigern').checked){
+          player.pct = passPercent(player.pct0, Number($('n-ziel').value) || 100, player.passes.length + 1);
+          player.spt = 60 / (Math.max(20, Number($('n-bpm').value) || 80) * player.pct / 100) / TICKS_PER_QUARTER;
+        }
+        player.start = ende; player.iE = player.iB = 0;
+        player.passes.push({start:ende, spt:player.spt, pct:player.pct});
+        state.log.push({t:ende - player.t0, kind:'durchlauf', n:player.passes.length, pct:player.pct});
+        continue;
+      }
       if (player.ac.currentTime > tick2sec(tl.total) + 0.3) stop();
       break;
     }
     if (Math.min(te, tb) > horizon) break;
     if (tb <= te){
       if ($('c-metro').checked) click(tb, b.n === 1);
-      state.log.push({t:tb - player.start, kind:'schlag', n:b.n, bar:b.bar + 1});
+      state.log.push({t:tb - player.t0, kind:'schlag', n:b.n, bar:b.bar + 1});
       player.iB++;
-    } else { scheduleEvent(e, te, e.bar + 1); player.iE++; }
+    } else {
+      if (player.test){ if (e.kind === 'ton') player.test.targets.push({t:te - player.t0, bar:e.bar, i:e.i}); }   // still: selbst spielen
+      else scheduleEvent(e, te, e.bar + 1);
+      player.iE++;
+    }
   }
 }
 function drawPlayhead(){
   if (!player.playing) return;
-  const tl = player.tl, p = state.piece;
-  let t = (player.ac.currentTime - player.start) / player.spt;
-  if (t >= 0 && player.loop) t = t % tl.total;
+  const tl = player.tl, p = state.piece, now = player.ac.currentTime, ps = passAt(now);
+  const t = (now - ps.start) / ps.spt;
+  showPass();
   for (const pg of state.pages || []) pg.ph.setAttribute('visibility', 'hidden');
   document.querySelectorAll('circle.beat.now').forEach(c => c.classList.remove('now'));
   const seg = t < 0 ? null : tl.bars.find(s => t >= s.start && t < s.start + s.len);
@@ -1246,14 +1520,14 @@ function ensureAudio(){
   if (!player.playing){ player.master = player.ac.createGain(); player.master.gain.value = 0.9; player.master.connect(player.ac.destination); }
   return true;
 }
-/** Wiedergabe ab Takt fromBar; mit onlyBar nur genau diesen Takt einmal (Lehrmodus). */
-function play(fromBar, onlyBar){
+/** Wiedergabe ab Takt fromBar; mit onlyBar nur genau diesen Takt einmal (Lehrmodus); test = 'taste'|'mikro' (Selbst prüfen). */
+function play(fromBar, onlyBar, test){
   const p = state.piece; if (!p) return;
   const n = p.bars.length;
   let from = 0, to = n - 1;
-  player.only = onlyBar != null; player.loop = !player.only && $('c-loop').checked;
+  player.only = onlyBar != null; player.loop = !player.only && !test && $('c-loop').checked;
   if (player.only){ from = to = onlyBar; }
-  else if (player.loop){
+  else if (player.loop || (test && $('c-loop').checked)){
     from = Math.min(n, Math.max(1, Number($('n-from').value) || 1)) - 1;
     to = Math.min(n, Math.max(from + 1, Number($('n-to').value) || from + 1)) - 1;
   }
@@ -1264,24 +1538,34 @@ function play(fromBar, onlyBar){
     return;
   }
   if (!ensureAudio()) return;
-  Object.assign(player, {tl, spt:60 / bpm() / TICKS_PER_QUARTER, start:player.ac.currentTime + 0.15, iE:0, iB:0, loopOff:0, strings:{}, playing:true, from});
+  const spt = 60 / bpm() / TICKS_PER_QUARTER, pct = Number($('r-tempo').value);
+  // Vorzähler (R1): ein Takt Klicks in der Taktart des ersten gespielten Takts, dann beginnt das Stück
+  const first = p.bars[from], bt = beatTicks(first.time, $('s-count').value), nVor = (test || $('c-countin').checked) && !player.only ? Math.round(barTicks(first.time) / bt) : 0;
+  const t0 = player.ac.currentTime + 0.15, start = t0 + nVor * bt * spt;
+  Object.assign(player, {tl, spt, start, t0, iE:0, iB:0, strings:{}, lastMidi:{}, playing:true, from, pct, pct0:pct, passes:[{start, spt, pct}], test:test ? {mode:test, targets:[], taps:[], spq:spt * TICKS_PER_QUARTER} : null});
   state.log = [];
+  for (let k = 0; k < nVor; k++){
+    const w = t0 + k * bt * spt; click(w, k === 0);
+    state.log.push({t:w - t0, kind:'vorzähler', n:k + 1});
+  }
   scheduler(); clearInterval(player.timer); player.timer = setInterval(scheduler, 25);
   cancelAnimationFrame(player.raf); player.raf = requestAnimationFrame(drawPlayhead);
   $('b-play').textContent = '■ Stopp';
 }
 function stop(){
   if (!player.playing) return;
-  player.playing = false; clearInterval(player.timer); cancelAnimationFrame(player.raf);
+  player.playing = false;
+  if (player.test) finishTest(); clearInterval(player.timer); cancelAnimationFrame(player.raf);
   const m = player.master; if (m){ m.gain.setTargetAtTime(0, player.ac.currentTime, 0.02); setTimeout(() => m.disconnect(), 300); }
   for (const pg of state.pages || []) pg.ph && pg.ph.setAttribute('visibility', 'hidden');
   document.querySelectorAll('circle.beat.now').forEach(c => c.classList.remove('now'));
   $('b-play').textContent = '▶ Abspielen';
+  showPass();
 }
 /** Takt, der gerade klingt (für Neustart nach Tempowechsel). */
 function currentBar(){
   if (!player.playing) return null;
-  let t = (player.ac.currentTime - player.start) / player.spt; if (player.loop) t = t % player.tl.total;
+  const ps = passAt(player.ac.currentTime), t = (player.ac.currentTime - ps.start) / ps.spt;
   const seg = player.tl.bars.find(s => t >= s.start && t < s.start + s.len); return seg ? seg.bar : null;
 }
 function restartIfPlaying(){ if (player.playing){ const b = currentBar(), only = player.only; stop(); only ? play(b, b) : play(b); } }
@@ -1293,10 +1577,154 @@ $('n-bpm').onchange = () => { if (state.piece) state.piece.tempo = Number($('n-b
 $('c-swing').onchange = restartIfPlaying;
 $('s-trans').onchange = () => { if (state.piece){ state.piece.transpose = Number($('s-trans').value) || 0; transHint(); restartIfPlaying(); } };
 $('c-loop').onchange = restartIfPlaying;
+$('c-steigern').onchange = restartIfPlaying;
 $('n-from').onchange = $('n-to').onchange = () => { if ($('c-loop').checked) restartIfPlaying(); };
 document.addEventListener('keydown', e => {
+  if (player.playing && player.test){
+    if (e.code === 'Escape'){ e.preventDefault(); stop(); return; }
+    if (player.test.mode === 'taste' && ['Space', 'Enter', 'KeyJ', 'KeyF'].includes(e.code) && !e.repeat){ e.preventDefault(); tap(e); }
+    return;
+  }
   if (e.code === 'Space' && !(e.target && /INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName)) && state.piece){ e.preventDefault(); $('b-play').click(); }
 });
+
+/* ============================================================
+   8. SELBST PRÜFEN: Mitklopfen (Taste/Tippen) und Mitspielen (Mikrofon) – R3, R4
+   ============================================================ */
+const mic = {stream:null, node:null, src:null, chunks:[], t0:0, sr:44100};
+/** Zeit eines Eingabe-Ereignisses in Audiozeit (Ereignis-Zeitstempel statt Verarbeitungszeitpunkt). */
+function eventAudioTime(ev){
+  const ac = player.ac, now = ac.currentTime;
+  const lag = ev && ev.timeStamp ? Math.max(0, (performance.now() - ev.timeStamp) / 1000) : 0;
+  return now - Math.min(lag, 0.1);
+}
+function latenz(){ return (Number($('n-lat').value) || 0) / 1000; }
+function tap(ev){
+  if (!player.playing || !player.test) return;
+  player.test.taps.push(eventAudioTime(ev) - player.t0 - latenz());
+  const pad = $('tap-pad'); pad.classList.add('hit'); setTimeout(() => pad.classList.remove('hit'), 80);
+}
+$('tap-pad').addEventListener('pointerdown', e => { e.preventDefault(); tap(e); });
+
+async function startTest(mode){
+  if (!state.piece) return;
+  if (player.playing) stop();
+  if (!ensureAudio()) return;
+  if (mode === 'mikro' && !(await micStart())) return;
+  state.pruef = null;
+  play(null, null, mode);
+  if (!player.playing){ micStop(); return; }
+  if (mode === 'mikro') mic.t0 = player.t0;
+  const pad = $('tap-pad'); pad.hidden = false; pad.classList.toggle('rec', mode === 'mikro');
+  pad.firstChild.textContent = mode === 'mikro' ? '🎤 Aufnahme läuft – jetzt mitspielen · ' : 'Hier im Rhythmus tippen – oder Leertaste · ';
+  if (mode === 'taste') pad.focus({preventScroll:true});
+  render();
+}
+/** Mikrofon öffnen und Rohdaten mitschreiben (ScriptProcessor: läuft überall, liefert jede Probe). */
+async function micStart(){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ status('Dieser Browser gibt kein Mikrofon frei.', true); return false; }
+  try {
+    mic.stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
+  } catch (e){ status('Mikrofon nicht freigegeben' + (e && e.name ? ` (${e.name})` : '') + '.', true); return false; }
+  const ac = player.ac;
+  mic.src = ac.createMediaStreamSource(mic.stream); mic.node = ac.createScriptProcessor(1024, 1, 1);
+  mic.chunks = []; mic.sr = ac.sampleRate; mic.first = null;
+  mic.node.onaudioprocess = e => {
+    if (mic.first == null) mic.first = ac.currentTime - e.inputBuffer.duration;   // Audiozeit der ersten Probe (Näherung)
+    mic.chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+  };
+  const stumm = ac.createGain(); stumm.gain.value = 0;
+  mic.src.connect(mic.node); mic.node.connect(stumm); stumm.connect(ac.destination);
+  return true;
+}
+function micStop(){
+  if (mic.node){ mic.node.onaudioprocess = null; try { mic.src.disconnect(); mic.node.disconnect(); } catch (e){} }
+  if (mic.stream) mic.stream.getTracks().forEach(t => t.stop());
+  mic.node = mic.src = mic.stream = null;
+}
+/** Aufnahme → Anschlagszeiten relativ zum Stückbeginn (t0). */
+function micOnsets(){
+  const len = mic.chunks.reduce((a, c) => a + c.length, 0), x = new Float32Array(len);
+  let o = 0; for (const c of mic.chunks){ x.set(c, o); o += c.length; }
+  const base = (mic.first ?? mic.t0) - mic.t0;
+  return detectOnsets(x, mic.sr).map(t => t + base - latenz());
+}
+function finishTest(){
+  const T = player.test; player.test = null;
+  $('tap-pad').hidden = true;
+  if (T.mode === 'mikro'){ T.taps = micOnsets(); micStop(); }
+  // nur Sollzeiten, die bis zum Abbruch erreicht wurden, zählen
+  const ende = player.ac.currentTime - player.t0;
+  const targets = T.targets.filter(g => g.t <= ende + 0.05);
+  if (!targets.length){ status('Abgebrochen, bevor der erste Ton kam.'); render(); return; }
+  state.pruef = {mode:T.mode, ...scoreTaps(targets, T.taps.filter(t => t > -0.5), T.spq)};
+  render();
+  const P = state.pruef;
+  status(`${T.mode === 'mikro' ? 'Mitspielen' : 'Mitklopfen'}: ${P.treffer} % im Rhythmus (${P.gut} gut, ${P.knapp} knapp, ${P.daneben} daneben, ${P.fehlt} fehlen).`);
+}
+function renderPruef(){
+  $('pruef').hidden = !state.piece;
+  const P = state.pruef; $('pr-result').hidden = !P; if (!P) return;
+  $('pr-gut').textContent = `${P.gut} gut`; $('pr-knapp').textContent = `${P.knapp} knapp`;
+  $('pr-dan').textContent = `${P.daneben} daneben`; $('pr-fehlt').textContent = `${P.fehlt} fehlen`;
+  const tend = Math.abs(P.mittel) < 10 ? 'kein Hang zu früh oder spät' : P.mittel > 0 ? `im Mittel ${P.mittel} ms zu spät` : `im Mittel ${-P.mittel} ms zu früh`;
+  $('pr-text').textContent = `${P.treffer} % im Rhythmus · ${tend} · Abweichung im Schnitt ${P.streuung} ms` +
+    (P.extra ? ` · ${P.extra} Anschlag/Anschläge zu viel` : '') + `. Gut = bis ${P.gutMs} ms (1/32), knapp = bis ${P.knappMs} ms (1/16) bei diesem Tempo.`;
+}
+/* ============================================================
+   9. HANDY: Zoom (Knöpfe, Strg+Mausrad, zwei Finger), Lehrfeld, kompakte Abspielleiste – R6
+   ============================================================ */
+const ZOOM_MIN = 0.5, ZOOM_MAX = 3;
+/** Zoom setzen; der Punkt (cx, cy) im Blatt (Standard: Mitte) bleibt an seiner Stelle. */
+function setZoom(z, cx, cy){
+  const sh = $('sheet'), alt = state.zoom;
+  z = Math.round(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z)) * 100) / 100;
+  if (cx == null){ cx = sh.clientWidth / 2; cy = sh.clientHeight / 2; }
+  const fx = (sh.scrollLeft + cx) / alt, fy = (sh.scrollTop + cy) / alt;
+  state.zoom = z;
+  sh.querySelectorAll('.page').forEach((pg, i) => { const im = state.images[i]; if (im){ pg.style.maxWidth = im.w * z + 'px'; pg.style.width = z * 100 + '%'; } });
+  sh.scrollLeft = fx * z - cx; sh.scrollTop = fy * z - cy;
+  $('z-val').textContent = Math.round(z * 100) + ' %';
+}
+$('z-in').onclick = () => setZoom(state.zoom * 1.25);
+$('z-out').onclick = () => setZoom(state.zoom / 1.25);
+$('z-fit').onclick = () => setZoom(1);
+$('sheet').addEventListener('wheel', e => {
+  if (!e.ctrlKey) return;
+  e.preventDefault();
+  const r = $('sheet').getBoundingClientRect();
+  setZoom(state.zoom * Math.exp(-e.deltaY * 0.002), e.clientX - r.left, e.clientY - r.top);
+}, {passive:false});
+// zwei Finger: Abstand der Finger steuert den Zoom
+const finger = new Map(); let pinch = null;
+const abstand = () => { const [a, b] = [...finger.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+$('sheet').addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'touch') return;
+  finger.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if (finger.size === 2){ const r = $('sheet').getBoundingClientRect(), [a, b] = [...finger.values()];
+    pinch = {d:abstand(), z:state.zoom, cx:(a.x + b.x) / 2 - r.left, cy:(a.y + b.y) / 2 - r.top}; }
+});
+$('sheet').addEventListener('pointermove', e => {
+  if (!finger.has(e.pointerId)) return;
+  finger.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if (pinch && finger.size === 2){ e.preventDefault(); setZoom(pinch.z * abstand() / pinch.d, pinch.cx, pinch.cy); }
+});
+const losgelassen = e => { finger.delete(e.pointerId); if (finger.size < 2) pinch = null; };
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('sheet').addEventListener(ev, losgelassen);
+// Lehrfeld: schließen hebt die Wahl auf, einklappen lässt nur die Kopfzeile stehen
+$('le-close').onclick = () => { state.sel = null; render(); };
+$('le-fold').onclick = () => { const zu = $('lehre').classList.toggle('zu'); $('le-fold').textContent = zu ? '▴' : '▾'; $('le-fold').setAttribute('aria-expanded', String(!zu)); };
+$('pl-toggle').onclick = () => { const o = $('player').classList.toggle('offen'); $('pl-toggle').setAttribute('aria-expanded', String(o)); };
+
+$('b-tap').onclick = () => startTest('taste');
+$('b-mic').onclick = () => startTest('mikro');
+// Im claude.ai-Artefakt sperrt der Rahmen das Mikrofon – dort nur Mitklopfen, Mitspielen auf GitHub Pages bzw. lokal
+if (window.claude && typeof window.claude.use === 'function'){
+  $('b-mic').disabled = true;
+  $('b-mic').title = 'Im claude.ai-Artefakt ist das Mikrofon gesperrt – Mitspielen auf GitHub Pages oder lokal öffnen.';
+  $('pruef').querySelector('.hint').append(' Mitspielen per Mikrofon geht nur außerhalb von claude.ai (GitHub Pages oder lokal).');
+}
+$('pr-clear').onclick = () => { state.pruef = null; render(); };
 
 render();
 </script>
